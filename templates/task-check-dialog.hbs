@@ -10,6 +10,8 @@
 {{#each pipInputs}}
 <div class="form-group">
   <label for="tt-check-{{this}}">{{localize (concat "TROUBLESHOOTERS.Check.Category." this)}}</label>
-  <input id="tt-check-{{this}}" type="number" name="{{this}}" value="0" min="-5" max="5" step="1">
+  <select id="tt-check-{{this}}" name="{{this}}">
+    {{selectOptions @root.pipChoices selected="0"}}
+  </select>
 </div>
 {{/each}}
