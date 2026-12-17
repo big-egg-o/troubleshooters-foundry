@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+
+import { KARMA, digits, evaluateTaskCheck, flipRoll, netPips } from "../../module/rules/task-check.mjs";
+
+describe("netPips", () => {
+  it("sums one modifier per category, Up and Down cancelling", () => {
+    expect(netPips({ difficulty: -2, gearKit: 2, ability: 5 })).toBe(5);
+    expect(netPips()).toBe(0);
+  });
+  it("rejects unknown categories and non-integers", () => {
+    expect(() => netPips({ luck: 2 })).toThrow(RangeError);
+    expect(() => netPips({ difficulty: 1.5 })).toThrow(TypeError);
+  });
+});
+
+describe("digits", () => {
+  it("reads 100 as tens 10, ones 0", () => {
+    expect(digits(100)).toEqual({ tens: 10, ones: 0 });
+    expect(digits(7)).toEqual({ tens: 0, ones: 7 });
+  });
+  it("rejects values outside 1–100", () => {
+    for ( const bad of [0, 101, 12.5] ) expect(() => digits(bad)).toThrow(RangeError);
+  });
+});
+
+describe("evaluateTaskCheck", () => {
+  it("succeeds at or under the Skill without pips", () => {
+    expect(evaluateTaskCheck({ roll: 45, skill: 45 }).success).toBe(true);
+    expect(evaluateTaskCheck({ roll: 46, skill: 45 }).success).toBe(false);
+  });
+  it("Up pips succeed on a ones digit within the pips, even above the Skill", () => {
+    expect(evaluateTaskCheck({ roll: 81, skill: 45, pips: 2 }).success).toBe(true);
+    expect(evaluateTaskCheck({ roll: 83, skill: 45, pips: 2 }).success).toBe(false);
+  });
+  it("Down pips fail on a ones digit within the pips, even under the Skill", () => {
+    expect(evaluateTaskCheck({ roll: 12, skill: 75, pips: -2 }).success).toBe(false);
+    expect(evaluateTaskCheck({ roll: 13, skill: 75, pips: -2 }).success).toBe(true);
+  });
+  it("never applies pips to a ones digit of 0", () => {
+    expect(evaluateTaskCheck({ roll: 90, skill: 45, pips: 9 }).success).toBe(false);
+    expect(evaluateTaskCheck({ roll: 30, skill: 45, pips: -9 }).success).toBe(true);
+  });
+  it("covers every non-zero ones digit at ±9 net pips", () => {
+    expect(evaluateTaskCheck({ roll: 99, skill: 15, pips: 9 }).success).toBe(true);
+    expect(evaluateTaskCheck({ roll: 19, skill: 85, pips: -9 }).success).toBe(false);
+  });
+  it("gives Good Karma on successful doubles and Bad Karma on failed doubles", () => {
+    expect(evaluateTaskCheck({ roll: 22, skill: 45 }).karma).toBe(KARMA.GOOD);
+    expect(evaluateTaskCheck({ roll: 55, skill: 45 }).karma).toBe(KARMA.BAD);
+    expect(evaluateTaskCheck({ roll: 11, skill: 75, pips: -2 }).karma).toBe(KARMA.BAD);
+    expect(evaluateTaskCheck({ roll: 23, skill: 45 }).karma).toBeNull();
+  });
+  it("treats 100 as a roll of 100 with no Karma", () => {
+    expect(evaluateTaskCheck({ roll: 100, skill: 99 })).toMatchObject({ success: false, karma: null });
+    expect(evaluateTaskCheck({ roll: 100, skill: 106 }).success).toBe(true);
+  });
+});
+
+describe("flipRoll", () => {
+  it("swaps tens and ones, including single digits", () => {
+    expect(flipRoll(73)).toBe(37);
+    expect(flipRoll(29)).toBe(92);
+    expect(flipRoll(5)).toBe(50);
+    expect(flipRoll(10)).toBe(1);
+  });
+  it("keeps 100 as 100", () => {
+    expect(flipRoll(100)).toBe(100);
+  });
+  it("re-evaluates pips on the flipped roll (D-005)", () => {
+    expect(evaluateTaskCheck({ roll: 82, skill: 45, pips: -2 }).success).toBe(false);
+    expect(evaluateTaskCheck({ roll: flipRoll(82), skill: 45, pips: -2 }).success).toBe(true);
+  });
+});

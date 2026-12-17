@@ -1,0 +1,86 @@
+/**
+ * Task checks: d% roll against a Skill value, with pips, Karma and Flip
+ * (rulebook p. 21 and p. 80–83; rulings D-005 for Flip).
+ * Pure functions: numbers and IDs in, numbers and IDs out.
+ * @module rules/task-check
+ */
+
+/** Modifier categories. One modifier from each category can stack (p. 81). */
+export const MODIFIER_CATEGORIES = Object.freeze(["difficulty", "circumstances", "gearKit", "ability"]);
+
+/** Karma result IDs (p. 83). */
+export const KARMA = Object.freeze({ GOOD: "good", BAD: "bad" });
+
+/**
+ * @typedef {object} TaskCheckResult
+ * @property {number} roll        The d% outcome that was evaluated (1–100).
+ * @property {number} tens        Tens digit; 10 for a roll of 100 (p. 21).
+ * @property {number} ones        Ones digit (0–9).
+ * @property {number} pips        Net pips applied.
+ * @property {boolean} success
+ * @property {"good"|"bad"|null} karma
+ */
+
+/**
+ * Net pips from one modifier per category. Up and Down pips cancel pip for pip.
+ * @param {Partial<Record<string, number>>} [modifiers]  Pips keyed by category ID.
+ * @returns {number}
+ */
+export function netPips(modifiers = {}) {
+  let total = 0;
+  for ( const [category, pips] of Object.entries(modifiers) ) {
+    if ( !MODIFIER_CATEGORIES.includes(category) ) throw new RangeError(`Unknown modifier category: ${category}`);
+    if ( !Number.isInteger(pips) ) throw new TypeError(`Pips must be an integer: ${category}`);
+    total += pips;
+  }
+  return total;
+}
+
+/**
+ * Splits a d% outcome into tens and ones. 100 has tens 10 and ones 0 (p. 21).
+ * @param {number} roll  1–100
+ * @returns {{tens: number, ones: number}}
+ */
+export function digits(roll) {
+  assertRoll(roll);
+  return { tens: Math.floor(roll / 10), ones: roll % 10 };
+}
+
+/**
+ * Evaluates a task check. Pips are compared with the ones digit first; a ones digit
+ * of 0 is never affected (p. 81). Doubles give Karma, good on a success (p. 83).
+ * @param {object} check
+ * @param {number} check.roll   d% outcome, 1–100
+ * @param {number} check.skill  Skill value
+ * @param {number} [check.pips=0]  Net pips
+ * @returns {TaskCheckResult}
+ */
+export function evaluateTaskCheck({ roll, skill, pips = 0 }) {
+  const { tens, ones } = digits(roll);
+  const inPips = (ones >= 1) && (ones <= Math.abs(pips));
+  let success;
+  if ( inPips && (pips > 0) ) success = true;
+  else if ( inPips && (pips < 0) ) success = false;
+  else success = roll <= skill;
+  const karma = (tens === ones) ? (success ? KARMA.GOOD : KARMA.BAD) : null;
+  return { roll, tens, ones, pips, success, karma };
+}
+
+/**
+ * Flips a d% outcome by swapping tens and ones; 100 stays 100 (p. 82).
+ * Evaluate the flipped outcome again with {@link evaluateTaskCheck} (ruling D-005).
+ * @param {number} roll  1–100
+ * @returns {number}
+ */
+export function flipRoll(roll) {
+  if ( roll === 100 ) return 100;
+  const { tens, ones } = digits(roll);
+  return (ones * 10) + tens;
+}
+
+/**
+ * @param {number} roll
+ */
+function assertRoll(roll) {
+  if ( !Number.isInteger(roll) || (roll < 1) || (roll > 100) ) throw new RangeError(`Not a d% outcome: ${roll}`);
+}
