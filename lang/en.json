@@ -154,6 +154,29 @@
         "recovery": "Recovery {dice}dP: each 4–6 restores 1 point of Vitality."
       },
       "RollDamage": "Roll damage for {attack}"
+    },
+    "Vitality": {
+      "Apply": {
+        "damage": "Apply damage",
+        "recovery": "Apply recovery"
+      },
+      "NoTargets": "Target or select the tokens first.",
+      "NotOwner": "You can't change {name}, so it was skipped.",
+      "DialogTitle": "Apply {points} points of damage",
+      "Soak": "Soak points",
+      "TakeAs": "Take the hit as",
+      "Choice": {
+        "loss": "Vitality loss",
+        "wounded": "Wounded",
+        "mortalPeril": "Mortal Peril"
+      },
+      "Took": {
+        "wounded": "{name} takes the Wounded Condition instead of losing Vitality.",
+        "mortalPeril": "{name} takes the Mortal Peril Condition instead of losing Vitality."
+      },
+      "Lost": "{name} loses {loss} Vitality ({value}/{max}).",
+      "OutCold": "{name} is Out Cold.",
+      "Recovered": "{name} recovers {points} Vitality ({value}/{max})."
     }
   }
 }

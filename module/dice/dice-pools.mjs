@@ -31,6 +31,7 @@ export async function rollPool(actor, kind, dice) {
   const roll = await new Roll(poolFormula(kind, dice)).evaluate();
   return roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
-    flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice })
+    flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice }),
+    flags: { troubleshooters: { pool: { kind, points: roll.total } } }
   });
 }
