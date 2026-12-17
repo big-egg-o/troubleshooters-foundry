@@ -41,7 +41,7 @@
       "DefenceHint": "Leave Defence empty if the character has none.",
       "Name": "Name",
       "Value": "Skill value",
-      "Damage": "Damage",
+      "Damage": "Damage dice",
       "Tags": "Tags",
       "Attacks": "Attacks",
       "AddSkill": "Add Skill",
@@ -119,6 +119,23 @@
       },
       "Flip": "Flip (2 Story Points)",
       "Heading": "{label} {skill}%"
+    },
+    "Pool": {
+      "Dice": "Number of dice",
+      "damage": "Damage",
+      "soak": "Soak",
+      "recovery": "Recovery",
+      "Title": {
+        "damage": "Damage roll",
+        "soak": "Soak roll",
+        "recovery": "Recovery roll"
+      },
+      "Flavor": {
+        "damage": "Damage {dice}dX: each 4–6 is 1 point of Vitality loss. Sixes add a die.",
+        "soak": "Soak {dice}dP: each 4–6 cancels 1 point of Vitality loss.",
+        "recovery": "Recovery {dice}dP: each 4–6 restores 1 point of Vitality."
+      },
+      "RollDamage": "Roll damage for {attack}"
     }
   }
 }

@@ -4,6 +4,7 @@
  * @module data/director-character
  */
 
+import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
 
 const { ArrayField, NumberField, SchemaField, StringField } = foundry.data.fields;
@@ -29,7 +30,8 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
       vitality: new SchemaField({ value: count(4), max: count(4) }),
       skills: new ArrayField(new SchemaField({ name: text(), value: skillValue(65) })),
       attacks: new ArrayField(new SchemaField({
-        name: text(), value: skillValue(65), damage: text(), tags: text()
+        name: text(), value: skillValue(65), tags: text(),
+        damage: new NumberField({ required: true, nullable: true, integer: true, min: 1, max: POOL_MAX_DICE, initial: 3 })
       })),
       tags: text(),
       notes: text()
