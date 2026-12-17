@@ -22,3 +22,13 @@ export function poolFormula(kind, dice) {
   const explode = kind === "damage" ? "x6" : "";
   return `${dice}d6${explode}cs>=4`;
 }
+
+/**
+ * Number of dice in a damage entry written as text before v0.2.0, such as "4dX".
+ * @param {string} text
+ * @returns {number|null}  The leading number, kept within 1 and POOL_MAX_DICE; null if there is none.
+ */
+export function diceFromText(text) {
+  const dice = parseInt(text, 10);
+  return Number.isNaN(dice) ? null : Math.min(Math.max(dice, 1), POOL_MAX_DICE);
+}

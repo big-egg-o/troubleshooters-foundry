@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { poolFormula } from "../../module/rules/dice-pools.mjs";
+import { diceFromText, poolFormula } from "../../module/rules/dice-pools.mjs";
 
 describe("poolFormula", () => {
   it("explodes damage on 6 and counts 4–6", () => {
@@ -15,5 +15,20 @@ describe("poolFormula", () => {
     expect(() => poolFormula("initiative", 2)).toThrow(RangeError);
     expect(() => poolFormula("damage", 0)).toThrow(RangeError);
     expect(() => poolFormula("damage", 1.5)).toThrow(RangeError);
+  });
+});
+
+describe("diceFromText", () => {
+  it("reads the dice count from damage written as text", () => {
+    expect(diceFromText("4dX")).toBe(4);
+    expect(diceFromText(" 7dx")).toBe(7);
+  });
+  it("keeps the count within 1 and 10", () => {
+    expect(diceFromText("12dX")).toBe(10);
+    expect(diceFromText("0dX")).toBe(1);
+  });
+  it("gives null when there is no number", () => {
+    expect(diceFromText("")).toBeNull();
+    expect(diceFromText("dX")).toBeNull();
   });
 });
