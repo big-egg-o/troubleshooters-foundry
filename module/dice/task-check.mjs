@@ -21,6 +21,10 @@ const DIFFICULTIES = [
 /** Categories entered as a number of pips; difficulty has its own select. */
 const PIP_INPUTS = ["circumstances", "gearKit", "ability"];
 
+/** Pips one category can give, offered as a list so no other value can be entered (p. 81). */
+const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
+  .map(pips => ({ value: String(pips), label: pips > 0 ? `+${pips}` : String(pips) }));
+
 /**
  * @typedef {object} StoredCheck  What the chat message keeps in its flags.
  * @property {string} label    Display name of the Skill or attack.
@@ -37,7 +41,7 @@ const PIP_INPUTS = ["circumstances", "gearKit", "ability"];
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
 export async function rollTaskCheck(actor, { label, skill }) {
-  const content = await renderTemplate(DIALOG_TEMPLATE, { difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS });
+  const content = await renderTemplate(DIALOG_TEMPLATE, { difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format("TROUBLESHOOTERS.Check.Title", { label }) },
     content,
