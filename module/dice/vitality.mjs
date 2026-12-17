@@ -1,6 +1,6 @@
 /**
  * Applies Damage and Recovery cards to the targeted (or selected) tokens (p. 94–95).
- * The numbers come from rules/vitality.mjs; Conditions are only reported in chat for now.
+ * The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
  * @module dice/vitality
  */
 
@@ -46,7 +46,7 @@ async function applyDamage(points) {
   if ( !actors.length ) return;
   const rows = actors.map(actor => ({
     name: actor.name,
-    choices: damageChoices(actor.type, actor.system.kind)
+    choices: damageChoices(actor.type, actor.system.kind, actor.statuses)
       .map(id => ({ value: id, label: `TROUBLESHOOTERS.Vitality.Choice.${id}` }))
   }));
   const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { rows });
@@ -62,13 +62,18 @@ async function applyDamage(points) {
     const { soak, choice } = answers[i];
     const { name, system: { vitality } } = actor;
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
+      await actor.toggleStatusEffect(choice, { active: true });
       lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name }));
       continue;
     }
     const value = vitalityAfterDamage(vitality.value, points, Number(soak) || 0);
     await actor.update({ "system.vitality.value": value });
     lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Lost", { name, loss: vitality.value - value, value, max: vitality.max }));
-    if ( value === 0 ) lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.OutCold", { name }));
+    if ( (value > 0) || (vitality.value === 0) ) continue;
+    // Running out of Vitality in Mortal Peril is death instead of Out Cold (p. 101).
+    const dies = actor.statuses.has(DAMAGE_CHOICES.MORTAL_PERIL);
+    await actor.toggleStatusEffect(dies ? CONFIG.specialStatusEffects.DEFEATED : "outCold", { active: true });
+    lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.${dies ? "Dies" : "OutCold"}`, { name }));
   }
   return ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
 }

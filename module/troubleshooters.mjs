@@ -9,9 +9,11 @@ import TroubleshootersCombat from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
+import { configureConditions } from "./conditions.mjs";
 import { onRenderPoolMessage } from "./dice/vitality.mjs";
 
 Hooks.once("init", () => {
+  configureConditions();
   CONFIG.Combat.documentClass = TroubleshootersCombat;
   CONFIG.Actor.dataModels.cast = CastData;
   CONFIG.Actor.dataModels.directorCharacter = DirectorCharacterData;
