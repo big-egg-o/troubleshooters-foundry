@@ -44,6 +44,17 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
   }
 
   /**
+   * A clamped value can equal the stored one, so nothing changes and the sheet would keep showing
+   * what was typed. Redraw in that case.
+   * @override
+   */
+  async _processSubmitData(event, form, submitData, options) {
+    const result = await super._processSubmitData(event, form, submitData, options);
+    if ( !result?.updated ) this.render();
+    return result;
+  }
+
+  /**
    * @this {DirectorCharacterSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
