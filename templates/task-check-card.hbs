@@ -1,0 +1,15 @@
+<div class="tt-check">
+  <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</h4>
+  {{#if pips}}<p class="tt-check-pips">{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
+  <p class="tt-check-roll">
+    {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
+    {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
+  </p>
+  <p class="tt-check-result {{#if success}}success{{else}}failure{{/if}}">
+    {{#if success}}{{localize "TROUBLESHOOTERS.Check.Success"}}{{else}}{{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
+  </p>
+  {{#if karma}}<p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}</p>{{/if}}
+  {{#if canFlip}}
+  <button type="button" data-action="flipTaskCheck">{{localize "TROUBLESHOOTERS.Check.Flip"}}</button>
+  {{/if}}
+</div>

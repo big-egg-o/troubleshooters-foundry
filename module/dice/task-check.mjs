@@ -1,0 +1,97 @@
+/**
+ * Task check flow in Foundry: pips dialog, d% roll, chat card and Flip (p. 80–83).
+ * The outcome is decided by the pure rules in rules/task-check.mjs.
+ * Story Points for Karma and Flips are handled by hand for now.
+ * @module dice/task-check
+ */
+
+import { evaluateTaskCheck, flipRoll, netPips } from "../rules/task-check.mjs";
+
+const { renderTemplate } = foundry.applications.handlebars;
+
+const DIALOG_TEMPLATE = "systems/troubleshooters/templates/task-check-dialog.hbs";
+const CARD_TEMPLATE = "systems/troubleshooters/templates/task-check-card.hbs";
+
+/** Difficulty levels and their pips (p. 81). */
+const DIFFICULTIES = [
+  { pips: 5, id: "veryEasy" }, { pips: 2, id: "easy" }, { pips: 0, id: "challenging" },
+  { pips: -2, id: "hard" }, { pips: -5, id: "veryHard" }
+];
+
+/** Categories entered as a number of pips; difficulty has its own select. */
+const PIP_INPUTS = ["circumstances", "gearKit", "ability"];
+
+/**
+ * @typedef {object} StoredCheck  What the chat message keeps in its flags.
+ * @property {string} label    Display name of the Skill or attack.
+ * @property {number} skill    Skill value.
+ * @property {number} pips     Net pips.
+ * @property {number} roll     Original d% outcome.
+ * @property {number|null} flipped  Flipped outcome, once flipped.
+ */
+
+/**
+ * Asks for pips, rolls d% and posts the chat card.
+ * @param {Actor} actor
+ * @param {{label: string, skill: number}} check
+ * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
+ */
+export async function rollTaskCheck(actor, { label, skill }) {
+  const content = await renderTemplate(DIALOG_TEMPLATE, { difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS });
+  const data = await foundry.applications.api.DialogV2.input({
+    window: { title: game.i18n.format("TROUBLESHOOTERS.Check.Title", { label }) },
+    content,
+    ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
+  });
+  if ( !data ) return null;
+  const pips = netPips(Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value) || 0])));
+  const roll = await new Roll("1d100").evaluate();
+  /** @type {StoredCheck} */
+  const check = { label, skill, pips, roll: roll.total, flipped: null };
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    rolls: [roll],
+    sound: CONFIG.sounds.dice,
+    content: await renderCard(check),
+    flags: { troubleshooters: { check } }
+  });
+}
+
+/**
+ * Wires the Flip button of a task check card. Only the message's owner may flip.
+ * @param {ChatMessage} message
+ * @param {HTMLElement} html
+ */
+export function onRenderChatMessage(message, html) {
+  const button = html.querySelector("[data-action='flipTaskCheck']");
+  if ( !button ) return;
+  if ( !message.isOwner ) return button.remove();
+  button.addEventListener("click", () => flip(message));
+}
+
+/**
+ * Flips the check once and re-renders the card (ruling D-005).
+ * @param {ChatMessage} message
+ */
+async function flip(message) {
+  const check = message.getFlag("troubleshooters", "check");
+  if ( !check || check.flipped ) return;
+  const flipped = { ...check, flipped: flipRoll(check.roll) };
+  await message.update({ content: await renderCard(flipped), "flags.troubleshooters.check": flipped });
+}
+
+/**
+ * @param {StoredCheck} check
+ * @returns {Promise<string>}
+ */
+async function renderCard(check) {
+  const original = evaluateTaskCheck(check);
+  const result = check.flipped ? evaluateTaskCheck({ ...check, roll: check.flipped }) : original;
+  return renderTemplate(CARD_TEMPLATE, {
+    ...check,
+    pipsLabel: check.pips > 0 ? `+${check.pips}` : String(check.pips),
+    success: result.success,
+    karma: original.karma,
+    canFlip: !check.flipped && (flipRoll(check.roll) !== check.roll)
+  });
+}

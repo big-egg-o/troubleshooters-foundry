@@ -21,7 +21,8 @@
       "abilities": "Abilities",
       "complications": "Complications",
       "gearKits": "Gear Kits",
-      "notes": "Notes"
+      "notes": "Notes",
+      "RollSkill": "Roll {skill}"
     },
     "Skill": {
       "agility": "Agility",
@@ -65,6 +66,35 @@
       "lookingForThePast": "Looking for the Past",
       "mediaDarling": "Media Darling",
       "secretService": "Secret Service"
+    },
+    "Check": {
+      "Title": "Task check: {label}",
+      "Roll": "Roll",
+      "PipsHint": "One modifier from each category. Up and Down pips cancel each other out.",
+      "Category": {
+        "difficulty": "Difficulty",
+        "circumstances": "Circumstances (pips)",
+        "gearKit": "Gear kit (pips)",
+        "ability": "Ability (pips)"
+      },
+      "Difficulty": {
+        "veryEasy": "Very easy (+5 pips)",
+        "easy": "Easy (+2 pips)",
+        "challenging": "Challenging (no pips)",
+        "hard": "Hard (−2 pips)",
+        "veryHard": "Very hard (−5 pips)"
+      },
+      "Pips": "{pips} pips",
+      "Rolled": "Rolled {roll}",
+      "FlippedRoll": "Rolled {roll}, flipped to {flipped}",
+      "Success": "Success",
+      "Failure": "Failure",
+      "Karma": {
+        "good": "Good Karma: something good happens. Gain 1 Story Point.",
+        "bad": "Bad Karma: something bad happens. Gain 1 Story Point."
+      },
+      "Flip": "Flip (2 Story Points)",
+      "Heading": "{label} {skill}%"
     }
   }
 }

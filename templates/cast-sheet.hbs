@@ -24,7 +24,8 @@
     <ul class="tt-skills">
       {{#each skills}}
       <li class="tt-skill">
-        <span class="tt-skill-name">{{label}}</span>
+        <button type="button" class="tt-skill-name" data-action="rollSkill" data-skill="{{id}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}">{{label}}</button>
         <input type="number" name="system.skills.{{id}}.value" value="{{value}}" min="0" max="{{@root.limits.skill}}" aria-label="{{label}}">
         <input type="checkbox" name="system.skills.{{id}}.tick" {{checked tick}}
                aria-label="{{localize 'TROUBLESHOOTERS.Cast.Tick' skill=label}}">

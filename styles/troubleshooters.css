@@ -95,3 +95,38 @@
   width: 100%;
   resize: vertical;
 }
+
+.troubleshooters .tt-skill-name {
+  justify-content: flex-start;
+  min-width: 0;
+  height: auto;
+  text-align: start;
+  white-space: normal;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.troubleshooters .tt-skill-name:hover {
+  text-decoration: underline;
+}
+
+.tt-check p {
+  margin: 0.25rem 0;
+}
+
+.tt-check-result {
+  font-weight: bold;
+}
+
+.tt-check-result.success {
+  color: var(--color-level-success);
+}
+
+.tt-check-result.failure {
+  color: var(--color-level-error);
+}

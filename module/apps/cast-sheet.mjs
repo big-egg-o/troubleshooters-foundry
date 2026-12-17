@@ -3,6 +3,7 @@
  * @module apps/cast-sheet
  */
 
+import { rollTaskCheck } from "../dice/task-check.mjs";
 import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
@@ -16,7 +17,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     classes: ["troubleshooters", "cast-sheet"],
     position: { width: 680, height: 760 },
     window: { resizable: true },
-    form: { submitOnChange: true }
+    form: { submitOnChange: true },
+    actions: { rollSkill: CastSheet.#onRollSkill }
   };
 
   /** @override */
@@ -35,5 +37,16 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
     const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
     return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS });
+  }
+
+  /**
+   * @this {CastSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollSkill(_event, target) {
+    const id = target.dataset.skill;
+    const label = game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`);
+    return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value });
   }
 }

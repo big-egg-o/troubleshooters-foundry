@@ -1,0 +1,15 @@
+<p class="hint">{{localize "TROUBLESHOOTERS.Check.PipsHint"}}</p>
+<div class="form-group">
+  <label for="tt-check-difficulty">{{localize "TROUBLESHOOTERS.Check.Category.difficulty"}}</label>
+  <select id="tt-check-difficulty" name="difficulty">
+    {{#each difficulties}}
+    <option value="{{pips}}" {{#if (eq pips 0)}}selected{{/if}}>{{localize (concat "TROUBLESHOOTERS.Check.Difficulty." id)}}</option>
+    {{/each}}
+  </select>
+</div>
+{{#each pipInputs}}
+<div class="form-group">
+  <label for="tt-check-{{this}}">{{localize (concat "TROUBLESHOOTERS.Check.Category." this)}}</label>
+  <input id="tt-check-{{this}}" type="number" name="{{this}}" value="0" min="-5" max="5" step="1">
+</div>
+{{/each}}
