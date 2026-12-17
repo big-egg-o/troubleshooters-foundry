@@ -5,6 +5,7 @@
  * @module dice/task-check
  */
 
+import { FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import { OPPOSED, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -33,6 +34,7 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {number} pips     Net pips.
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
+ * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  */
 
 /**
@@ -52,7 +54,10 @@ export async function rollTaskCheck(actor, { label, skill }) {
   const pips = netPips(Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value) || 0])));
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
-  const check = { label, skill, pips, roll: roll.total, flipped: null };
+  const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast" };
+  if ( check.storyPoints && evaluateTaskCheck(check).karma ) {
+    await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
+  }
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: [roll],
@@ -69,10 +74,10 @@ export async function rollTaskCheck(actor, { label, skill }) {
  */
 export function onRenderChatMessage(message, html) {
   html.querySelector("[data-action='compareTaskCheck']")?.addEventListener("click", () => compare(message));
-  const button = html.querySelector("[data-action='flipTaskCheck']");
-  if ( !button ) return;
-  if ( !message.isOwner ) return button.remove();
-  button.addEventListener("click", () => flip(message));
+  for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
+    if ( !message.isOwner ) button.remove();
+    else button.addEventListener("click", () => flip(message, button.dataset.paid === "true"));
+  }
 }
 
 /**
@@ -102,12 +107,23 @@ async function compare(message) {
 }
 
 /**
- * Flips the check once and re-renders the card (ruling D-005).
+ * Flips the check once and re-renders the card (ruling D-005). A paid Flip takes 2 Story Points
+ * from the speaker's character and is refused if they can't pay; a Flip from an Ability is free here.
  * @param {ChatMessage} message
+ * @param {boolean} paid
  */
-async function flip(message) {
+async function flip(message, paid) {
   const check = message.getFlag("troubleshooters", "check");
   if ( !check || check.flipped ) return;
+  if ( paid ) {
+    const actor = ChatMessage.getSpeakerActor(message.speaker);
+    const points = changeStoryPoints(actor.system.storyPoints, -FLIP_COST);
+    if ( points === null ) {
+      return ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Check.NotEnoughStoryPoints",
+        { name: actor.name, points: actor.system.storyPoints }));
+    }
+    await actor.update({ "system.storyPoints": points });
+  }
   const flipped = { ...check, flipped: flipRoll(check.roll) };
   await message.update({ content: await renderCard(flipped), "flags.troubleshooters.check": flipped });
 }
