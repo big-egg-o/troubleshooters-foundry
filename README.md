@@ -1,9 +1,17 @@
 # The Troubleshooters for Foundry VTT
 
 An unofficial, fan-made game system for playing The Troubleshooters in Foundry Virtual Tabletop
-**V14**. It is in early development and not yet usable for play.
+**V14**. It is in early development.
 
 The rules are not included: you need your own copy of The Troubleshooters core rulebook to play.
+
+## Installation
+
+In Foundry's Setup screen, open Game Systems, choose Install System and paste this manifest URL:
+
+```
+https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/system.json
+```
 
 ## Fan content notice
 
