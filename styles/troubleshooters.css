@@ -1,0 +1,97 @@
+.troubleshooters.cast-sheet .tt-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.troubleshooters .tt-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.troubleshooters .tt-portrait {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.troubleshooters .tt-identity {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.troubleshooters .tt-name {
+  font-size: var(--font-size-20);
+}
+
+.troubleshooters .tt-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.troubleshooters .tt-tracks label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.troubleshooters input[type="number"] {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.troubleshooters .tt-hint {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-12);
+  opacity: 0.8;
+}
+
+.troubleshooters .tt-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+
+.troubleshooters .tt-skill {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.troubleshooters .tt-skill-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.troubleshooters .tt-hooks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.troubleshooters .tt-hooks h3 {
+  flex-basis: 100%;
+}
+
+.troubleshooters .tt-hooks select {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.troubleshooters .tt-section h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-16);
+}
+
+.troubleshooters textarea {
+  width: 100%;
+  resize: vertical;
+}

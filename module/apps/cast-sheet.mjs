@@ -1,0 +1,39 @@
+/**
+ * Sheet of the Cast Character. Every field saves on change.
+ * @module apps/cast-sheet
+ */
+
+import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
+
+/** Free-text fields shown as text areas, in sheet order. */
+const TEXT_FIELDS = ["languages", "abilities", "complications", "gearKits", "notes"];
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+
+export default class CastSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
+  /** @override */
+  static DEFAULT_OPTIONS = {
+    classes: ["troubleshooters", "cast-sheet"],
+    position: { width: 680, height: 760 },
+    window: { resizable: true },
+    form: { submitOnChange: true }
+  };
+
+  /** @override */
+  static PARTS = {
+    sheet: { template: "systems/troubleshooters/templates/cast-sheet.hbs", scrollable: [""] }
+  };
+
+  /** @override */
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const system = this.document.system;
+    const skills = SKILL_IDS.map(id => ({
+      id, label: game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`), ...system.skills[id]
+    }));
+    skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
+    const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
+    const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
+    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS });
+  }
+}

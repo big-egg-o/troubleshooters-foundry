@@ -11,6 +11,13 @@
   "authors": [
     { "name": "big-egg-o", "url": "https://github.com/big-egg-o" }
   ],
+  "documentTypes": {
+    "Actor": {
+      "cast": {}
+    }
+  },
+  "esmodules": ["module/troubleshooters.mjs"],
+  "styles": [{ "src": "styles/troubleshooters.css" }],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" }
   ],

@@ -1,0 +1,52 @@
+<div class="tt-sheet">
+  <header class="tt-header">
+    <img class="tt-portrait" src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img">
+    <div class="tt-identity">
+      <input class="tt-name" type="text" name="name" value="{{document.name}}"
+             placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+      <div class="tt-tracks">
+        <label>{{localize "TROUBLESHOOTERS.Cast.Vitality"}}
+          <input type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0">
+          <span>/</span>
+          <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
+                 aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
+        </label>
+        <label>{{localize "TROUBLESHOOTERS.Cast.StoryPoints"}}
+          <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{limits.storyPoints}}">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
+    <p class="tt-hint">{{localize "TROUBLESHOOTERS.Cast.TickHint"}}</p>
+    <ul class="tt-skills">
+      {{#each skills}}
+      <li class="tt-skill">
+        <span class="tt-skill-name">{{label}}</span>
+        <input type="number" name="system.skills.{{id}}.value" value="{{value}}" min="0" max="{{@root.limits.skill}}" aria-label="{{label}}">
+        <input type="checkbox" name="system.skills.{{id}}.tick" {{checked tick}}
+               aria-label="{{localize 'TROUBLESHOOTERS.Cast.Tick' skill=label}}">
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+
+  <section class="tt-section tt-hooks">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.PlotHooks"}}</h3>
+    <select name="system.plotHooks.first" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHooks'}}">
+      {{selectOptions plotHooks selected=system.plotHooks.first localize=true blank=""}}
+    </select>
+    <select name="system.plotHooks.second" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHooks'}}">
+      {{selectOptions plotHooks selected=system.plotHooks.second localize=true blank=""}}
+    </select>
+  </section>
+
+  {{#each textFields}}
+  <section class="tt-section">
+    <h3><label for="{{@root.rootId}}-{{this}}">{{localize (concat "TROUBLESHOOTERS.Cast." this)}}</label></h3>
+    <textarea id="{{@root.rootId}}-{{this}}" name="system.{{this}}" rows="4">{{lookup @root.system this}}</textarea>
+  </section>
+  {{/each}}
+</div>

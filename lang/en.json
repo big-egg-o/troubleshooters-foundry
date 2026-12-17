@@ -1,1 +1,70 @@
-{}
+{
+  "TYPES": {
+    "Actor": {
+      "cast": "Cast Character"
+    }
+  },
+  "TROUBLESHOOTERS": {
+    "Sheet": {
+      "Cast": "Cast Character Sheet"
+    },
+    "Cast": {
+      "Name": "Name",
+      "Vitality": "Vitality",
+      "MaxVitality": "Max Vitality",
+      "StoryPoints": "Story Points",
+      "Skills": "Skills",
+      "TickHint": "Tick a Skill when it is used in a meaningful way.",
+      "Tick": "Experience tick for {skill}",
+      "PlotHooks": "Plot Hooks",
+      "languages": "Languages",
+      "abilities": "Abilities",
+      "complications": "Complications",
+      "gearKits": "Gear Kits",
+      "notes": "Notes"
+    },
+    "Skill": {
+      "agility": "Agility",
+      "alertness": "Alertness",
+      "charm": "Charm",
+      "contacts": "Contacts",
+      "credit": "Credit",
+      "electronics": "Electronics",
+      "endurance": "Endurance",
+      "engineering": "Engineering",
+      "entertainment": "Entertainment",
+      "humanities": "Humanities",
+      "investigation": "Investigation",
+      "languages": "Languages",
+      "machinery": "Machinery",
+      "medicine": "Medicine",
+      "melee": "Melee",
+      "prestidigitation": "Prestidigitation",
+      "rangedCombat": "Ranged Combat",
+      "redTape": "Red Tape",
+      "science": "Science",
+      "search": "Search",
+      "security": "Security",
+      "sneak": "Sneak",
+      "status": "Status",
+      "strength": "Strength",
+      "subterfuge": "Subterfuge",
+      "survival": "Survival",
+      "vehicles": "Vehicles",
+      "willpower": "Willpower"
+    },
+    "PlotHook": {
+      "archEnemyOctopus": "Arch-Enemy: The Octopus",
+      "doGooder": "Do-Gooder",
+      "exile": "Exile",
+      "foreign": "Foreign",
+      "friendsInHighPlaces": "Friends in High Places",
+      "iOweYou": "I Owe You",
+      "lookingForACase": "Looking for a Case",
+      "lookingForAnAdventure": "Looking for an Adventure",
+      "lookingForThePast": "Looking for the Past",
+      "mediaDarling": "Media Darling",
+      "secretService": "Secret Service"
+    }
+  }
+}

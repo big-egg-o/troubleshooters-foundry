@@ -1,0 +1,30 @@
+/**
+ * Fixed lists of the game, as language-neutral IDs. Names come from lang/.
+ * @module rules/lists
+ */
+
+/** The 28 Skills (p. 52). */
+export const SKILL_IDS = Object.freeze([
+  "agility", "alertness", "charm", "contacts", "credit", "electronics", "endurance", "engineering",
+  "entertainment", "humanities", "investigation", "languages", "machinery", "medicine", "melee",
+  "prestidigitation", "rangedCombat", "redTape", "science", "search", "security", "sneak", "status",
+  "strength", "subterfuge", "survival", "vehicles", "willpower"
+]);
+
+/** The 11 Plot Hooks (p. 47–48). */
+export const PLOT_HOOK_IDS = Object.freeze([
+  "archEnemyOctopus", "doGooder", "exile", "foreign", "friendsInHighPlaces", "iOweYou",
+  "lookingForACase", "lookingForAnAdventure", "lookingForThePast", "mediaDarling", "secretService"
+]);
+
+/** Lowest Skill value; new characters default to it (p. 50). */
+export const SKILL_MIN = 15;
+
+/** Highest possible Skill value (p. 50). */
+export const SKILL_MAX = 106;
+
+/** Story Point cap (p. 104). */
+export const STORY_POINT_MAX = 12;
+
+/** Story Points at the start of a session (p. 104). */
+export const STORY_POINT_START = 4;
