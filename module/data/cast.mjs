@@ -34,4 +34,14 @@ export default class CastData extends foundry.abstract.TypeDataModel {
       notes: text()
     };
   }
+
+  /**
+   * Links new Cast Characters to their tokens, so damage on the token shows on the sheet.
+   * Imported or duplicated actors keep the link setting they come with.
+   * @override
+   */
+  async _preCreate(data, options, user) {
+    if ( (await super._preCreate(data, options, user)) === false ) return false;
+    if ( data.prototypeToken?.actorLink === undefined ) this.parent.updateSource({ "prototypeToken.actorLink": true });
+  }
 }
