@@ -34,4 +34,8 @@ describe("damageChoices", () => {
     expect(damageChoices("directorCharacter", "mook")).toEqual([LOSS]);
     expect(damageChoices("directorCharacter", "")).toEqual([LOSS]);
   });
+  it("doesn't offer a Condition the character already has", () => {
+    expect(damageChoices("cast", undefined, new Set(["wounded"]))).toEqual([LOSS, MORTAL_PERIL]);
+    expect(damageChoices("directorCharacter", "boss", new Set(["wounded", "mortalPeril"]))).toEqual([LOSS]);
+  });
 });

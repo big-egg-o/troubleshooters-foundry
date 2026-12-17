@@ -176,7 +176,26 @@
       },
       "Lost": "{name} loses {loss} Vitality ({value}/{max}).",
       "OutCold": "{name} is Out Cold.",
-      "Recovered": "{name} recovers {points} Vitality ({value}/{max})."
+      "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
+      "Dies": "{name} runs out of Vitality in Mortal Peril and dies."
+    },
+    "Condition": {
+      "blinded": "Blinded",
+      "deaf": "Deaf",
+      "exhausted": "Exhausted",
+      "frightened": "Frightened",
+      "intoxicated": "Intoxicated",
+      "mortalPeril": "Mortal Peril",
+      "onFire": "On Fire",
+      "outCold": "Out Cold",
+      "overburdened": "Overburdened",
+      "paralysed": "Paralysed",
+      "prone": "Prone",
+      "restrained": "Restrained",
+      "stunned": "Stunned",
+      "surprised": "Surprised",
+      "terrified": "Terrified",
+      "wounded": "Wounded"
     }
   }
 }

@@ -31,3 +31,9 @@ export const STORY_POINT_START = 4;
 
 /** Kinds of Director character, from their adversary tags (p. 206). Blank means unimportant. */
 export const DIRECTOR_KIND_IDS = Object.freeze(["mook", "underling", "lieutenant", "boss"]);
+
+/** The Conditions (p. 100–101). */
+export const CONDITION_IDS = Object.freeze([
+  "blinded", "deaf", "exhausted", "frightened", "intoxicated", "mortalPeril", "onFire", "outCold",
+  "overburdened", "paralysed", "prone", "restrained", "stunned", "surprised", "terrified", "wounded"
+]);

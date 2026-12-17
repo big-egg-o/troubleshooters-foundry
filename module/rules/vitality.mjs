@@ -29,15 +29,18 @@ export function vitalityAfterRecovery(current, points, max) {
 }
 
 /**
- * Ways a character may take a hit (p. 95): Cast Characters and Bosses may take Wounded or Mortal Peril,
- * Lieutenants only Wounded, everyone else only Vitality loss.
- * @param {string} actorType  "cast" or "directorCharacter".
- * @param {string} [kind]     Director Character kind.
+ * Ways a character may take a hit (p. 95, 101): Cast Characters and Bosses may take Wounded or Mortal Peril,
+ * Lieutenants only Wounded, everyone else only Vitality loss. A Condition the character already has
+ * can't be taken again.
+ * @param {string} actorType           "cast" or "directorCharacter".
+ * @param {string} [kind]              Director Character kind.
+ * @param {Set<string>} [conditions]   Condition IDs the character already has.
  * @returns {string[]}  DAMAGE_CHOICES values.
  */
-export function damageChoices(actorType, kind) {
+export function damageChoices(actorType, kind, conditions = new Set()) {
   const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
-  if ( (actorType === "cast") || (kind === "boss") ) return [LOSS, WOUNDED, MORTAL_PERIL];
-  if ( kind === "lieutenant" ) return [LOSS, WOUNDED];
-  return [LOSS];
+  let choices = [LOSS];
+  if ( (actorType === "cast") || (kind === "boss") ) choices = [LOSS, WOUNDED, MORTAL_PERIL];
+  else if ( kind === "lieutenant" ) choices = [LOSS, WOUNDED];
+  return choices.filter(choice => !conditions.has(choice));
 }
