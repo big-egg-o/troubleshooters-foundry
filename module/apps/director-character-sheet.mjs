@@ -4,6 +4,7 @@
  */
 
 import { rollPool } from "../dice/dice-pools.mjs";
+import { attackOnTarget } from "../dice/attack.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
 import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
@@ -78,7 +79,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
   static #onRollRow(_event, target) {
     const { list, index } = target.dataset;
     const row = this.document.system[list][Number(index)];
-    return rollTaskCheck(this.document, { label: row.name, skill: row.value });
+    const attack = list === "attacks" ? attackOnTarget(row.damage) : null;
+    return rollTaskCheck(this.document, { label: row.name, skill: row.value, attack });
   }
 
   /**

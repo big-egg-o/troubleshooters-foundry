@@ -37,3 +37,9 @@ export const CONDITION_IDS = Object.freeze([
   "blinded", "deaf", "exhausted", "frightened", "intoxicated", "mortalPeril", "onFire", "outCold",
   "overburdened", "paralysed", "prone", "restrained", "stunned", "surprised", "terrified", "wounded"
 ]);
+
+/** Combat Skills a Cast Character attacks with (p. 92). */
+export const COMBAT_SKILL_IDS = Object.freeze(["melee", "rangedCombat"]);
+
+/** Skills a Cast Character can defend with: Melee, or Agility against ranged attacks from cover (p. 94). */
+export const DEFENCE_SKILL_IDS = Object.freeze(["melee", "agility"]);

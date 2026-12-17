@@ -1,0 +1,132 @@
+/**
+ * Attacks against one targeted token (p. 92–94): Defend buttons on the attack card, the outcome on the
+ * defence card, and a Roll damage button that carries the target to the damage card.
+ * Outcomes are worked out when a card is shown, so they follow later Flips on either card.
+ * @module dice/attack
+ */
+
+import { rollPool } from "./dice-pools.mjs";
+import { rollTaskCheck } from "./task-check.mjs";
+import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
+import { ATTACK, evaluateTaskCheck, resolveAttack } from "../rules/task-check.mjs";
+
+const FLAGS = "troubleshooters";
+
+/**
+ * Attack data for a check rolled while exactly one token is targeted, or null.
+ * @param {number|null} damage  Damage dice of a Director Character's attack; null asks when rolling.
+ * @returns {{target: string, name: string, damage: number|null, defences: string[]}|null}
+ */
+export function attackOnTarget(damage) {
+  if ( game.user.targets.size !== 1 ) return null;
+  const [token] = game.user.targets;
+  const actor = token.actor;
+  let defences = [];
+  if ( actor?.type === "cast" ) defences = [...DEFENCE_SKILL_IDS];
+  else if ( Number.isInteger(actor?.system.defence) ) defences = ["defence"];
+  return { target: token.document.uuid, name: token.name, damage, defences };
+}
+
+/**
+ * Adds the attack and defence parts to task check cards, and the defence results to "no defence" cards.
+ * @param {ChatMessage} message
+ * @param {HTMLElement} html
+ */
+export function onRenderAttackMessage(message, html) {
+  const check = message.getFlag(FLAGS, "check");
+  const attackId = message.getFlag(FLAGS, "defenceOf");
+  const card = html.querySelector(".message-content");
+  if ( !check?.attack && !attackId ) return;
+  // An attack settles its own opposed check, so the general Compare button would only add noise.
+  html.querySelector("[data-action='compareTaskCheck']")?.remove();
+  if ( check?.attack ) renderAttack(message, check, card);
+  const attackMessage = game.messages.get(attackId);
+  if ( attackMessage ) renderOutcome(attackMessage, check ?? null, card);
+}
+
+/** Re-renders the linked card when a defence is posted or either side is flipped. */
+export function onChangeChatMessage(message) {
+  const attackId = message.getFlag(FLAGS, "defenceOf");
+  if ( attackId && game.messages.has(attackId) ) ui.chat.updateMessage(game.messages.get(attackId));
+  if ( message.getFlag(FLAGS, "check")?.attack ) {
+    const defence = defenceFor(message);
+    if ( defence ) ui.chat.updateMessage(defence);
+  }
+}
+
+/**
+ * @param {ChatMessage} attackMessage
+ * @returns {ChatMessage|undefined}
+ */
+function defenceFor(attackMessage) {
+  return game.messages.find(m => m.getFlag(FLAGS, "defenceOf") === attackMessage.id);
+}
+
+/**
+ * @param {object} check
+ * @returns {{roll: number, success: boolean}}
+ */
+function side(check) {
+  const roll = check.flipped ?? check.roll;
+  return { roll, success: evaluateTaskCheck({ ...check, roll }).success };
+}
+
+/**
+ * @param {string} tag
+ * @param {string} text
+ * @returns {HTMLElement}
+ */
+function element(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if ( tag === "button" ) el.type = "button";
+  return el;
+}
+
+/**
+ * The target line, and either the Defend buttons or, for a target that can't defend, the outcome.
+ * @param {ChatMessage} message
+ * @param {object} check
+ * @param {HTMLElement} card
+ */
+function renderAttack(message, check, card) {
+  const { attack } = check;
+  card.querySelector(".tt-check-title")?.after(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.On", { name: attack.name })));
+  if ( !attack.defences.length ) return renderOutcome(message, null, card);
+  const target = fromUuidSync(attack.target)?.actor;
+  if ( !target?.isOwner || defenceFor(message) ) return;
+  for ( const id of attack.defences ) {
+    const label = game.i18n.localize(id === "defence" ? "TROUBLESHOOTERS.Director.defence" : `TROUBLESHOOTERS.Skill.${id}`);
+    const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.Defend", { skill: label }));
+    const skill = id === "defence" ? target.system.defence : target.system.skills[id].value;
+    button.addEventListener("click", () => rollTaskCheck(target, { label, skill, defenceOf: message.id }));
+    card.append(button);
+  }
+  const none = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.NoDefence"));
+  none.addEventListener("click", () => ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: target }),
+    content: `<p>${game.i18n.format("TROUBLESHOOTERS.Attack.NoDefenceMade", { name: attack.name })}</p>`,
+    flags: { [FLAGS]: { defenceOf: message.id } }
+  }));
+  card.append(none);
+}
+
+/**
+ * The outcome of an attack and, on a hit, a Roll damage button for the attacker.
+ * @param {ChatMessage} attackMessage
+ * @param {object|null} defence  The defence check, or null if there was none.
+ * @param {HTMLElement} card
+ */
+function renderOutcome(attackMessage, defence, card) {
+  const { attack } = attackMessage.getFlag(FLAGS, "check");
+  const outcome = resolveAttack(side(attackMessage.getFlag(FLAGS, "check")), defence && side(defence));
+  const names = { attacker: attackMessage.speaker.alias, target: attack.name };
+  const result = element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names));
+  result.className = `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`;
+  card.append(result);
+  if ( (outcome !== ATTACK.HIT) || !attackMessage.isOwner ) return;
+  const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
+  button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
+    attack.damage ?? undefined, { uuid: attack.target, name: attack.name }));
+  card.append(button);
+}

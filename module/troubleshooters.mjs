@@ -10,6 +10,7 @@ import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
 import { configureConditions } from "./conditions.mjs";
+import { onChangeChatMessage, onRenderAttackMessage } from "./dice/attack.mjs";
 import { onRenderPoolMessage } from "./dice/vitality.mjs";
 
 Hooks.once("init", () => {
@@ -28,4 +29,7 @@ Hooks.once("init", () => {
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   Hooks.on("renderChatMessageHTML", onRenderPoolMessage);
+  Hooks.on("renderChatMessageHTML", onRenderAttackMessage);
+  Hooks.on("createChatMessage", onChangeChatMessage);
+  Hooks.on("updateChatMessage", onChangeChatMessage);
 });

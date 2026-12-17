@@ -4,9 +4,10 @@
  */
 
 import { rollPool } from "../dice/dice-pools.mjs";
+import { attackOnTarget } from "../dice/attack.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
 import { POOL_KINDS } from "../rules/dice-pools.mjs";
-import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
+import { COMBAT_SKILL_IDS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
 const TEXT_FIELDS = ["languages", "abilities", "complications", "gearKits", "notes"];
@@ -60,7 +61,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
   static #onRollSkill(_event, target) {
     const id = target.dataset.skill;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`);
-    return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value });
+    const attack = COMBAT_SKILL_IDS.includes(id) ? attackOnTarget(null) : null;
+    return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value, attack });
   }
 
   /**

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, initiativeFromCheck, netPips, resolveOpposed
+  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, initiativeFromCheck, netPips, resolveAttack,
+  resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
 describe("netPips", () => {
@@ -110,3 +111,22 @@ describe("initiativeFromCheck", () => {
     expect(initiativeFromCheck({ roll: 100, skill: 106 })).toBe(10);
   });
 });
+
+describe("resolveAttack", () => {
+  const ok = roll => ({ roll, success: true });
+  const fail = roll => ({ roll, success: false });
+  it("hits on a success when there is no Defence check", () => {
+    expect(resolveAttack(ok(40), null)).toBe(ATTACK.HIT);
+    expect(resolveAttack(fail(90), null)).toBe(ATTACK.MISS);
+  });
+  it("hits only by winning against a Defence check", () => {
+    expect(resolveAttack(ok(41), fail(80))).toBe(ATTACK.HIT);
+    expect(resolveAttack(ok(41), ok(43))).toBe(ATTACK.MISS);
+    expect(resolveAttack(ok(60), ok(43))).toBe(ATTACK.HIT);
+  });
+  it("misses on a tie (stalemate) and when both fail", () => {
+    expect(resolveAttack(ok(33), ok(33))).toBe(ATTACK.STALEMATE);
+    expect(resolveAttack(fail(90), fail(80))).toBe(ATTACK.MISS);
+  });
+});
+
