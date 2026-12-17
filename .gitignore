@@ -1,0 +1,14 @@
+# Local-only reference material (rulebook PDF and its text conversion).
+# Never committed: copyrighted.
+/reference/
+
+# Node tooling
+node_modules/
+coverage/
+
+# Editor / OS
+.vscode/
+Thumbs.db
+desktop.ini
+*.log
+.env

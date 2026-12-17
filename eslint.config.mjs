@@ -1,0 +1,43 @@
+import js from "@eslint/js";
+import globals from "globals";
+
+/** Foundry globals available to client code (not to module/rules/). */
+const foundryGlobals = Object.fromEntries([
+  "foundry", "game", "CONFIG", "CONST", "Hooks", "ui", "canvas", "Handlebars",
+  "Actor", "Item", "ChatMessage", "Combat", "Roll", "TextEditor", "User",
+  "fromUuid", "fromUuidSync", "getDocumentClass"
+].map(name => [name, "readonly"]));
+
+/** Globals that must never appear in pure rules code. */
+const forbiddenInRules = Object.keys(foundryGlobals).map(name => ({
+  name,
+  message: "module/rules/ must stay free of Foundry: pass data in, return results out."
+}));
+
+export default [
+  { ignores: ["reference/**", "node_modules/**", "coverage/**"] },
+  js.configs.recommended,
+  {
+    languageOptions: { ecmaVersion: "latest", sourceType: "module" },
+    rules: {
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      "eqeqeq": ["error", "smart"],
+      "prefer-const": "error"
+    }
+  },
+  {
+    // Client code: browser + Foundry globals.
+    files: ["module/**/*.mjs"],
+    ignores: ["module/rules/**"],
+    languageOptions: { globals: { ...globals.browser, ...foundryGlobals } }
+  },
+  {
+    // Pure mechanics: ECMAScript built-ins only.
+    files: ["module/rules/**/*.mjs"],
+    rules: { "no-restricted-globals": ["error", ...forbiddenInRules] }
+  },
+  {
+    files: ["tests/unit/**/*.mjs", "*.config.mjs", "scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node } }
+  }
+];
