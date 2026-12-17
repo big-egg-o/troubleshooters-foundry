@@ -13,7 +13,8 @@
   ],
   "documentTypes": {
     "Actor": {
-      "cast": {}
+      "cast": {},
+      "directorCharacter": {}
     }
   },
   "esmodules": ["module/troubleshooters.mjs"],

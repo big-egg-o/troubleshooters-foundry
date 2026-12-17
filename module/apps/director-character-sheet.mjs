@@ -1,0 +1,89 @@
+/**
+ * Sheet of the Director Character. Every field saves on change.
+ * @module apps/director-character-sheet
+ */
+
+import { rollTaskCheck } from "../dice/task-check.mjs";
+import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
+
+/** Fixed scores that can be rolled, in sheet order. */
+const SCORES = ["basic", "specialist", "defence"];
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+
+export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
+  /** @override */
+  static DEFAULT_OPTIONS = {
+    classes: ["troubleshooters", "director-character-sheet"],
+    position: { width: 620, height: 700 },
+    window: { resizable: true },
+    form: { submitOnChange: true },
+    actions: {
+      rollScore: DirectorCharacterSheet.#onRollScore,
+      rollRow: DirectorCharacterSheet.#onRollRow,
+      addRow: DirectorCharacterSheet.#onAddRow,
+      deleteRow: DirectorCharacterSheet.#onDeleteRow
+    }
+  };
+
+  /** @override */
+  static PARTS = {
+    sheet: { template: "systems/troubleshooters/templates/director-character-sheet.hbs", scrollable: [""] }
+  };
+
+  /** @override */
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const system = this.document.system;
+    const kinds = Object.fromEntries(DIRECTOR_KIND_IDS.map(id => [id, `TROUBLESHOOTERS.Director.Kind.${id}`]));
+    const scores = SCORES.map(id => ({
+      id, value: system[id], canRoll: Number.isInteger(system[id]),
+      label: game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`)
+    }));
+    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX });
+  }
+
+  /**
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollScore(_event, target) {
+    const id = target.dataset.score;
+    const label = game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`);
+    return rollTaskCheck(this.document, { label, skill: this.document.system[id] });
+  }
+
+  /**
+   * Rolls a row of the Skills or Attacks list.
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollRow(_event, target) {
+    const { list, index } = target.dataset;
+    const row = this.document.system[list][Number(index)];
+    return rollTaskCheck(this.document, { label: row.name, skill: row.value });
+  }
+
+  /**
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onAddRow(_event, target) {
+    const list = target.dataset.list;
+    return this.document.update({ [`system.${list}`]: [...this.document.system[list], {}] });
+  }
+
+  /**
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onDeleteRow(_event, target) {
+    const { list, index } = target.dataset;
+    const rows = this.document.system[list].filter((_row, i) => i !== Number(index));
+    return this.document.update({ [`system.${list}`]: rows });
+  }
+}

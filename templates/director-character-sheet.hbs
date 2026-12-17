@@ -1,0 +1,90 @@
+<div class="tt-sheet">
+  <header class="tt-header">
+    <img class="tt-portrait" src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img">
+    <div class="tt-identity">
+      <input class="tt-name" type="text" name="name" value="{{document.name}}"
+             placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+      <div class="tt-tracks">
+        <label>{{localize "TROUBLESHOOTERS.Director.KindLabel"}}
+          <select name="system.kind">
+            {{selectOptions kinds selected=system.kind localize=true blank=(localize "TROUBLESHOOTERS.Director.Kind.none")}}
+          </select>
+        </label>
+        <label>{{localize "TROUBLESHOOTERS.Cast.Vitality"}}
+          <input type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0">
+          <span>/</span>
+          <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
+                 aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <section class="tt-section">
+    <ul class="tt-skills">
+      {{#each scores}}
+      <li class="tt-skill">
+        <button type="button" class="tt-skill-name" data-action="rollScore" data-score="{{id}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}"
+                {{disabled (not canRoll)}}>{{label}}</button>
+        <input type="number" name="system.{{id}}" value="{{value}}" min="0" max="{{@root.skillMax}}" aria-label="{{label}}">
+      </li>
+      {{/each}}
+    </ul>
+    <p class="tt-hint">{{localize "TROUBLESHOOTERS.Director.DefenceHint"}}</p>
+  </section>
+
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
+    <ol class="tt-rows">
+      {{#each system.skills}}
+      <li class="tt-row">
+        <button type="button" class="tt-icon" data-action="rollRow" data-list="skills" data-index="{{@index}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d20" inert></i></button>
+        <input type="text" name="system.skills.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
+        <input type="number" name="system.skills.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
+               aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
+        <button type="button" class="tt-icon" data-action="deleteRow" data-list="skills" data-index="{{@index}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
+      </li>
+      {{/each}}
+    </ol>
+    <button type="button" data-action="addRow" data-list="skills">
+      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddSkill"}}
+    </button>
+  </section>
+
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Director.Attacks"}}</h3>
+    <ol class="tt-rows">
+      {{#each system.attacks}}
+      <li class="tt-row">
+        <button type="button" class="tt-icon" data-action="rollRow" data-list="attacks" data-index="{{@index}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d20" inert></i></button>
+        <input type="text" name="system.attacks.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
+        <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
+               aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
+        <input type="text" name="system.attacks.{{@index}}.damage" value="{{damage}}"
+               placeholder="{{localize 'TROUBLESHOOTERS.Director.Damage'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Damage'}}">
+        <button type="button" class="tt-icon" data-action="deleteRow" data-list="attacks" data-index="{{@index}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
+        <input type="text" name="system.attacks.{{@index}}.tags" value="{{tags}}"
+               placeholder="{{localize 'TROUBLESHOOTERS.Director.Tags'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Tags'}}">
+      </li>
+      {{/each}}
+    </ol>
+    <button type="button" data-action="addRow" data-list="attacks">
+      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddAttack"}}
+    </button>
+  </section>
+
+  <section class="tt-section">
+    <h3><label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.Director.Tags"}}</label></h3>
+    <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
+  </section>
+
+  <section class="tt-section">
+    <h3><label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label></h3>
+    <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
+  </section>
+</div>

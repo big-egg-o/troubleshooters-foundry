@@ -1,0 +1,38 @@
+/**
+ * Data model of the Director Character, any character the Director controls (glossary p. 23; D-004).
+ * Its stat block follows the threat files chapter (p. 205–206).
+ * @module data/director-character
+ */
+
+import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
+
+const { ArrayField, NumberField, SchemaField, StringField } = foundry.data.fields;
+
+/**
+ * @param {number|null} initial
+ * @param {object} [options]
+ */
+const skillValue = (initial, options = {}) => new NumberField({
+  required: true, integer: true, min: 0, max: SKILL_MAX, initial, ...options
+});
+const text = () => new StringField({ required: true, blank: true });
+const count = initial => new NumberField({ required: true, integer: true, min: 0, initial });
+
+export default class DirectorCharacterData extends foundry.abstract.TypeDataModel {
+  /** @override */
+  static defineSchema() {
+    return {
+      kind: new StringField({ required: true, blank: true, choices: DIRECTOR_KIND_IDS }),
+      basic: skillValue(35),
+      specialist: skillValue(65),
+      defence: skillValue(null, { nullable: true }),
+      vitality: new SchemaField({ value: count(4), max: count(4) }),
+      skills: new ArrayField(new SchemaField({ name: text(), value: skillValue(65) })),
+      attacks: new ArrayField(new SchemaField({
+        name: text(), value: skillValue(65), damage: text(), tags: text()
+      })),
+      tags: text(),
+      notes: text()
+    };
+  }
+}

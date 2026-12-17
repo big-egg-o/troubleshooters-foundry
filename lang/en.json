@@ -1,12 +1,14 @@
 {
   "TYPES": {
     "Actor": {
-      "cast": "Cast Character"
+      "cast": "Cast Character",
+      "directorCharacter": "Director Character"
     }
   },
   "TROUBLESHOOTERS": {
     "Sheet": {
-      "Cast": "Cast Character Sheet"
+      "Cast": "Cast Character Sheet",
+      "DirectorCharacter": "Director Character Sheet"
     },
     "Cast": {
       "Name": "Name",
@@ -23,6 +25,28 @@
       "gearKits": "Gear Kits",
       "notes": "Notes",
       "RollSkill": "Roll {skill}"
+    },
+    "Director": {
+      "KindLabel": "Kind",
+      "Kind": {
+        "none": "Unimportant",
+        "mook": "Mook",
+        "underling": "Underling",
+        "lieutenant": "Lieutenant",
+        "boss": "Boss"
+      },
+      "basic": "Basic Skill",
+      "specialist": "Specialist Skill",
+      "defence": "Defence",
+      "DefenceHint": "Leave Defence empty if the character has none.",
+      "Name": "Name",
+      "Value": "Skill value",
+      "Damage": "Damage",
+      "Tags": "Tags",
+      "Attacks": "Attacks",
+      "AddSkill": "Add Skill",
+      "AddAttack": "Add attack",
+      "Delete": "Delete"
     },
     "Skill": {
       "agility": "Agility",

@@ -28,3 +28,6 @@ export const STORY_POINT_MAX = 12;
 
 /** Story Points at the start of a session (p. 104). */
 export const STORY_POINT_START = 4;
+
+/** Kinds of Director character, from their adversary tags (p. 206). Blank means unimportant. */
+export const DIRECTOR_KIND_IDS = Object.freeze(["mook", "underling", "lieutenant", "boss"]);

@@ -5,13 +5,21 @@
 
 import CastData from "./data/cast.mjs";
 import CastSheet from "./apps/cast-sheet.mjs";
+import DirectorCharacterData from "./data/director-character.mjs";
+import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
 
 Hooks.once("init", () => {
   CONFIG.Actor.dataModels.cast = CastData;
+  CONFIG.Actor.dataModels.directorCharacter = DirectorCharacterData;
   CONFIG.Actor.trackableAttributes.cast = { bar: ["vitality"], value: ["storyPoints"] };
-  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "troubleshooters", CastSheet, {
+  CONFIG.Actor.trackableAttributes.directorCharacter = { bar: ["vitality"], value: [] };
+  const sheets = foundry.applications.apps.DocumentSheetConfig;
+  sheets.registerSheet(Actor, "troubleshooters", CastSheet, {
     types: ["cast"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.Cast"
+  });
+  sheets.registerSheet(Actor, "troubleshooters", DirectorCharacterSheet, {
+    types: ["directorCharacter"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.DirectorCharacter"
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 });
