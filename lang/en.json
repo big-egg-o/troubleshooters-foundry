@@ -118,7 +118,16 @@
         "bad": "Bad Karma: something bad happens. Gain 1 Story Point."
       },
       "Flip": "Flip (2 Story Points)",
-      "Heading": "{label} {skill}%"
+      "Heading": "{label} {skill}%",
+      "Compare": "Compare with previous check"
+    },
+    "Opposed": {
+      "Heading": "Opposed check",
+      "Side": "{name}: {label}, rolled {roll}, {result}",
+      "Winner": "{name} wins.",
+      "Stalemate": "Stalemate: neither side wins.",
+      "AttackNote": "In an attack, the attacker hits only if the attacker wins.",
+      "NoPrevious": "There is no earlier task check from another character to compare with."
     },
     "Pool": {
       "Dice": "Number of dice",

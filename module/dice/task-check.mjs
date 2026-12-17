@@ -5,12 +5,13 @@
  * @module dice/task-check
  */
 
-import { evaluateTaskCheck, flipRoll, netPips } from "../rules/task-check.mjs";
+import { OPPOSED, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/task-check-dialog.hbs";
 const CARD_TEMPLATE = "systems/troubleshooters/templates/task-check-card.hbs";
+const OPPOSED_TEMPLATE = "systems/troubleshooters/templates/opposed-check-card.hbs";
 
 /** Difficulty levels and their pips (p. 81). */
 const DIFFICULTIES = [
@@ -62,15 +63,42 @@ export async function rollTaskCheck(actor, { label, skill }) {
 }
 
 /**
- * Wires the Flip button of a task check card. Only the message's owner may flip.
+ * Wires the buttons of a task check card. Only the message's owner may flip; anyone may compare.
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
 export function onRenderChatMessage(message, html) {
+  html.querySelector("[data-action='compareTaskCheck']")?.addEventListener("click", () => compare(message));
   const button = html.querySelector("[data-action='flipTaskCheck']");
   if ( !button ) return;
   if ( !message.isOwner ) return button.remove();
   button.addEventListener("click", () => flip(message));
+}
+
+/**
+ * Compares a check with the latest earlier check of another speaker and posts who wins (p. 82).
+ * @param {ChatMessage} message
+ */
+async function compare(message) {
+  const speakerOf = m => m.speaker.actor ?? m.speaker.alias;
+  const earlier = game.messages.contents.slice(0, game.messages.contents.indexOf(message)).reverse()
+    .find(m => m.getFlag("troubleshooters", "check") && (speakerOf(m) !== speakerOf(message)));
+  if ( !earlier ) return ui.notifications.warn("TROUBLESHOOTERS.Opposed.NoPrevious", { localize: true });
+  const sides = [earlier, message].map(m => {
+    const check = m.getFlag("troubleshooters", "check");
+    const roll = check.flipped ?? check.roll;
+    const { success } = evaluateTaskCheck({ ...check, roll });
+    const result = game.i18n.localize(success ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure");
+    return { name: m.speaker.alias, label: check.label, roll, success, result };
+  });
+  const outcome = resolveOpposed(...sides);
+  const winner = { [OPPOSED.FIRST]: sides[0], [OPPOSED.SECOND]: sides[1] }[outcome];
+  const content = await renderTemplate(OPPOSED_TEMPLATE, {
+    sides,
+    outcome: winner ? game.i18n.format("TROUBLESHOOTERS.Opposed.Winner", { name: winner.name })
+      : game.i18n.localize("TROUBLESHOOTERS.Opposed.Stalemate")
+  });
+  return ChatMessage.create({ content });
 }
 
 /**

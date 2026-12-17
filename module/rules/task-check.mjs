@@ -11,6 +11,9 @@ export const MODIFIER_CATEGORIES = Object.freeze(["difficulty", "circumstances",
 /** Karma result IDs (p. 83). */
 export const KARMA = Object.freeze({ GOOD: "good", BAD: "bad" });
 
+/** Opposed check outcome IDs (p. 82). */
+export const OPPOSED = Object.freeze({ FIRST: "first", SECOND: "second", STALEMATE: "stalemate" });
+
 /**
  * @typedef {object} TaskCheckResult
  * @property {number} roll        The d% outcome that was evaluated (1–100).
@@ -83,4 +86,17 @@ export function flipRoll(roll) {
  */
 function assertRoll(roll) {
   if ( !Number.isInteger(roll) || (roll < 1) || (roll > 100) ) throw new RangeError(`Not a d% outcome: ${roll}`);
+}
+
+/**
+ * Decides an opposed check (p. 82). When both succeed, the rolls are compared as rolled, even if
+ * pips made one of them succeed (D-006). In an attack, a stalemate is a miss (p. 94).
+ * @param {{roll: number, success: boolean}} first
+ * @param {{roll: number, success: boolean}} second
+ * @returns {string}  One of OPPOSED.
+ */
+export function resolveOpposed(first, second) {
+  if ( first.success !== second.success ) return first.success ? OPPOSED.FIRST : OPPOSED.SECOND;
+  if ( !first.success || (first.roll === second.roll) ) return OPPOSED.STALEMATE;
+  return first.roll > second.roll ? OPPOSED.FIRST : OPPOSED.SECOND;
 }
