@@ -1,0 +1,8 @@
+<div class="tt-check">
+  <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Opposed.Heading"}}</h4>
+  {{#each sides}}
+  <p>{{localize "TROUBLESHOOTERS.Opposed.Side" name=name label=label roll=roll result=result}}</p>
+  {{/each}}
+  <p class="tt-check-result">{{outcome}}</p>
+  <p class="tt-check-karma">{{localize "TROUBLESHOOTERS.Opposed.AttackNote"}}</p>
+</div>

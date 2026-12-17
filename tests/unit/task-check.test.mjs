@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { KARMA, digits, evaluateTaskCheck, flipRoll, netPips } from "../../module/rules/task-check.mjs";
+import { KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../../module/rules/task-check.mjs";
 
 describe("netPips", () => {
   it("sums one modifier per category, Up and Down cancelling", () => {
@@ -69,5 +69,24 @@ describe("flipRoll", () => {
   it("re-evaluates pips on the flipped roll (D-005)", () => {
     expect(evaluateTaskCheck({ roll: 82, skill: 45, pips: -2 }).success).toBe(false);
     expect(evaluateTaskCheck({ roll: flipRoll(82), skill: 45, pips: -2 }).success).toBe(true);
+  });
+});
+
+describe("resolveOpposed", () => {
+  const ok = roll => ({ roll, success: true });
+  const fail = roll => ({ roll, success: false });
+  it("is a stalemate when both fail, whatever the rolls", () => {
+    expect(resolveOpposed(fail(90), fail(20))).toBe(OPPOSED.STALEMATE);
+  });
+  it("lets the only success win", () => {
+    expect(resolveOpposed(fail(20), ok(60))).toBe(OPPOSED.SECOND);
+    expect(resolveOpposed(ok(60), fail(20))).toBe(OPPOSED.FIRST);
+  });
+  it("lets the higher roll win when both succeed, even one made by pips (D-006)", () => {
+    expect(resolveOpposed(ok(81), ok(40))).toBe(OPPOSED.FIRST);
+    expect(resolveOpposed(ok(12), ok(13))).toBe(OPPOSED.SECOND);
+  });
+  it("is a stalemate when both succeed with the same roll", () => {
+    expect(resolveOpposed(ok(44), ok(44))).toBe(OPPOSED.STALEMATE);
   });
 });
