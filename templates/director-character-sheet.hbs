@@ -17,6 +17,13 @@
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
         </label>
       </div>
+      <div class="tt-pools">
+        {{#each poolKinds}}
+        <button type="button" data-action="rollPool" data-kind="{{this}}">
+          <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
+        </button>
+        {{/each}}
+      </div>
     </div>
   </header>
 
@@ -64,8 +71,10 @@
         <input type="text" name="system.attacks.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
         <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
                aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
-        <input type="text" name="system.attacks.{{@index}}.damage" value="{{damage}}"
-               placeholder="{{localize 'TROUBLESHOOTERS.Director.Damage'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Damage'}}">
+        <input type="number" name="system.attacks.{{@index}}.damage" value="{{damage}}" min="1" max="{{@root.poolMax}}"
+               title="{{localize 'TROUBLESHOOTERS.Director.Damage'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Damage'}}">
+        <button type="button" class="tt-icon" data-action="rollDamage" data-index="{{@index}}"
+                aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}"><i class="fa-solid fa-burst" inert></i></button>
         <button type="button" class="tt-icon" data-action="deleteRow" data-list="attacks" data-index="{{@index}}"
                 aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
         <input type="text" name="system.attacks.{{@index}}.tags" value="{{tags}}"

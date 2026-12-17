@@ -3,7 +3,9 @@
  * @module apps/cast-sheet
  */
 
+import { rollPool } from "../dice/dice-pools.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
+import { POOL_KINDS } from "../rules/dice-pools.mjs";
 import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
@@ -18,7 +20,7 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     position: { width: 680, height: 760 },
     window: { resizable: true },
     form: { submitOnChange: true },
-    actions: { rollSkill: CastSheet.#onRollSkill }
+    actions: { rollSkill: CastSheet.#onRollSkill, rollPool: CastSheet.#onRollPool }
   };
 
   /** @override */
@@ -36,7 +38,7 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
     const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
-    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS });
+    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS });
   }
 
   /**
@@ -59,5 +61,14 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     const id = target.dataset.skill;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`);
     return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value });
+  }
+
+  /**
+   * @this {CastSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollPool(_event, target) {
+    return rollPool(this.document, target.dataset.kind);
   }
 }

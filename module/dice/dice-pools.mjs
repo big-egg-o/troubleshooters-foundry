@@ -1,0 +1,36 @@
+/**
+ * Damage, Soak and Recovery rolls in Foundry (p. 21). The formula comes from rules/dice-pools.mjs,
+ * and Foundry's own roll card shows the dice and the number of points.
+ * @module dice/dice-pools
+ */
+
+import { POOL_MAX_DICE, poolFormula } from "../rules/dice-pools.mjs";
+
+const DIALOG_TEMPLATE = "systems/troubleshooters/templates/dice-pool-dialog.hbs";
+
+const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
+
+/**
+ * Rolls a dice pool and posts it to chat. Asks for the number of dice if none is given.
+ * @param {Actor} actor
+ * @param {string} kind      One of POOL_KINDS.
+ * @param {number} [dice]    Number of dice.
+ * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
+ */
+export async function rollPool(actor, kind, dice) {
+  if ( !dice ) {
+    const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { choices: DICE_CHOICES });
+    const data = await foundry.applications.api.DialogV2.input({
+      window: { title: `TROUBLESHOOTERS.Pool.Title.${kind}` },
+      content,
+      ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d6" }
+    });
+    if ( !data ) return null;
+    dice = Number(data.dice);
+  }
+  const roll = await new Roll(poolFormula(kind, dice)).evaluate();
+  return roll.toMessage({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice })
+  });
+}

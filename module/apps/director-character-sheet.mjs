@@ -3,7 +3,9 @@
  * @module apps/director-character-sheet
  */
 
+import { rollPool } from "../dice/dice-pools.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
+import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
 
 /** Fixed scores that can be rolled, in sheet order. */
@@ -21,6 +23,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
     actions: {
       rollScore: DirectorCharacterSheet.#onRollScore,
       rollRow: DirectorCharacterSheet.#onRollRow,
+      rollPool: DirectorCharacterSheet.#onRollPool,
+      rollDamage: DirectorCharacterSheet.#onRollDamage,
       addRow: DirectorCharacterSheet.#onAddRow,
       deleteRow: DirectorCharacterSheet.#onDeleteRow
     }
@@ -40,7 +44,7 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
       id, value: system[id], canRoll: Number.isInteger(system[id]),
       label: game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`)
     }));
-    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX });
+    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE });
   }
 
   /**
@@ -96,5 +100,24 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
     const { list, index } = target.dataset;
     const rows = this.document.system[list].filter((_row, i) => i !== Number(index));
     return this.document.update({ [`system.${list}`]: rows });
+  }
+
+  /**
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollPool(_event, target) {
+    return rollPool(this.document, target.dataset.kind);
+  }
+
+  /**
+   * @this {DirectorCharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onRollDamage(_event, target) {
+    const attack = this.document.system.attacks[Number(target.dataset.index)];
+    return rollPool(this.document, "damage", attack.damage);
   }
 }
