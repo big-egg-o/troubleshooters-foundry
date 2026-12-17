@@ -9,6 +9,7 @@ import TroubleshootersCombat from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
+import { onRenderPoolMessage } from "./dice/vitality.mjs";
 
 Hooks.once("init", () => {
   CONFIG.Combat.documentClass = TroubleshootersCombat;
@@ -24,4 +25,5 @@ Hooks.once("init", () => {
     types: ["directorCharacter"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.DirectorCharacter"
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+  Hooks.on("renderChatMessageHTML", onRenderPoolMessage);
 });

@@ -1,0 +1,15 @@
+{{#each rows}}
+<fieldset>
+  <legend>{{name}}</legend>
+  <div class="form-group">
+    <label for="tt-apply-{{@index}}-soak">{{localize "TROUBLESHOOTERS.Vitality.Soak"}}</label>
+    <input id="tt-apply-{{@index}}-soak" type="number" name="{{@index}}.soak" value="0" min="0" step="1">
+  </div>
+  <div class="form-group">
+    <label for="tt-apply-{{@index}}-choice">{{localize "TROUBLESHOOTERS.Vitality.TakeAs"}}</label>
+    <select id="tt-apply-{{@index}}-choice" name="{{@index}}.choice">
+      {{selectOptions choices localize=true}}
+    </select>
+  </div>
+</fieldset>
+{{/each}}
