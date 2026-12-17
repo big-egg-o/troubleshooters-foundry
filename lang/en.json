@@ -134,6 +134,18 @@
       "AttackNote": "In an attack, the attacker hits only if the attacker wins.",
       "NoPrevious": "There is no earlier task check from another character to compare with."
     },
+    "Attack": {
+      "On": "Attack on {name}.",
+      "Defend": "Defend with {skill}",
+      "NoDefence": "No defence",
+      "NoDefenceMade": "No Defence check against the attack on {name}.",
+      "Outcome": {
+        "hit": "{attacker} hits {target}.",
+        "miss": "{attacker} misses {target}.",
+        "stalemate": "Stalemate: {attacker} misses {target}."
+      },
+      "RollDamage": "Roll damage"
+    },
     "Initiative": {
       "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
       "Preset": "Initiative: preset {initiative}."
@@ -177,7 +189,8 @@
       "Lost": "{name} loses {loss} Vitality ({value}/{max}).",
       "OutCold": "{name} is Out Cold.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
-      "Dies": "{name} runs out of Vitality in Mortal Peril and dies."
+      "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",
+      "ApplyTo": "Apply damage to {name}"
     },
     "Condition": {
       "blinded": "Blinded",

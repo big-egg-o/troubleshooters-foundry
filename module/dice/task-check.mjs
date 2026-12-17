@@ -1,7 +1,6 @@
 /**
  * Task check flow in Foundry: pips dialog, d% roll, chat card and Flip (p. 80–83).
  * The outcome is decided by the pure rules in rules/task-check.mjs.
- * Story Points for Karma and Flips are handled by hand for now.
  * @module dice/task-check
  */
 
@@ -35,15 +34,20 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
+ * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
  */
 
 /**
  * Asks for pips, rolls d% and posts the chat card.
  * @param {Actor} actor
- * @param {{label: string, skill: number}} check
+ * @param {object} check
+ * @param {string} check.label
+ * @param {number} check.skill
+ * @param {object|null} [check.attack]     Target of an attack (dice/attack.mjs).
+ * @param {string} [check.defenceOf]       ID of the attack message this check defends against.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollTaskCheck(actor, { label, skill }) {
+export async function rollTaskCheck(actor, { label, skill, attack = null, defenceOf }) {
   const content = await renderTemplate(DIALOG_TEMPLATE, { difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format("TROUBLESHOOTERS.Check.Title", { label }) },
@@ -54,7 +58,7 @@ export async function rollTaskCheck(actor, { label, skill }) {
   const pips = netPips(Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value) || 0])));
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
-  const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast" };
+  const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
   if ( check.storyPoints && evaluateTaskCheck(check).karma ) {
     await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
   }
@@ -63,7 +67,7 @@ export async function rollTaskCheck(actor, { label, skill }) {
     rolls: [roll],
     sound: CONFIG.sounds.dice,
     content: await renderCard(check),
-    flags: { troubleshooters: { check } }
+    flags: { troubleshooters: { check, defenceOf } }
   });
 }
 

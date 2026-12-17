@@ -115,3 +115,20 @@ export function initiativeFromCheck(check) {
   return Math.min(tens, Math.floor(check.skill / 10)) + ones + bonus;
 }
 
+
+/** Outcomes of an attack (p. 94). */
+export const ATTACK = Object.freeze({ HIT: "hit", MISS: "miss", STALEMATE: "stalemate" });
+
+/**
+ * Decides an attack (p. 94). Without a Defence check, a successful Attack check hits. With one, the
+ * attack only hits if it wins the opposed check; a tie is a stalemate, which misses.
+ * @param {{roll: number, success: boolean}} attack
+ * @param {{roll: number, success: boolean}|null} defence  null if the target made no Defence check.
+ * @returns {string}  One of ATTACK.
+ */
+export function resolveAttack(attack, defence) {
+  if ( !defence ) return attack.success ? ATTACK.HIT : ATTACK.MISS;
+  const outcome = resolveOpposed(attack, defence);
+  if ( outcome === OPPOSED.FIRST ) return ATTACK.HIT;
+  return (outcome === OPPOSED.STALEMATE) && attack.success ? ATTACK.STALEMATE : ATTACK.MISS;
+}

@@ -1,5 +1,5 @@
 /**
- * Applies Damage and Recovery cards to the targeted (or selected) tokens (p. 94–95).
+ * Applies Damage and Recovery cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95).
  * The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
  * @module dice/vitality
  */
@@ -18,18 +18,23 @@ export function onRenderPoolMessage(message, html) {
   if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
-  button.addEventListener("click", () => (pool.kind === "damage" ? applyDamage(pool.points) : applyRecovery(pool.points)));
+  button.textContent = pool.target ? game.i18n.format("TROUBLESHOOTERS.Vitality.ApplyTo", { name: pool.target.name })
+    : game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
+  button.addEventListener("click", () => (pool.kind === "damage" ? applyDamage(pool.points, pool.target)
+    : applyRecovery(pool.points)));
   html.querySelector(".message-content")?.append(button);
 }
 
 /**
- * Actors of the targeted tokens, or of the selected ones if nothing is targeted. Warns about the rest.
+ * Actors to apply a card to: the attack's target if the card has one, otherwise the targeted tokens,
+ * or the selected ones if nothing is targeted. Warns about actors the user can't change.
+ * @param {{uuid: string}} [target]
  * @returns {Actor[]}
  */
-function targetActors() {
+function targetActors(target) {
   const tokens = game.user.targets.size ? [...game.user.targets] : canvas.tokens?.controlled ?? [];
-  const actors = [...new Set(tokens.map(t => t.actor).filter(a => a))];
+  const actors = target ? [fromUuidSync(target.uuid)?.actor].filter(a => a)
+    : [...new Set(tokens.map(t => t.actor).filter(a => a))];
   if ( !actors.length ) ui.notifications.warn("TROUBLESHOOTERS.Vitality.NoTargets", { localize: true });
   for ( const actor of actors.filter(a => !a.isOwner) ) {
     ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Vitality.NotOwner", { name: actor.name }));
@@ -40,9 +45,10 @@ function targetActors() {
 /**
  * Asks for each target's Soak and how they take the hit, then applies it.
  * @param {number} points
+ * @param {{uuid: string}} [target]  The attack's target, if the damage came from one.
  */
-async function applyDamage(points) {
-  const actors = targetActors();
+async function applyDamage(points, target) {
+  const actors = targetActors(target);
   if ( !actors.length ) return;
   const rows = actors.map(actor => ({
     name: actor.name,

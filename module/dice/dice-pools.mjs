@@ -15,9 +15,10 @@ const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: S
  * @param {Actor} actor
  * @param {string} kind      One of POOL_KINDS.
  * @param {number} [dice]    Number of dice.
+ * @param {{uuid: string, name: string}} [target]  Token a damage roll is for, from an attack.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollPool(actor, kind, dice) {
+export async function rollPool(actor, kind, dice, target) {
   if ( !dice ) {
     const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { choices: DICE_CHOICES });
     const data = await foundry.applications.api.DialogV2.input({
@@ -32,6 +33,6 @@ export async function rollPool(actor, kind, dice) {
   return roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice }),
-    flags: { troubleshooters: { pool: { kind, points: roll.total } } }
+    flags: { troubleshooters: { pool: { kind, points: roll.total, target } } }
   });
 }
