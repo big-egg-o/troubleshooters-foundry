@@ -38,7 +38,7 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         const roll = await new Roll("1d100").evaluate();
         initiative = initiativeFromCheck({ roll: roll.total, skill });
         message.rolls = [roll];
-        message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total, initiative });
+        message.flavor = game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total, initiative });
       }
       else message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Preset", { initiative });
       updates.push({ _id: id, initiative });

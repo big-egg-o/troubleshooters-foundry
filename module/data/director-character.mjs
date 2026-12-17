@@ -4,7 +4,7 @@
  * @module data/director-character
  */
 
-import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
+import { POOL_MAX_DICE, diceFromText } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
 
 const { ArrayField, NumberField, SchemaField, StringField } = foundry.data.fields;
@@ -37,5 +37,16 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
       tags: text(),
       notes: text()
     };
+  }
+
+  /**
+   * Attack damage was free text before v0.2.0 (such as "4dX"). Reads the dice count from it.
+   * @override
+   */
+  static migrateData(source) {
+    for ( const attack of source.attacks ?? [] ) {
+      if ( typeof attack.damage === "string" ) attack.damage = diceFromText(attack.damage);
+    }
+    return super.migrateData(source);
   }
 }
