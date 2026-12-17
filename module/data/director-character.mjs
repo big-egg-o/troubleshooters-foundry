@@ -27,6 +27,7 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
       basic: skillValue(35),
       specialist: skillValue(65),
       defence: skillValue(null, { nullable: true }),
+      initiative: new NumberField({ required: true, nullable: true, integer: true, min: 0, initial: null }),
       vitality: new SchemaField({ value: count(4), max: count(4) }),
       skills: new ArrayField(new SchemaField({ name: text(), value: skillValue(65) })),
       attacks: new ArrayField(new SchemaField({

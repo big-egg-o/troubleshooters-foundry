@@ -5,11 +5,13 @@
 
 import CastData from "./data/cast.mjs";
 import CastSheet from "./apps/cast-sheet.mjs";
+import TroubleshootersCombat from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
 
 Hooks.once("init", () => {
+  CONFIG.Combat.documentClass = TroubleshootersCombat;
   CONFIG.Actor.dataModels.cast = CastData;
   CONFIG.Actor.dataModels.directorCharacter = DirectorCharacterData;
   CONFIG.Actor.trackableAttributes.cast = { bar: ["vitality"], value: ["storyPoints"] };

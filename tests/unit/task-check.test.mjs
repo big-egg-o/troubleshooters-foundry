@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../../module/rules/task-check.mjs";
+import {
+  KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, initiativeFromCheck, netPips, resolveOpposed
+} from "../../module/rules/task-check.mjs";
 
 describe("netPips", () => {
   it("sums one modifier per category, Up and Down cancelling", () => {
@@ -88,5 +90,23 @@ describe("resolveOpposed", () => {
   });
   it("is a stalemate when both succeed with the same roll", () => {
     expect(resolveOpposed(ok(44), ok(44))).toBe(OPPOSED.STALEMATE);
+  });
+});
+
+describe("initiativeFromCheck", () => {
+  it("adds Tens and Ones on a success", () => {
+    expect(initiativeFromCheck({ roll: 57, skill: 65 })).toBe(12);
+  });
+  it("uses the Ones on a failure, so a failed 40 gives 0", () => {
+    expect(initiativeFromCheck({ roll: 72, skill: 45 })).toBe(2);
+    expect(initiativeFromCheck({ roll: 40, skill: 15 })).toBe(0);
+  });
+  it("adds 10 on Good Karma and gives 0 on Bad Karma", () => {
+    expect(initiativeFromCheck({ roll: 44, skill: 65 })).toBe(18);
+    expect(initiativeFromCheck({ roll: 77, skill: 65 })).toBe(0);
+  });
+  it("caps the Tens at the Skill's Tens when pips made a high roll succeed (D-007)", () => {
+    expect(initiativeFromCheck({ roll: 91, skill: 45, pips: 2 })).toBe(5);
+    expect(initiativeFromCheck({ roll: 100, skill: 106 })).toBe(10);
   });
 });

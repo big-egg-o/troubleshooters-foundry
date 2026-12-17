@@ -46,7 +46,9 @@
       "Attacks": "Attacks",
       "AddSkill": "Add Skill",
       "AddAttack": "Add attack",
-      "Delete": "Delete"
+      "Delete": "Delete",
+      "initiative": "Initiative",
+      "InitiativeHint": "Leave Initiative empty to roll it with the Basic Skill."
     },
     "Skill": {
       "agility": "Agility",
@@ -128,6 +130,10 @@
       "Stalemate": "Stalemate: neither side wins.",
       "AttackNote": "In an attack, the attacker hits only if the attacker wins.",
       "NoPrevious": "There is no earlier task check from another character to compare with."
+    },
+    "Initiative": {
+      "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
+      "Preset": "Initiative: preset {initiative}."
     },
     "Pool": {
       "Dice": "Number of dice",
