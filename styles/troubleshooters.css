@@ -1,3 +1,9 @@
+.troubleshooters.cast-sheet,
+.troubleshooters.director-character-sheet {
+  min-width: 26rem;
+  min-height: 20rem;
+}
+
 .troubleshooters .tt-sheet {
   display: flex;
   flex-direction: column;
