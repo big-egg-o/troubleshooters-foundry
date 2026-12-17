@@ -116,12 +116,15 @@
       "Success": "Success",
       "Failure": "Failure",
       "Karma": {
-        "good": "Good Karma: something good happens. Gain 1 Story Point.",
-        "bad": "Bad Karma: something bad happens. Gain 1 Story Point."
+        "good": "Good Karma: something good happens.",
+        "bad": "Bad Karma: something bad happens."
       },
       "Flip": "Flip (2 Story Points)",
       "Heading": "{label} {skill}%",
-      "Compare": "Compare with previous check"
+      "Compare": "Compare with previous check",
+      "KarmaStoryPoint": "+1 Story Point.",
+      "FlipAbility": "Flip with an Ability",
+      "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}."
     },
     "Opposed": {
       "Heading": "Opposed check",
