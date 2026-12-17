@@ -100,3 +100,18 @@ export function resolveOpposed(first, second) {
   if ( !first.success || (first.roll === second.roll) ) return OPPOSED.STALEMATE;
   return first.roll > second.roll ? OPPOSED.FIRST : OPPOSED.SECOND;
 }
+
+/**
+ * Initiative from an initiative check (p. 90): 0 on Bad Karma, the Ones on a failure, Tens plus Ones on a
+ * success, and 10 more on Good Karma. The Tens can't exceed the Skill's Tens (D-007).
+ * @param {{roll: number, skill: number, pips?: number}} check
+ * @returns {number}
+ */
+export function initiativeFromCheck(check) {
+  const { tens, ones, success, karma } = evaluateTaskCheck(check);
+  if ( karma === KARMA.BAD ) return 0;
+  if ( !success ) return ones;
+  const bonus = karma === KARMA.GOOD ? 10 : 0;
+  return Math.min(tens, Math.floor(check.skill / 10)) + ones + bonus;
+}
+
