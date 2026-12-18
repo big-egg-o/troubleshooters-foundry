@@ -10,28 +10,40 @@ import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecove
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.hbs";
 
 /**
- * Adds an Apply button to Damage and Recovery cards, disabled once it has been used.
+ * Adds an Apply button to Damage and Recovery cards, disabled once it has been used or the damage was rolled
+ * again. Damage from a hit with Good Karma also gets a button to roll it again once (p. 95).
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
 export function onRenderPoolMessage(message, html) {
   const pool = message.getFlag("troubleshooters", "pool");
   if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
+  const content = html.querySelector(".message-content");
+  if ( pool.target?.reroll && !pool.applied && !pool.rerolled && message.isOwner ) {
+    const reroll = document.createElement("button");
+    reroll.type = "button";
+    reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");
+    reroll.addEventListener("click", async () => {
+      await message.setFlag("troubleshooters", "pool.rerolled", true);
+      await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false });
+    });
+    content?.append(reroll);
+  }
   // An attack's damage card is only for those who can change its target.
   if ( pool.target && !fromUuidSync(pool.target.uuid)?.actor?.isOwner ) return;
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = pool.target ? game.i18n.format("TROUBLESHOOTERS.Vitality.ApplyTo", { name: pool.target.name })
+  button.textContent = pool.target ? game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target.name })
     : game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
-  if ( pool.applied ) {
+  if ( pool.applied || pool.rerolled ) {
     button.disabled = true;
-    button.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Applied");
+    button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.${pool.applied ? "Applied" : "Rerolled"}`);
   }
   button.addEventListener("click", async () => {
-    const result = await (pool.kind === "damage" ? applyDamage(pool.points, pool.target) : applyRecovery(pool.points));
+    const result = await (pool.kind === "damage" ? applyDamage(pool.points, pool.target) : applyRecovery(pool.points, pool.target));
     if ( result && message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
   });
-  html.querySelector(".message-content")?.append(button);
+  content?.append(button);
 }
 
 /**
@@ -107,10 +119,11 @@ async function applyDamage(points, target) {
 /**
  * Adds Recovery points to each target, up to Max Vitality.
  * @param {number} points
+ * @param {{uuid: string}} [target]  The defender, for Recovery from a defence with Good Karma.
  */
-async function applyRecovery(points) {
+async function applyRecovery(points, target) {
   const lines = [];
-  for ( const actor of targetActors() ) {
+  for ( const actor of targetActors(target) ) {
     const { name, system: { vitality } } = actor;
     const value = vitalityAfterRecovery(vitality.value, points, vitality.max);
     await actor.update({ "system.vitality.value": value });

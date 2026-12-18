@@ -15,3 +15,10 @@
   </select>
 </div>
 {{/each}}
+{{#if penalties.length}}
+<div class="form-group">
+  <label for="tt-check-conditions">{{localize "TROUBLESHOOTERS.Check.Category.conditions"}}</label>
+  <input id="tt-check-conditions" type="number" name="conditions" value="{{penaltyPips}}" step="1">
+  <p class="hint">{{#each penalties}}{{localize "TROUBLESHOOTERS.Check.Penalty" name=name pips=pips}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+</div>
+{{/if}}

@@ -101,7 +101,8 @@
         "difficulty": "Difficulty",
         "circumstances": "Circumstances (pips)",
         "gearKit": "Gear kit (pips)",
-        "ability": "Ability (pips)"
+        "ability": "Ability (pips)",
+        "conditions": "Conditions and Karma (pips)"
       },
       "Difficulty": {
         "veryEasy": "Very easy (+5 pips)",
@@ -124,7 +125,9 @@
       "Compare": "Compare with previous check",
       "KarmaStoryPoint": "+1 Story Point.",
       "FlipAbility": "Flip with an Ability",
-      "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}."
+      "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}.",
+      "Penalty": "{name} {pips}",
+      "BadKarmaAttack": "Bad Karma on last attack"
     },
     "Opposed": {
       "Heading": "Opposed check",
@@ -144,7 +147,9 @@
         "miss": "{attacker} misses {target}.",
         "stalemate": "Stalemate: {attacker} misses {target}."
       },
-      "RollDamage": "Roll damage"
+      "RollDamage": "Roll damage",
+      "KnockOut": "Good Karma: {name} is Out Cold",
+      "KarmaRecovery": "Good Karma: roll 1dP Recovery"
     },
     "Initiative": {
       "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
@@ -192,8 +197,13 @@
       "OutCold": "{name} is Out Cold.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
       "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",
-      "ApplyTo": "Apply damage to {name}",
-      "Applied": "Applied"
+      "ApplyTo": {
+        "damage": "Apply damage to {name}",
+        "recovery": "Apply recovery to {name}"
+      },
+      "Applied": "Applied",
+      "Reroll": "Good Karma: roll damage again",
+      "Rerolled": "Rolled again"
     },
     "Condition": {
       "blinded": "Blinded",

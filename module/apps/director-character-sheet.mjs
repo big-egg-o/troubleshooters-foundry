@@ -5,6 +5,7 @@
 
 import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
+import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
 import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
@@ -67,7 +68,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
   static #onRollScore(_event, target) {
     const id = target.dataset.score;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`);
-    return rollTaskCheck(this.document, { label, skill: this.document.system[id] });
+    const kind = id === "defence" ? CHECK_KINDS.DEFENCE : CHECK_KINDS.OTHER;
+    return rollTaskCheck(this.document, { label, skill: this.document.system[id], kind });
   }
 
   /**
@@ -79,8 +81,9 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
   static #onRollRow(_event, target) {
     const { list, index } = target.dataset;
     const row = this.document.system[list][Number(index)];
-    const attack = list === "attacks" ? attackOnTarget(row.damage) : null;
-    return rollTaskCheck(this.document, { label: row.name, skill: row.value, attack });
+    const isAttack = list === "attacks";
+    return rollTaskCheck(this.document, { label: row.name, skill: row.value,
+      kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(row.damage) : null });
   }
 
   /**
