@@ -175,3 +175,8 @@
   flex: none;
   width: auto;
 }
+
+.troubleshooters .tt-experience {
+  width: auto;
+  margin-bottom: 0.5rem;
+}

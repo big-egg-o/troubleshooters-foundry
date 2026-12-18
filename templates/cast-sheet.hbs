@@ -10,6 +10,8 @@
           <span>/</span>
           <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
+          <button type="button" class="tt-icon" data-action="workOutMaxVitality"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.WorkOutMaxVitality'}}" data-tooltip><i class="fa-solid fa-calculator" inert></i></button>
         </label>
         <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
           <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
@@ -37,6 +39,9 @@
   <section class="tt-section">
     <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
     <p class="tt-hint">{{localize "TROUBLESHOOTERS.Cast.TickHint"}}</p>
+    <button type="button" class="tt-experience" data-action="rollExperience">
+      <i class="fa-solid fa-dice-d10" inert></i> {{localize "TROUBLESHOOTERS.Experience.Button"}}
+    </button>
     <ul class="tt-skills">
       {{#each skills}}
       <li class="tt-skill">
