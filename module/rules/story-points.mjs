@@ -1,5 +1,5 @@
 /**
- * Story Point bookkeeping for task checks (p. 82–83). The pool runs from 0 to the cap of 12 (p. 104).
+ * Story Point bookkeeping (p. 82–83, p. 104–107). The pool runs from 0 to the cap of 12 (p. 104).
  * @module rules/story-points
  */
 
@@ -10,6 +10,21 @@ export const KARMA_GAIN = 1;
 
 /** Story Points spent to flip a task check (p. 82). */
 export const FLIP_COST = 2;
+
+/** Story Points gained for failing a successful check to put yourself in a bind (p. 105). */
+export const BIND_GAIN = 2;
+
+/**
+ * Other reasons to gain Story Points, with their usual amount (p. 105). The Director can change any amount.
+ * @type {Readonly<Record<string, number>>}
+ */
+export const GAIN_REASONS = Object.freeze({ captured: 9, complicationLow: 3, complicationHigh: 6, entertain: 1 });
+
+/**
+ * Other reasons to spend Story Points, with their usual cost; null where the cost varies (p. 106).
+ * @type {Readonly<Record<string, number|null>>}
+ */
+export const SPEND_REASONS = Object.freeze({ ability: null, gadget: null, clue: 1, minor: 2, major: 6 });
 
 /**
  * Applies a gain or a cost to a Story Point pool.

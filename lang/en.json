@@ -127,7 +127,10 @@
       "FlipAbility": "Flip with an Ability",
       "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}.",
       "Penalty": "{name} {pips}",
-      "BadKarmaAttack": "Bad Karma on last attack"
+      "BadKarmaAttack": "Bad Karma on last attack",
+      "Bind": "Fail to put yourself in a bind (+2 Story Points)",
+      "BindHint": "Only after the Director agrees to the trouble the failure causes.",
+      "Bound": "Failed on purpose to get into a bind: +2 Story Points."
     },
     "Opposed": {
       "Heading": "Opposed check",
@@ -222,6 +225,36 @@
       "surprised": "Surprised",
       "terrified": "Terrified",
       "wounded": "Wounded"
+    },
+    "StoryPoints": {
+      "Plus": "Add 1 Story Point",
+      "Minus": "Remove 1 Story Point",
+      "GainOrSpend": "Gain or spend Story Points",
+      "Title": "Story Points: {name}",
+      "Reason": "Reason",
+      "Gain": "Gain",
+      "Spend": "Spend",
+      "gain": {
+        "captured": "Getting captured",
+        "complicationLow": "Complication (lower amount)",
+        "complicationHigh": "Complication (higher amount)",
+        "entertain": "Entertaining the table"
+      },
+      "spend": {
+        "ability": "Activating an Ability",
+        "gadget": "Getting a gear kit",
+        "clue": "Getting a clue",
+        "minor": "Adding something minor",
+        "major": "Adding something major"
+      },
+      "Message": {
+        "gain": "{name} gains {amount} Story Points: {reason}. Now {points}.",
+        "spend": "{name} spends {amount} Story Points: {reason}. Now {points}."
+      },
+      "NotEnough": "{name} needs {cost} Story Points and has {points}.",
+      "SessionStart": "Start session",
+      "SessionStartConfirm": "Set the Story Points of every Cast Character to {points}?",
+      "SessionStarted": "New session: every Cast Character starts with {points} Story Points."
     }
   }
 }
