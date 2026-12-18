@@ -54,3 +54,19 @@ export function damageChoices(actorType, kind, conditions = new Set()) {
   else if ( kind === "lieutenant" ) choices = [LOSS, WOUNDED];
   return choices.filter(choice => !conditions.has(choice));
 }
+
+/**
+ * Max Vitality of a Cast Character from Agility and the better Combat Skill (p. 34, p. 129; D-008):
+ * 4, 5 if either is 45+, 6 if either is 65+, 7 if both are 65+.
+ * @param {number} agility
+ * @param {number} melee
+ * @param {number} rangedCombat
+ * @returns {number}
+ */
+export function maxVitality(agility, melee, rangedCombat) {
+  const combat = Math.max(melee, rangedCombat);
+  const best = Math.max(agility, combat);
+  if ( Math.min(agility, combat) >= 65 ) return 7;
+  if ( best >= 65 ) return 6;
+  return best >= 45 ? 5 : 4;
+}

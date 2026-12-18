@@ -24,7 +24,8 @@
       "complications": "Complications",
       "gearKits": "Gear Kits",
       "notes": "Notes",
-      "RollSkill": "Roll {skill}"
+      "RollSkill": "Roll {skill}",
+      "WorkOutMaxVitality": "Work out Max Vitality from Agility and the Combat Skills"
     },
     "Director": {
       "KindLabel": "Kind",
@@ -256,6 +257,15 @@
       "SessionStart": "Start session",
       "SessionStartConfirm": "Set the Story Points of every Cast Character to {points}?",
       "SessionStarted": "New session: every Cast Character starts with {points} Story Points."
+    },
+    "Experience": {
+      "Button": "Experience check",
+      "Title": "Experience check: {name}",
+      "Skill": "Skill",
+      "UseTick": "Use the experience tick",
+      "UseTickHint": "Clear this to use a free improvement tick or a reward check instead; the experience tick then stays.",
+      "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
+      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%."
     }
   }
 }

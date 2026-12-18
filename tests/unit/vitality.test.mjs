@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../../module/rules/vitality.mjs";
+import { DAMAGE_CHOICES, damageChoices, maxVitality, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../../module/rules/vitality.mjs";
 
 const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
 
@@ -44,5 +44,18 @@ describe("damageChoices", () => {
   it("doesn't offer a Condition the character already has", () => {
     expect(damageChoices("cast", undefined, new Set(["wounded"]))).toEqual([LOSS, MORTAL_PERIL]);
     expect(damageChoices("directorCharacter", "boss", new Set(["wounded", "mortalPeril"]))).toEqual([LOSS]);
+  });
+});
+
+describe("maxVitality", () => {
+  it("is 4 below 45 and 5 from 45 in Agility or a Combat Skill", () => {
+    expect(maxVitality(44, 44, 15)).toBe(4);
+    expect(maxVitality(15, 15, 45)).toBe(5);
+  });
+
+  it("is 6 when one of them is 65+, 7 when Agility and a Combat Skill both are", () => {
+    expect(maxVitality(65, 64, 50)).toBe(6);
+    expect(maxVitality(30, 65, 70)).toBe(6);
+    expect(maxVitality(68, 15, 84)).toBe(7);
   });
 });
