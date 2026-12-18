@@ -4,7 +4,8 @@
  * @module documents/combat
  */
 
-import { initiativeFromCheck } from "../rules/task-check.mjs";
+import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
+import { evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
 
 /**
  * What a combatant's initiative comes from.
@@ -39,6 +40,12 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         initiative = initiativeFromCheck({ roll: roll.total, skill });
         message.rolls = [roll];
         message.flavor = game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total, initiative });
+        // Karma on the initiative check gives a Story Point like any task check (p. 83).
+        const actor = combatant.actor;
+        if ( (actor.type === "cast") && evaluateTaskCheck({ roll: roll.total, skill }).karma ) {
+          await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
+          message.flavor += ` ${game.i18n.localize("TROUBLESHOOTERS.Check.KarmaStoryPoint")}`;
+        }
       }
       else message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Preset", { initiative });
       updates.push({ _id: id, initiative });

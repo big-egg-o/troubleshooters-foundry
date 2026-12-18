@@ -2,13 +2,14 @@
  * Attacks against one targeted token (p. 92–94): Defend buttons on the attack card, the outcome on the
  * defence card, and a Roll damage button that carries the target to the damage card.
  * Outcomes are worked out when a card is shown, so they follow later Flips on either card.
+ * Karma in combat (p. 95) adds buttons: Knock out and a damage reroll for an attack, Recovery for a defence.
  * @module dice/attack
  */
 
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
-import { ATTACK, evaluateTaskCheck, resolveAttack } from "../rules/task-check.mjs";
+import { ATTACK, KARMA, evaluateTaskCheck, resolveAttack } from "../rules/task-check.mjs";
 
 const FLAGS = "troubleshooters";
 
@@ -42,6 +43,25 @@ export function onRenderAttackMessage(message, html) {
   if ( check?.attack ) renderAttack(message, check, card);
   const attackMessage = game.messages.get(attackId);
   if ( attackMessage ) renderOutcome(attackMessage, check ?? null, card);
+  if ( attackMessage && check && message.isOwner ) renderDefenceRecovery(message, attackMessage, check, card);
+}
+
+/**
+ * A defence with Good Karma gives a 1dP Recovery roll for the defender, once (p. 95).
+ * @param {ChatMessage} message        The defence card.
+ * @param {ChatMessage} attackMessage
+ * @param {object} check               The defence check.
+ * @param {HTMLElement} card
+ */
+function renderDefenceRecovery(message, attackMessage, check, card) {
+  if ( (evaluateTaskCheck(check).karma !== KARMA.GOOD) || message.getFlag(FLAGS, "recoveryRolled") ) return;
+  const { target, name } = attackMessage.getFlag(FLAGS, "check").attack;
+  const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
+  button.addEventListener("click", async () => {
+    await message.setFlag(FLAGS, "recoveryRolled", true);
+    await rollPool(ChatMessage.getSpeakerActor(message.speaker), "recovery", 1, { uuid: target, name });
+  });
+  card.append(button);
 }
 
 /** Re-renders the linked card when a defence is posted or either side is flipped. */
@@ -124,9 +144,28 @@ function renderOutcome(attackMessage, defence, card) {
   const result = element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names));
   result.className = `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`;
   card.append(result);
-  if ( (outcome !== ATTACK.HIT) || !attackMessage.isOwner ) return;
+  if ( outcome !== ATTACK.HIT ) return;
+  const goodKarma = evaluateTaskCheck(attackMessage.getFlag(FLAGS, "check")).karma === KARMA.GOOD;
+  if ( goodKarma ) renderKnockOut(attack, card);
+  if ( !attackMessage.isOwner ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
   button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
-    attack.damage ?? undefined, { uuid: attack.target, name: attack.name }));
+    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma }));
+  card.append(button);
+}
+
+/**
+ * A hit with Good Karma knocks out a Mook or Underling (p. 95, p. 206). Shown to whoever can change the target.
+ * @param {object} attack
+ * @param {HTMLElement} card
+ */
+function renderKnockOut(attack, card) {
+  const target = fromUuidSync(attack.target)?.actor;
+  if ( !target?.isOwner || !["mook", "underling"].includes(target.system.kind) || target.statuses.has("outCold") ) return;
+  const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.KnockOut", { name: attack.name }));
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    target.toggleStatusEffect("outCold", { active: true });
+  });
   card.append(button);
 }

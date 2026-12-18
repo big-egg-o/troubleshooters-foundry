@@ -4,8 +4,9 @@
  * @module dice/task-check
  */
 
+import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
-import { OPPOSED, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
+import { KARMA, OPPOSED, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -38,30 +39,48 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  */
 
 /**
- * Asks for pips, rolls d% and posts the chat card.
+ * Asks for pips, rolls d% and posts the chat card. Pips from the roller's Conditions and from Bad Karma
+ * on their last attack are filled in and can be changed (p. 95, p. 100–101). Bad Karma on a defence
+ * knocks the defender Prone (p. 95).
  * @param {Actor} actor
  * @param {object} check
  * @param {string} check.label
  * @param {number} check.skill
+ * @param {string} [check.skillId]         Skill ID, if the check is a Skill.
+ * @param {string} [check.kind]            One of CHECK_KINDS; a defence if defenceOf is given.
  * @param {object|null} [check.attack]     Target of an attack (dice/attack.mjs).
  * @param {string} [check.defenceOf]       ID of the attack message this check defends against.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollTaskCheck(actor, { label, skill, attack = null, defenceOf }) {
-  const content = await renderTemplate(DIALOG_TEMPLATE, { difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES });
+export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf }) {
+  if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
+  const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
+  const penalties = checkPenalties({ conditions: actor.statuses, kind, skillId, inFight: actor.inCombat, badKarma })
+    .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
+      : `TROUBLESHOOTERS.Condition.${id}`) }));
+  const content = await renderTemplate(DIALOG_TEMPLATE, {
+    difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0)
+  });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format("TROUBLESHOOTERS.Check.Title", { label }) },
     content,
     ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
   });
   if ( !data ) return null;
-  const pips = netPips(Object.fromEntries(Object.entries(data).map(([key, value]) => [key, Number(value) || 0])));
+  const { conditions = 0, ...categories } = data;
+  const pips = netPips(Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, Number(value) || 0])))
+    + (Math.trunc(conditions) || 0);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
-  if ( check.storyPoints && evaluateTaskCheck(check).karma ) {
+  const { karma } = evaluateTaskCheck(check);
+  if ( check.storyPoints && karma ) {
     await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
   }
+  const nextBadKarma = (kind === CHECK_KINDS.ATTACK) && (karma === KARMA.BAD);
+  if ( nextBadKarma !== badKarma ) await actor.setFlag("troubleshooters", "badKarma", nextBadKarma);
+  if ( defenceOf && (karma === KARMA.BAD) ) await actor.toggleStatusEffect("prone", { active: true });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: [roll],
