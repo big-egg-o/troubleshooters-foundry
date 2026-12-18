@@ -192,7 +192,8 @@
       "OutCold": "{name} is Out Cold.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
       "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",
-      "ApplyTo": "Apply damage to {name}"
+      "ApplyTo": "Apply damage to {name}",
+      "Applied": "Applied"
     },
     "Condition": {
       "blinded": "Blinded",

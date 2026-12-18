@@ -10,19 +10,27 @@ import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecove
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.hbs";
 
 /**
- * Adds an Apply button to Damage and Recovery cards.
+ * Adds an Apply button to Damage and Recovery cards, disabled once it has been used.
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
 export function onRenderPoolMessage(message, html) {
   const pool = message.getFlag("troubleshooters", "pool");
   if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
+  // An attack's damage card is only for those who can change its target.
+  if ( pool.target && !fromUuidSync(pool.target.uuid)?.actor?.isOwner ) return;
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = pool.target ? game.i18n.format("TROUBLESHOOTERS.Vitality.ApplyTo", { name: pool.target.name })
     : game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
-  button.addEventListener("click", () => (pool.kind === "damage" ? applyDamage(pool.points, pool.target)
-    : applyRecovery(pool.points)));
+  if ( pool.applied ) {
+    button.disabled = true;
+    button.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Applied");
+  }
+  button.addEventListener("click", async () => {
+    const result = await (pool.kind === "damage" ? applyDamage(pool.points, pool.target) : applyRecovery(pool.points));
+    if ( result && message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
+  });
   html.querySelector(".message-content")?.append(button);
 }
 

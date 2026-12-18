@@ -20,7 +20,11 @@ const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: S
  */
 export async function rollPool(actor, kind, dice, target) {
   if ( !dice ) {
-    const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { choices: DICE_CHOICES });
+    const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, {
+      choices: DICE_CHOICES,
+      // A Soak roll uses the Protection dice (p. 26); other pools start at 2.
+      selected: String(((kind === "soak") && actor.system.protection) || 2)
+    });
     const data = await foundry.applications.api.DialogV2.input({
       window: { title: `TROUBLESHOOTERS.Pool.Title.${kind}` },
       content,
