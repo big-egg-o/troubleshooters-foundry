@@ -8,6 +8,7 @@
   <p class="tt-check-result {{#if success}}success{{else}}failure{{/if}}">
     {{#if success}}{{localize "TROUBLESHOOTERS.Check.Success"}}{{else}}{{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
+  {{#if bind}}<p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.Bound"}}</p>{{/if}}
   {{#if karma}}
   <p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
     {{#if storyPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}{{/if}}</p>
@@ -17,6 +18,9 @@
   <button type="button" data-action="flipTaskCheck" data-paid="true">{{localize "TROUBLESHOOTERS.Check.Flip"}}</button>
   {{/if}}
   <button type="button" data-action="flipTaskCheck" data-paid="false">{{localize "TROUBLESHOOTERS.Check.FlipAbility"}}</button>
+  {{/if}}
+  {{#if canBind}}
+  <button type="button" data-action="bindTaskCheck" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize "TROUBLESHOOTERS.Check.Bind"}}</button>
   {{/if}}
   <button type="button" data-action="compareTaskCheck">{{localize "TROUBLESHOOTERS.Check.Compare"}}</button>
 </div>

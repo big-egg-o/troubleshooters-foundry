@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, flipRoll, initiativeFromCheck, netPips, resolveAttack,
+  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, netPips, resolveAttack,
   resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
@@ -130,3 +130,13 @@ describe("resolveAttack", () => {
   });
 });
 
+
+describe("finalOutcome", () => {
+  it("uses the flipped outcome once flipped", () => {
+    expect(finalOutcome({ roll: 72, skill: 50, flipped: 27 })).toEqual({ roll: 27, success: true });
+    expect(finalOutcome({ roll: 72, skill: 50, flipped: null })).toEqual({ roll: 72, success: false });
+  });
+  it("is a failure once the success was given up for a bind", () => {
+    expect(finalOutcome({ roll: 30, skill: 50, bind: true })).toEqual({ roll: 30, success: false });
+  });
+});

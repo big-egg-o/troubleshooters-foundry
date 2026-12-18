@@ -15,7 +15,13 @@
           <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
         </label>
         <label>{{localize "TROUBLESHOOTERS.Cast.StoryPoints"}}
+          <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="-1"
+                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Minus'}}" data-tooltip><i class="fa-solid fa-minus" inert></i></button>
           <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{limits.storyPoints}}">
+          <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="1"
+                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Plus'}}" data-tooltip><i class="fa-solid fa-plus" inert></i></button>
+          <button type="button" class="tt-icon" data-action="storyPointReason"
+                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.GainOrSpend'}}" data-tooltip><i class="fa-solid fa-coins" inert></i></button>
         </label>
       </div>
       <div class="tt-pools">

@@ -5,8 +5,8 @@
  */
 
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
-import { FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
-import { KARMA, OPPOSED, evaluateTaskCheck, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
+import { BIND_GAIN, FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
+import { KARMA, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -34,6 +34,7 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {number} pips     Net pips.
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
+ * @property {boolean} [bind]  Turned into a failure to put the character in a bind (p. 105).
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
  */
@@ -91,14 +92,16 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
 }
 
 /**
- * Wires the buttons of a task check card. Only the message's owner may flip; anyone may compare.
+ * Wires the buttons of a task check card. Only the message's owner may flip or fail on purpose;
+ * anyone may compare.
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
 export function onRenderChatMessage(message, html) {
   html.querySelector("[data-action='compareTaskCheck']")?.addEventListener("click", () => compare(message));
-  for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
+  for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
     if ( !message.isOwner ) button.remove();
+    else if ( button.dataset.action === "bindTaskCheck" ) button.addEventListener("click", () => bind(message));
     else button.addEventListener("click", () => flip(message, button.dataset.paid === "true"));
   }
 }
@@ -114,8 +117,7 @@ async function compare(message) {
   if ( !earlier ) return ui.notifications.warn("TROUBLESHOOTERS.Opposed.NoPrevious", { localize: true });
   const sides = [earlier, message].map(m => {
     const check = m.getFlag("troubleshooters", "check");
-    const roll = check.flipped ?? check.roll;
-    const { success } = evaluateTaskCheck({ ...check, roll });
+    const { roll, success } = finalOutcome(check);
     const result = game.i18n.localize(success ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure");
     return { name: m.speaker.alias, label: check.label, roll, success, result };
   });
@@ -137,7 +139,7 @@ async function compare(message) {
  */
 async function flip(message, paid) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || check.flipped ) return;
+  if ( !check || check.flipped || check.bind ) return;
   if ( paid ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
     const points = changeStoryPoints(actor.system.storyPoints, -FLIP_COST);
@@ -152,17 +154,31 @@ async function flip(message, paid) {
 }
 
 /**
+ * Turns a successful check into a failure, once, and gives the speaker's character 2 Story Points (p. 105).
+ * The player presses it after the Director has agreed. Karma stays that of the roll.
+ * @param {ChatMessage} message
+ */
+async function bind(message) {
+  const check = message.getFlag("troubleshooters", "check");
+  if ( !check || check.bind || !finalOutcome(check).success ) return;
+  const actor = ChatMessage.getSpeakerActor(message.speaker);
+  await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, BIND_GAIN) });
+  const bound = { ...check, bind: true };
+  await message.update({ content: await renderCard(bound), "flags.troubleshooters.check": bound });
+}
+
+/**
  * @param {StoredCheck} check
  * @returns {Promise<string>}
  */
 async function renderCard(check) {
-  const original = evaluateTaskCheck(check);
-  const result = check.flipped ? evaluateTaskCheck({ ...check, roll: check.flipped }) : original;
+  const { success } = finalOutcome(check);
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
     pipsLabel: check.pips > 0 ? `+${check.pips}` : String(check.pips),
-    success: result.success,
-    karma: original.karma,
-    canFlip: !check.flipped && (flipRoll(check.roll) !== check.roll)
+    success,
+    karma: evaluateTaskCheck(check).karma,
+    canFlip: !check.flipped && !check.bind && (flipRoll(check.roll) !== check.roll),
+    canBind: check.storyPoints && success
   });
 }
