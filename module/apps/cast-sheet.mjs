@@ -7,6 +7,8 @@ import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
+import { changeStoryPoints } from "../rules/story-points.mjs";
+import { changeStoryPointsFor } from "../story-points.mjs";
 import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { COMBAT_SKILL_IDS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
@@ -22,7 +24,10 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     position: { width: 680, height: 760 },
     window: { resizable: true },
     form: { submitOnChange: true },
-    actions: { rollSkill: CastSheet.#onRollSkill, rollPool: CastSheet.#onRollPool }
+    actions: {
+      rollSkill: CastSheet.#onRollSkill, rollPool: CastSheet.#onRollPool,
+      stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason
+    }
   };
 
   /** @override */
@@ -74,5 +79,23 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    */
   static #onRollPool(_event, target) {
     return rollPool(this.document, target.dataset.kind);
+  }
+
+  /**
+   * Adds or takes away one Story Point, within 0 and the cap.
+   * @this {CastSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onStepStoryPoints(_event, target) {
+    const points = changeStoryPoints(this.document.system.storyPoints, Number(target.dataset.step));
+    if ( points !== null ) return this.document.update({ "system.storyPoints": points });
+  }
+
+  /**
+   * @this {CastSheet}
+   */
+  static #onStoryPointReason() {
+    return changeStoryPointsFor(this.document);
   }
 }

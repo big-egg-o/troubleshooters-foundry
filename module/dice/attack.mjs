@@ -9,7 +9,7 @@
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
-import { ATTACK, KARMA, evaluateTaskCheck, resolveAttack } from "../rules/task-check.mjs";
+import { ATTACK, KARMA, evaluateTaskCheck, finalOutcome, resolveAttack } from "../rules/task-check.mjs";
 
 const FLAGS = "troubleshooters";
 
@@ -83,15 +83,6 @@ function defenceFor(attackMessage) {
 }
 
 /**
- * @param {object} check
- * @returns {{roll: number, success: boolean}}
- */
-function side(check) {
-  const roll = check.flipped ?? check.roll;
-  return { roll, success: evaluateTaskCheck({ ...check, roll }).success };
-}
-
-/**
  * @param {string} tag
  * @param {string} text
  * @returns {HTMLElement}
@@ -139,7 +130,7 @@ function renderAttack(message, check, card) {
  */
 function renderOutcome(attackMessage, defence, card) {
   const { attack } = attackMessage.getFlag(FLAGS, "check");
-  const outcome = resolveAttack(side(attackMessage.getFlag(FLAGS, "check")), defence && side(defence));
+  const outcome = resolveAttack(finalOutcome(attackMessage.getFlag(FLAGS, "check")), defence && finalOutcome(defence));
   const names = { attacker: attackMessage.speaker.alias, target: attack.name };
   const result = element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names));
   result.className = `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`;
