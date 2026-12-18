@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery } from "../../module/rules/vitality.mjs";
+import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../../module/rules/vitality.mjs";
 
 const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
+
+describe("vitalityLoss", () => {
+  it("is damage minus Soak, never below 0", () => {
+    expect(vitalityLoss(3, 1)).toBe(2);
+    expect(vitalityLoss(2, 4)).toBe(0);
+  });
+});
 
 describe("vitalityAfterDamage", () => {
   it("takes damage minus Soak off Vitality", () => {

@@ -16,6 +16,9 @@
           <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
         </label>
+        <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
+          <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
+        </label>
       </div>
       <div class="tt-pools">
         {{#each poolKinds}}

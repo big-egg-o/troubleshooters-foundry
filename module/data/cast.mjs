@@ -3,6 +3,7 @@
  * @module data/cast
  */
 
+import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, SKILL_MIN, STORY_POINT_MAX, STORY_POINT_START } from "../rules/lists.mjs";
 
 const { BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
@@ -25,6 +26,7 @@ export default class CastData extends foundry.abstract.TypeDataModel {
     return {
       skills: new SchemaField(Object.fromEntries(SKILL_IDS.map(id => [id, skill()]))),
       vitality: new SchemaField({ value: count(5), max: count(5) }),
+      protection: count(0, POOL_MAX_DICE),
       storyPoints: count(STORY_POINT_START, STORY_POINT_MAX),
       plotHooks: new SchemaField({ first: plotHook(), second: plotHook() }),
       languages: text(),
