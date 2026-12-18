@@ -1,10 +1,11 @@
 /**
  * Applies Damage and Recovery cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95).
- * The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
+ * Soak is rolled from each target's Protection. The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
  * @module dice/vitality
  */
 
-import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery } from "../rules/vitality.mjs";
+import { rollPool } from "./dice-pools.mjs";
+import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../rules/vitality.mjs";
 
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.hbs";
 
@@ -43,36 +44,47 @@ function targetActors(target) {
 }
 
 /**
- * Asks for each target's Soak and how they take the hit, then applies it.
+ * Rolls each target's Soak from its Protection, then asks how any remaining loss is taken and applies it.
+ * The dialog only opens when someone can take a Condition instead of losing Vitality.
  * @param {number} points
  * @param {{uuid: string}} [target]  The attack's target, if the damage came from one.
  */
 async function applyDamage(points, target) {
-  const actors = targetActors(target);
-  if ( !actors.length ) return;
-  const rows = actors.map(actor => ({
-    name: actor.name,
-    choices: damageChoices(actor.type, actor.system.kind, actor.statuses)
-      .map(id => ({ value: id, label: `TROUBLESHOOTERS.Vitality.Choice.${id}` }))
-  }));
-  const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { rows });
-  const data = await foundry.applications.api.DialogV2.input({
-    window: { title: game.i18n.format("TROUBLESHOOTERS.Vitality.DialogTitle", { points }) },
-    content,
-    ok: { label: "TROUBLESHOOTERS.Vitality.Apply.damage" }
-  });
-  if ( !data ) return;
-  const answers = Object.values(foundry.utils.expandObject(data));
+  const rows = [];
+  for ( const actor of targetActors(target) ) {
+    const soak = (points && actor.system.protection) ? (await rollPool(actor, "soak", actor.system.protection))
+      .getFlag("troubleshooters", "pool").points : 0;
+    const choices = damageChoices(actor.type, actor.system.kind, actor.statuses);
+    rows.push({ actor, soak, loss: vitalityLoss(points, soak), choices });
+  }
+  const asked = rows.filter(row => row.loss && (row.choices.length > 1));
+  if ( asked.length ) {
+    const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { rows: asked.map(row => ({
+      name: row.actor.name,
+      net: game.i18n.format("TROUBLESHOOTERS.Vitality.Net", { damage: points, soak: row.soak, loss: row.loss }),
+      choices: row.choices.map(id => ({ value: id, label: `TROUBLESHOOTERS.Vitality.Choice.${id}` }))
+    })) });
+    const data = await foundry.applications.api.DialogV2.input({
+      window: { title: game.i18n.format("TROUBLESHOOTERS.Vitality.DialogTitle", { points }) },
+      content,
+      ok: { label: "TROUBLESHOOTERS.Vitality.Apply.damage" }
+    });
+    if ( !data ) return;
+    Object.values(foundry.utils.expandObject(data)).forEach(({ choice }, i) => asked[i].choice = choice);
+  }
   const lines = [];
-  for ( const [i, actor] of actors.entries() ) {
-    const { soak, choice } = answers[i];
+  for ( const { actor, soak, loss, choice = DAMAGE_CHOICES.LOSS } of rows ) {
     const { name, system: { vitality } } = actor;
+    if ( !loss && soak ) {
+      lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Soaked", { name }));
+      continue;
+    }
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
       await actor.toggleStatusEffect(choice, { active: true });
       lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name }));
       continue;
     }
-    const value = vitalityAfterDamage(vitality.value, points, Number(soak) || 0);
+    const value = vitalityAfterDamage(vitality.value, points, soak);
     await actor.update({ "system.vitality.value": value });
     lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Lost", { name, loss: vitality.value - value, value, max: vitality.max }));
     if ( (value > 0) || (vitality.value === 0) ) continue;
@@ -81,7 +93,7 @@ async function applyDamage(points, target) {
     await actor.toggleStatusEffect(dies ? CONFIG.specialStatusEffects.DEFEATED : "outCold", { active: true });
     lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.${dies ? "Dies" : "OutCold"}`, { name }));
   }
-  return ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
+  if ( lines.length ) return ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
 }
 
 /**

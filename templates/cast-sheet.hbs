@@ -11,6 +11,9 @@
           <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
         </label>
+        <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
+          <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
+        </label>
         <label>{{localize "TROUBLESHOOTERS.Cast.StoryPoints"}}
           <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{limits.storyPoints}}">
         </label>

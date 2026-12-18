@@ -175,7 +175,9 @@
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
       "DialogTitle": "Apply {points} points of damage",
-      "Soak": "Soak points",
+      "Protection": "Protection (dP)",
+      "Net": "{damage} damage, {soak} soaked: {loss} Vitality loss.",
+      "Soaked": "{name} soaks the whole hit.",
       "TakeAs": "Take the hit as",
       "Choice": {
         "loss": "Vitality loss",

@@ -7,14 +7,24 @@
 export const DAMAGE_CHOICES = Object.freeze({ LOSS: "loss", WOUNDED: "wounded", MORTAL_PERIL: "mortalPeril" });
 
 /**
- * Vitality after a hit: each Soak point cancels one point of damage, and Vitality stops at 0 (Out Cold).
+ * Vitality loss from a hit: each Soak point cancels one point of damage (p. 94).
+ * @param {number} damage   Points from the Damage roll.
+ * @param {number} [soak]   Points from the Soak roll.
+ * @returns {number}
+ */
+export function vitalityLoss(damage, soak = 0) {
+  return Math.max(damage - soak, 0);
+}
+
+/**
+ * Vitality after a hit, stopping at 0 (Out Cold).
  * @param {number} current
  * @param {number} damage   Points from the Damage roll.
  * @param {number} [soak]   Points from the Soak roll.
  * @returns {number}
  */
 export function vitalityAfterDamage(current, damage, soak = 0) {
-  return Math.max(current - Math.max(damage - soak, 0), 0);
+  return Math.max(current - vitalityLoss(damage, soak), 0);
 }
 
 /**

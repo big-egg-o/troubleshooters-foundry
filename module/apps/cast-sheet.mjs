@@ -6,7 +6,7 @@
 import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
-import { POOL_KINDS } from "../rules/dice-pools.mjs";
+import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { COMBAT_SKILL_IDS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
@@ -39,7 +39,7 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
     const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
-    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS });
+    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE });
   }
 
   /**
