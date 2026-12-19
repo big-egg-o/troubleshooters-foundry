@@ -6,8 +6,9 @@
 
 import { POOL_MAX_DICE, diceFromText } from "../rules/dice-pools.mjs";
 import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
+import { WEAPON_TAG_IDS } from "../rules/weapon-tags.mjs";
 
-const { ArrayField, NumberField, SchemaField, StringField } = foundry.data.fields;
+const { ArrayField, NumberField, SchemaField, SetField, StringField } = foundry.data.fields;
 
 /**
  * @param {number|null} initial
@@ -32,7 +33,7 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
       protection: new NumberField({ required: true, integer: true, min: 0, max: POOL_MAX_DICE, initial: 0 }),
       skills: new ArrayField(new SchemaField({ name: text(), value: skillValue(65) })),
       attacks: new ArrayField(new SchemaField({
-        name: text(), value: skillValue(65), tags: text(),
+        name: text(), value: skillValue(65), tags: text(), weaponTags: new SetField(new StringField({ choices: WEAPON_TAG_IDS })),
         damage: new NumberField({ required: true, nullable: true, integer: true, min: 1, max: POOL_MAX_DICE, initial: 3 })
       })),
       tags: text(),

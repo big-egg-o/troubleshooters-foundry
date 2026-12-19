@@ -216,9 +216,18 @@
       "KarmaRecovery": "Good Karma: roll 1dP Recovery",
       "Settled": "The attack is settled: neither side can flip or fail for a bind any more."
     },
+    "WeaponTag": {
+      "Label": "Weapon tags with rules",
+      "Hint": "Ticked tags add Damage dice or Initiative by themselves.",
+      "AddedDice": "Weapon tags added {dice}dX.",
+      "cutting": "Cutting",
+      "precise": "Precise",
+      "longReach": "Long Reach"
+    },
     "Initiative": {
       "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
-      "Preset": "Initiative: preset {initiative}."
+      "Preset": "Initiative: preset {initiative}.",
+      "LongReach": "Long Reach adds 2."
     },
     "Pool": {
       "Dice": "Number of dice",

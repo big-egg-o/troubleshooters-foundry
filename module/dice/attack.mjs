@@ -13,6 +13,7 @@ import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
 import { ATTACK, KARMA, finalOutcome, karmaEffect, resolveAttack } from "../rules/task-check.mjs";
+import { damageWithTags } from "../rules/weapon-tags.mjs";
 
 const FLAGS = "troubleshooters";
 
@@ -197,8 +198,12 @@ function renderOutcome(attackMessage, defence, card) {
   if ( goodKarma ) renderKnockOut(attackMessage, card);
   if ( !attackMessage.isOwner || damageFor(attackMessage).length ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
+  // Cutting and Precise add dice to a weapon with known Damage dice (p. 115).
+  const dice = attack.damage && damageWithTags(attack.damage, weapon?.tagIds ?? [],
+    { defenceFailed: !defence || !finalOutcome(defence).success, goodKarma });
   button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
-    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id }, weapon?.tags));
+    dice || undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id },
+    { tags: weapon?.tags, bonus: dice ? dice - attack.damage : 0 }));
   card.append(button);
 }
 
