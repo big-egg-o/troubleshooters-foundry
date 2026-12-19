@@ -11,7 +11,8 @@ const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.h
 
 /**
  * Adds an Apply button to Damage and Recovery cards, disabled once it has been used or the damage was rolled
- * again. Damage from a hit with Good Karma also gets a button to roll it again once (p. 95).
+ * again. Damage from a hit with Good Karma also gets a button to roll it again once (p. 95), unless the attack
+ * has since been failed on purpose for a bind (RQ-010).
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
@@ -19,7 +20,8 @@ export function onRenderPoolMessage(message, html) {
   const pool = message.getFlag("troubleshooters", "pool");
   if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
   const content = html.querySelector(".message-content");
-  if ( pool.target?.reroll && !pool.applied && !pool.rerolled && message.isOwner ) {
+  const attack = game.messages.get(pool.target?.attackId)?.getFlag("troubleshooters", "check");
+  if ( pool.target?.reroll && !attack?.bind && !pool.applied && !pool.rerolled && message.isOwner ) {
     const reroll = document.createElement("button");
     reroll.type = "button";
     reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");

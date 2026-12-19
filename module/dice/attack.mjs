@@ -3,13 +3,14 @@
  * defence card, and a Roll damage button that carries the target to the damage card.
  * Outcomes are worked out when a card is shown, so they follow later Flips on either card.
  * Karma in combat (p. 95) adds buttons: Knock out and a damage reroll for an attack, Recovery for a defence.
+ * A check failed on purpose for a bind loses these (RQ-010).
  * @module dice/attack
  */
 
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
-import { ATTACK, KARMA, evaluateTaskCheck, finalOutcome, resolveAttack } from "../rules/task-check.mjs";
+import { ATTACK, KARMA, finalOutcome, karmaEffect, resolveAttack } from "../rules/task-check.mjs";
 
 const FLAGS = "troubleshooters";
 
@@ -47,30 +48,35 @@ export function onRenderAttackMessage(message, html) {
 }
 
 /**
- * A defence with Good Karma gives a 1dP Recovery roll for the defender, once (p. 95).
+ * A defence with Good Karma gives a 1dP Recovery roll for the defender, once (p. 95), but not to a defender
+ * who is Out Cold (D-010).
  * @param {ChatMessage} message        The defence card.
  * @param {ChatMessage} attackMessage
  * @param {object} check               The defence check.
  * @param {HTMLElement} card
  */
 function renderDefenceRecovery(message, attackMessage, check, card) {
-  if ( (evaluateTaskCheck(check).karma !== KARMA.GOOD) || message.getFlag(FLAGS, "recoveryRolled") ) return;
+  if ( (karmaEffect(check) !== KARMA.GOOD) || message.getFlag(FLAGS, "recoveryRolled") ) return;
   const { target, name } = attackMessage.getFlag(FLAGS, "check").attack;
+  const outCold = () => !!fromUuidSync(target)?.actor?.statuses.has("outCold");
+  if ( outCold() ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
   button.addEventListener("click", async () => {
+    if ( outCold() ) return ui.chat.updateMessage(message);
     await message.setFlag(FLAGS, "recoveryRolled", true);
     await rollPool(ChatMessage.getSpeakerActor(message.speaker), "recovery", 1, { uuid: target, name });
   });
   card.append(button);
 }
 
-/** Re-renders the linked card when a defence is posted or either side is flipped. */
+/** Re-renders the linked cards when a defence is posted or either side is flipped or failed on purpose. */
 export function onChangeChatMessage(message) {
   const attackId = message.getFlag(FLAGS, "defenceOf");
   if ( attackId && game.messages.has(attackId) ) ui.chat.updateMessage(game.messages.get(attackId));
   if ( message.getFlag(FLAGS, "check")?.attack ) {
-    const defence = defenceFor(message);
-    if ( defence ) ui.chat.updateMessage(defence);
+    const linked = game.messages.filter(m => (m.getFlag(FLAGS, "defenceOf") === message.id)
+      || (m.getFlag(FLAGS, "pool")?.target?.attackId === message.id));
+    for ( const card of linked ) ui.chat.updateMessage(card);
   }
 }
 
@@ -136,12 +142,12 @@ function renderOutcome(attackMessage, defence, card) {
   result.className = `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`;
   card.append(result);
   if ( outcome !== ATTACK.HIT ) return;
-  const goodKarma = evaluateTaskCheck(attackMessage.getFlag(FLAGS, "check")).karma === KARMA.GOOD;
+  const goodKarma = karmaEffect(attackMessage.getFlag(FLAGS, "check")) === KARMA.GOOD;
   if ( goodKarma ) renderKnockOut(attack, card);
   if ( !attackMessage.isOwner ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
   button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
-    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma }));
+    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id }));
   card.append(button);
 }
 
