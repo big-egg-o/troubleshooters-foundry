@@ -48,6 +48,11 @@ export function onRenderAttackMessage(message, html) {
     html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']").forEach(b => b.remove());
   }
   if ( check?.attack ) renderAttack(message, check, card);
+  if ( check?.attack && settled(message) ) {
+    const note = element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.Settled"));
+    note.className = "hint";
+    card.append(note);
+  }
   if ( attackMessage ) renderOutcome(attackMessage, check ?? null, card);
   if ( attackMessage && check && message.isOwner ) renderDefenceRecovery(message, attackMessage, check, card);
 }

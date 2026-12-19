@@ -164,7 +164,8 @@
       },
       "RollDamage": "Roll damage",
       "KnockOut": "Good Karma: {name} is Out Cold",
-      "KarmaRecovery": "Good Karma: roll 1dP Recovery"
+      "KarmaRecovery": "Good Karma: roll 1dP Recovery",
+      "Settled": "The attack is settled: neither side can flip or fail for a bind any more."
     },
     "Initiative": {
       "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
