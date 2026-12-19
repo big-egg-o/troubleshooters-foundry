@@ -11,10 +11,7 @@
     "maximum": "14"
   },
   "authors": [
-    {
-      "name": "big-egg-o",
-      "url": "https://github.com/big-egg-o"
-    }
+    { "name": "big-egg-o", "url": "https://github.com/big-egg-o" }
   ],
   "documentTypes": {
     "Actor": {
@@ -25,33 +22,15 @@
       "gearKit": {}
     }
   },
-  "esmodules": [
-    "module/troubleshooters.mjs"
-  ],
-  "styles": [
-    {
-      "src": "styles/troubleshooters.css"
-    }
-  ],
+  "esmodules": ["module/troubleshooters.mjs"],
+  "styles": [{ "src": "styles/troubleshooters.css" }],
   "languages": [
-    {
-      "lang": "en",
-      "name": "English",
-      "path": "lang/en.json"
-    }
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
   ],
   "flags": {
     "hotReload": {
-      "extensions": [
-        "css",
-        "hbs",
-        "json"
-      ],
-      "paths": [
-        "styles",
-        "templates",
-        "lang"
-      ]
+      "extensions": ["css", "hbs", "json"],
+      "paths": ["styles", "templates", "lang"]
     }
   }
 }
