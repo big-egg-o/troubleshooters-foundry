@@ -154,6 +154,12 @@
   gap: 0.375rem;
 }
 
+.troubleshooters .tt-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .troubleshooters .tt-row input[type="text"] {
   flex: 1;
   min-width: 8rem;
