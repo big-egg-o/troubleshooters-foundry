@@ -62,6 +62,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
       : `TROUBLESHOOTERS.Condition.${id}`) }));
   const content = await renderTemplate(DIALOG_TEMPLATE, {
+    purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0)
   });
@@ -91,6 +92,20 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     content: await renderCard(check),
     flags: { troubleshooters: { check, defenceOf } }
   });
+}
+
+/**
+ * What the roll dialog says the check is for, so the pips filled in for it can be checked.
+ * @param {string} kind            One of CHECK_KINDS.
+ * @param {object|null} attack     Target of an attack.
+ * @param {string} [attackerName]  Speaker of the attack a defence answers.
+ * @returns {string}
+ */
+function checkPurpose(kind, attack, attackerName) {
+  let id = "other";
+  if ( kind === CHECK_KINDS.ATTACK ) id = attack ? "attackOn" : "attack";
+  else if ( kind === CHECK_KINDS.DEFENCE ) id = attackerName ? "defenceAgainst" : "defence";
+  return game.i18n.format(`TROUBLESHOOTERS.Check.Purpose.${id}`, { name: attack?.name ?? attackerName });
 }
 
 /**
