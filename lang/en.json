@@ -344,7 +344,6 @@
       "Button": "Challenge outcome",
       "Checks": "Task checks",
       "Successes": "Succeeded or won",
-      "TooMany": "A challenge with {checks} task checks can't have {successes} successes.",
       "Message": "Challenge: {successes} of {checks} task checks succeeded. {outcome}.",
       "Outcome": {
         "great": "Great outcome",
