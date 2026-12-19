@@ -48,7 +48,8 @@ export function onRenderAttackMessage(message, html) {
 }
 
 /**
- * A defence with Good Karma gives a 1dP Recovery roll for the defender, once (p. 95).
+ * A defence with Good Karma gives a 1dP Recovery roll for the defender, once (p. 95), but not to a defender
+ * who is Out Cold (D-010).
  * @param {ChatMessage} message        The defence card.
  * @param {ChatMessage} attackMessage
  * @param {object} check               The defence check.
@@ -57,8 +58,11 @@ export function onRenderAttackMessage(message, html) {
 function renderDefenceRecovery(message, attackMessage, check, card) {
   if ( (karmaEffect(check) !== KARMA.GOOD) || message.getFlag(FLAGS, "recoveryRolled") ) return;
   const { target, name } = attackMessage.getFlag(FLAGS, "check").attack;
+  const outCold = () => !!fromUuidSync(target)?.actor?.statuses.has("outCold");
+  if ( outCold() ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
   button.addEventListener("click", async () => {
+    if ( outCold() ) return ui.chat.updateMessage(message);
     await message.setFlag(FLAGS, "recoveryRolled", true);
     await rollPool(ChatMessage.getSpeakerActor(message.speaker), "recovery", 1, { uuid: target, name });
   });
