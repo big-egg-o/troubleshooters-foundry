@@ -11,7 +11,8 @@ const DIALOG_TEMPLATE = "systems/troubleshooters/templates/dice-pool-dialog.hbs"
 const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
 
 /**
- * Rolls a dice pool and posts it to chat. Asks for the number of dice if none is given.
+ * Rolls a dice pool and posts it to chat. Asks for the number of dice if none is given, naming the attacker
+ * and the target for an attack's damage.
  * @param {Actor} actor
  * @param {string} kind      One of POOL_KINDS.
  * @param {number} [dice]    Number of dice.
@@ -27,7 +28,8 @@ export async function rollPool(actor, kind, dice, target) {
       selected: String(((kind === "soak") && actor.system.protection) || 2)
     });
     const data = await foundry.applications.api.DialogV2.input({
-      window: { title: `TROUBLESHOOTERS.Pool.Title.${kind}` },
+      window: { title: target ? game.i18n.format("TROUBLESHOOTERS.Pool.TitleAgainst", { name: actor.name, target: target.name })
+        : `TROUBLESHOOTERS.Pool.Title.${kind}` },
       content,
       ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d6" }
     });

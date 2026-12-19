@@ -185,7 +185,8 @@
         "soak": "Soak {dice}dP: each 4–6 cancels 1 point of Vitality loss.",
         "recovery": "Recovery {dice}dP: each 4–6 restores 1 point of Vitality."
       },
-      "RollDamage": "Roll damage for {attack}"
+      "RollDamage": "Roll damage for {attack}",
+      "TitleAgainst": "Damage roll: {name} against {target}"
     },
     "Vitality": {
       "Apply": {
