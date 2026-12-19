@@ -197,7 +197,6 @@
       "DialogTitle": "Apply {points} points of damage",
       "Protection": "Protection dice (dP)",
       "Net": "{damage} damage, {soak} soaked: {loss} Vitality loss.",
-      "Soaked": "{name} takes {damage} damage and soaks all of it.",
       "TakeAs": "Take the hit as",
       "Choice": {
         "loss": "Vitality loss",
