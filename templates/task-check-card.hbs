@@ -8,12 +8,14 @@
   <p class="tt-check-result {{#if success}}success{{else}}failure{{/if}}">
     {{#if success}}{{localize "TROUBLESHOOTERS.Check.Success"}}{{else}}{{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
-  {{#if bind}}<p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.Bound"}}</p>{{/if}}
-  {{#if karma}}
+  {{#if karmaCancelled}}
+  <p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.BoundKarma" karma=karmaPoints bind=bindPoints}}</p>
+  {{else if bind}}
+  <p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.Bound" bind=bindPoints}}</p>
+  {{else if karma}}
   <p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
     {{#if storyPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}{{/if}}</p>
   {{/if}}
-  {{#if karmaCancelled}}<p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.BoundKarma"}}</p>{{/if}}
   {{#if canFlip}}
   {{#if storyPoints}}
   <button type="button" data-action="flipTaskCheck" data-paid="true">{{localize "TROUBLESHOOTERS.Check.Flip"}}</button>
