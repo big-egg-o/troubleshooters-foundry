@@ -210,6 +210,7 @@
       },
       "Lost": "{name} takes {damage} damage, soaks {soak} and loses {loss} Vitality: now {value}/{max}.",
       "OutCold": "{name} is Out Cold.",
+      "OutColdSheet": "Out Cold: no Recovery until a Medicine check after the fight, or until a scene is skipped.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
       "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",
       "ApplyTo": {

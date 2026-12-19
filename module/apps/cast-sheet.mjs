@@ -48,7 +48,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
     const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
-    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE });
+    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
+      outCold: this.document.statuses.has("outCold") });
   }
 
   /**

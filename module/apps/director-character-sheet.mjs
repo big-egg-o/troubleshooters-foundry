@@ -46,7 +46,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
       id, value: system[id], canRoll: Number.isInteger(system[id]),
       label: game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`)
     }));
-    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE });
+    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
+      outCold: this.document.statuses.has("outCold") });
   }
 
   /**
