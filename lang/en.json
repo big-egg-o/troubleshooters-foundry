@@ -12,7 +12,6 @@
     },
     "Cast": {
       "Name": "Name",
-      "Vitality": "Vitality",
       "VitalityCurrentMax": "Vitality (current / Max)",
       "MaxVitality": "Max Vitality",
       "StoryPoints": "Story Points",
