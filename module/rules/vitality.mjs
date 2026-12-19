@@ -70,3 +70,15 @@ export function maxVitality(agility, melee, rangedCombat) {
   if ( best >= 65 ) return 6;
   return best >= 45 ? 5 : 4;
 }
+
+/**
+ * Vitality after Max Vitality changes (RQ-011): it rises by as much as Max rose, never above the new Max,
+ * and only drops when it is above a lower Max.
+ * @param {number} current
+ * @param {number} oldMax
+ * @param {number} newMax
+ * @returns {number}
+ */
+export function vitalityAfterMaxChange(current, oldMax, newMax) {
+  return Math.min(current + Math.max(newMax - oldMax, 0), newMax);
+}
