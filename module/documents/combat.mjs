@@ -24,7 +24,7 @@ function initiativeSource(actor) {
 }
 
 /**
- * Whether a combatant carries a Long Reach weapon: a gear kit, or a Director Character's attack (RQ-016).
+ * Whether a combatant carries a Long Reach weapon: a gear kit, or a Director Character's attack (D-018).
  * @param {Actor} actor
  * @returns {boolean}
  */
