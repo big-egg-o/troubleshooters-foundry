@@ -37,6 +37,8 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
  * @property {boolean} [bind]  Turned into a failure to put the character in a bind (p. 105).
+ * @property {number} [karmaPoints]  Story Points gained from Karma, after the cap.
+ * @property {number} [bindPoints]   Story Points gained from the bind, after the cap.
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
  */
@@ -80,7 +82,9 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
   const { karma } = evaluateTaskCheck(check);
   if ( check.storyPoints && karma ) {
-    await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
+    const points = changeStoryPoints(actor.system.storyPoints, KARMA_GAIN);
+    check.karmaPoints = points - actor.system.storyPoints;
+    await actor.update({ "system.storyPoints": points });
   }
   const nextBadKarma = (kind === CHECK_KINDS.ATTACK) && (karma === KARMA.BAD);
   if ( nextBadKarma !== badKarma ) await actor.setFlag("troubleshooters", "badKarma", nextBadKarma);
@@ -180,8 +184,9 @@ async function bind(message) {
   const check = message.getFlag("troubleshooters", "check");
   if ( !check || check.bind || !finalOutcome(check).success ) return;
   const actor = ChatMessage.getSpeakerActor(message.speaker);
-  await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, BIND_GAIN) });
-  const bound = { ...check, bind: true };
+  const points = changeStoryPoints(actor.system.storyPoints, BIND_GAIN);
+  const bound = { ...check, bind: true, bindPoints: points - actor.system.storyPoints };
+  await actor.update({ "system.storyPoints": points });
   await message.update({ content: await renderCard(bound), "flags.troubleshooters.check": bound });
 }
 
@@ -198,6 +203,8 @@ async function renderCard(check) {
     success,
     karma,
     karmaCancelled: check.bind && (karma !== karmaEffect(check)),
+    // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
+    karmaPoints: check.karmaPoints ?? KARMA_GAIN,
     canFlip: !check.flipped && !check.bind && (flipRoll(check.roll) !== check.roll),
     canBind: check.storyPoints && success
   });
