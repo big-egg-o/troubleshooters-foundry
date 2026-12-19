@@ -84,7 +84,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
     const row = this.document.system[list][Number(index)];
     const isAttack = list === "attacks";
     return rollTaskCheck(this.document, { label: row.name, skill: row.value,
-      kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(row.damage) : null });
+      kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(row.damage) : null,
+      weapon: (isAttack && row.tags) ? { tags: row.tags } : null });
   }
 
   /**

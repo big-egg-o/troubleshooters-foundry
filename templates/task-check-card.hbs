@@ -1,5 +1,7 @@
 <div class="tt-check">
   <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</h4>
+  {{#if weapon.name}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
+  {{#if weapon.tags}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weapon.tags}}</p>{{/if}}
   {{#if pips}}<p class="tt-check-pips">{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}

@@ -20,6 +20,12 @@ export function onRenderPoolMessage(message, html) {
   const pool = message.getFlag("troubleshooters", "pool");
   if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
   const content = html.querySelector(".message-content");
+  if ( pool.tags ) {
+    const tags = document.createElement("p");
+    tags.className = "hint";
+    tags.textContent = game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Tags", { tags: pool.tags });
+    content?.append(tags);
+  }
   const attack = game.messages.get(pool.target?.attackId)?.getFlag("troubleshooters", "check");
   if ( pool.target?.reroll && !attack?.bind && !pool.applied && !pool.rerolled && message.isOwner ) {
     const reroll = document.createElement("button");
@@ -27,7 +33,7 @@ export function onRenderPoolMessage(message, html) {
     reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");
     reroll.addEventListener("click", async () => {
       await message.setFlag("troubleshooters", "pool.rerolled", true);
-      await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false });
+      await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false }, pool.tags);
     });
     content?.append(reroll);
   }

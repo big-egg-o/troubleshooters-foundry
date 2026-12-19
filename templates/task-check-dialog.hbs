@@ -1,4 +1,12 @@
 <p class="tt-check-purpose"><strong>{{purpose}}</strong></p>
+{{#if weapons.length}}
+<div class="form-group">
+  <label for="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Label"}}</label>
+  <select id="tt-check-weapon" name="weapon">
+    {{selectOptions weapons blank=(localize "TROUBLESHOOTERS.Check.Weapon.None")}}
+  </select>
+</div>
+{{/if}}
 <p class="hint">{{localize "TROUBLESHOOTERS.Check.PipsHint"}}</p>
 <div class="form-group">
   <label for="tt-check-difficulty">{{localize "TROUBLESHOOTERS.Check.Category.difficulty"}}</label>
