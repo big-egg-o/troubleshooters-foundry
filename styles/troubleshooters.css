@@ -43,6 +43,7 @@
 .troubleshooters .tt-tracks label {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
@@ -163,6 +164,12 @@
   width: 1.875rem;
   height: 1.875rem;
   padding: 0;
+}
+
+.troubleshooters .tt-inline {
+  flex: none;
+  width: auto;
+  height: 1.875rem;
 }
 
 .troubleshooters .tt-pools {

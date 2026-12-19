@@ -5,13 +5,13 @@
       <input class="tt-name" type="text" name="name" value="{{document.name}}"
              placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
       <div class="tt-tracks">
-        <label>{{localize "TROUBLESHOOTERS.Cast.Vitality"}}
+        <label>{{localize "TROUBLESHOOTERS.Cast.VitalityCurrentMax"}}
           <input type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0">
           <span>/</span>
           <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
-          <button type="button" class="tt-icon" data-action="workOutMaxVitality"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.WorkOutMaxVitality'}}" data-tooltip><i class="fa-solid fa-calculator" inert></i></button>
+          <button type="button" class="tt-inline" data-action="workOutMaxVitality"
+                  data-tooltip="TROUBLESHOOTERS.Cast.WorkOutMaxVitality"><i class="fa-solid fa-calculator" inert></i> {{localize "TROUBLESHOOTERS.Cast.CalculateMax"}}</button>
         </label>
         <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
           <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
@@ -22,8 +22,7 @@
           <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{limits.storyPoints}}">
           <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="1"
                   aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Plus'}}" data-tooltip><i class="fa-solid fa-plus" inert></i></button>
-          <button type="button" class="tt-icon" data-action="storyPointReason"
-                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.GainOrSpend'}}" data-tooltip><i class="fa-solid fa-coins" inert></i></button>
+          <button type="button" class="tt-inline" data-action="storyPointReason"><i class="fa-solid fa-coins" inert></i> {{localize "TROUBLESHOOTERS.StoryPoints.GainOrSpend"}}</button>
         </label>
       </div>
       <div class="tt-pools">

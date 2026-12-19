@@ -13,19 +13,21 @@
     "Cast": {
       "Name": "Name",
       "Vitality": "Vitality",
+      "VitalityCurrentMax": "Vitality (current / Max)",
       "MaxVitality": "Max Vitality",
       "StoryPoints": "Story Points",
       "Skills": "Skills",
       "TickHint": "Tick a Skill when it is used in a meaningful way.",
       "Tick": "Experience tick for {skill}",
       "PlotHooks": "Plot Hooks",
-      "languages": "Languages",
+      "languages": "Languages spoken",
       "abilities": "Abilities",
       "complications": "Complications",
       "gearKits": "Gear Kits",
       "notes": "Notes",
       "RollSkill": "Roll {skill}",
-      "WorkOutMaxVitality": "Work out Max Vitality from Agility and the Combat Skills"
+      "WorkOutMaxVitality": "Work out Max Vitality from Agility and the Combat Skills",
+      "CalculateMax": "Calculate Max"
     },
     "Director": {
       "KindLabel": "Kind",
@@ -193,7 +195,7 @@
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
       "DialogTitle": "Apply {points} points of damage",
-      "Protection": "Protection (dP)",
+      "Protection": "Protection dice (dP)",
       "Net": "{damage} damage, {soak} soaked: {loss} Vitality loss.",
       "Soaked": "{name} takes {damage} damage and soaks all of it.",
       "TakeAs": "Take the hit as",
@@ -239,7 +241,7 @@
     "StoryPoints": {
       "Plus": "Add 1 Story Point",
       "Minus": "Remove 1 Story Point",
-      "GainOrSpend": "Gain or spend Story Points",
+      "GainOrSpend": "Gain or spend",
       "Title": "Story Points: {name}",
       "Reason": "Reason",
       "Gain": "Gain",
