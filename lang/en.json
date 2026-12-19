@@ -339,6 +339,20 @@
       "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
       "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%.",
       "MaxVitality": "{skill} counts towards Max Vitality: work it out again on the sheet."
+    },
+    "Challenge": {
+      "Button": "Challenge outcome",
+      "Checks": "Task checks",
+      "Successes": "Succeeded or won",
+      "TooMany": "A challenge with {checks} task checks can't have {successes} successes.",
+      "Message": "Challenge: {successes} of {checks} task checks succeeded. {outcome}.",
+      "Outcome": {
+        "great": "Great outcome",
+        "good": "Good outcome",
+        "limited": "Limited outcome",
+        "bad": "Bad outcome",
+        "abysmal": "Abysmal outcome"
+      }
     }
   }
 }
