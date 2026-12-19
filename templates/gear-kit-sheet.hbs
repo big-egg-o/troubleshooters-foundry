@@ -1,0 +1,21 @@
+<div class="tt-sheet">
+  <input class="tt-name" type="text" name="name" value="{{document.name}}"
+         placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+  <div class="form-group">
+    <label for="{{rootId}}-storyPoints">{{localize "TROUBLESHOOTERS.GearKit.StoryPoints"}}</label>
+    <input id="{{rootId}}-storyPoints" type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0">
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-slotted">{{localize "TROUBLESHOOTERS.GearKit.Slotted"}}</label>
+    <input id="{{rootId}}-slotted" type="checkbox" name="system.slotted" {{checked system.slotted}}>
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-damage">{{localize "TROUBLESHOOTERS.GearKit.Damage"}}</label>
+    <input id="{{rootId}}-damage" type="number" name="system.damage" value="{{system.damage}}" min="0" max="{{poolMax}}">
+    <p class="hint">{{localize "TROUBLESHOOTERS.GearKit.DamageHint"}}</p>
+  </div>
+  <div class="form-group stacked">
+    <label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.GearKit.Tags"}}</label>
+    <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
+  </div>
+</div>

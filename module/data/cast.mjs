@@ -32,7 +32,6 @@ export default class CastData extends foundry.abstract.TypeDataModel {
       languages: text(),
       abilities: text(),
       complications: text(),
-      gearKits: text(),
       notes: text()
     };
   }

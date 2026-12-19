@@ -65,6 +65,34 @@
     </select>
   </section>
 
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.gearKits"}}</h3>
+    <p class="tt-hint{{#if slots.over}} tt-warning{{/if}}">{{localize "TROUBLESHOOTERS.GearKit.SlotCount" used=slots.used max=slots.max}}</p>
+    <ol class="tt-rows">
+      {{#each gearKits}}
+      <li class="tt-row" data-item-id="{{id}}">
+        <input type="checkbox" data-action="slotGearKit" {{checked system.slotted}}
+               aria-label="{{localize 'TROUBLESHOOTERS.GearKit.SlottedName' kit=name}}" data-tooltip>
+        <span class="tt-kit-name">{{name}}</span>
+        <span>{{localize "TROUBLESHOOTERS.GearKit.CostShort" points=system.storyPoints}}</span>
+        {{#if system.damage}}
+        <button type="button" class="tt-inline" data-action="rollGearKitDamage"
+                aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}" data-tooltip>
+          <i class="fa-solid fa-burst" inert></i> {{localize "TROUBLESHOOTERS.GearKit.DamageShort" dice=system.damage}}</button>
+        {{/if}}
+        <button type="button" class="tt-icon" data-action="editGearKit"
+                aria-label="{{localize 'TROUBLESHOOTERS.GearKit.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+        <button type="button" class="tt-icon" data-action="deleteGearKit"
+                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+        {{#if system.tags}}<p class="tt-hint tt-kit-tags">{{system.tags}}</p>{{/if}}
+      </li>
+      {{/each}}
+    </ol>
+    <button type="button" data-action="addGearKit">
+      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.GearKit.Add"}}
+    </button>
+  </section>
+
   {{#each textFields}}
   <section class="tt-section">
     <h3><label for="{{@root.rootId}}-{{this}}">{{localize (concat "TROUBLESHOOTERS.Cast." this)}}</label></h3>
