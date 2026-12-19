@@ -265,7 +265,8 @@
       "UseTick": "Use the experience tick",
       "UseTickHint": "Clear this to use a free improvement tick or a reward check instead; the experience tick then stays.",
       "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
-      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%."
+      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%.",
+      "MaxVitality": "{skill} counts towards Max Vitality: work it out again on the sheet."
     }
   }
 }
