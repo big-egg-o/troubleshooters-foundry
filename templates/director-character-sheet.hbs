@@ -76,10 +76,12 @@
         <button type="button" class="tt-icon" data-action="rollRow" data-list="attacks" data-index="{{@index}}"
                 aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d20" inert></i></button>
         <input type="text" name="system.attacks.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
-        <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
-               aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
-        <input type="number" name="system.attacks.{{@index}}.damage" value="{{damage}}" min="1" max="{{@root.poolMax}}"
-               title="{{localize 'TROUBLESHOOTERS.Director.Damage'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Damage'}}">
+        <label>{{localize "TROUBLESHOOTERS.Director.AttackSkill"}}
+          <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}">
+        </label>
+        <label>{{localize "TROUBLESHOOTERS.Director.Damage"}}
+          <input type="number" name="system.attacks.{{@index}}.damage" value="{{damage}}" min="1" max="{{@root.poolMax}}">
+        </label>
         <button type="button" class="tt-icon" data-action="rollDamage" data-index="{{@index}}"
                 aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}"><i class="fa-solid fa-burst" inert></i></button>
         <button type="button" class="tt-icon" data-action="deleteRow" data-list="attacks" data-index="{{@index}}"
