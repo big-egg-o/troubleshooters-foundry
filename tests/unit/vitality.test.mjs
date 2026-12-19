@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DAMAGE_CHOICES, damageChoices, maxVitality, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../../module/rules/vitality.mjs";
+import {
+  DAMAGE_CHOICES, damageChoices, maxVitality, vitalityAfterDamage, vitalityAfterMaxChange, vitalityAfterRecovery, vitalityLoss
+} from "../../module/rules/vitality.mjs";
 
 const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
 
@@ -57,5 +59,22 @@ describe("maxVitality", () => {
     expect(maxVitality(65, 64, 50)).toBe(6);
     expect(maxVitality(30, 65, 70)).toBe(6);
     expect(maxVitality(68, 15, 84)).toBe(7);
+  });
+});
+
+describe("vitalityAfterMaxChange", () => {
+  it("rises by as much as Max rose", () => {
+    expect(vitalityAfterMaxChange(3, 5, 6)).toBe(4);
+    expect(vitalityAfterMaxChange(5, 5, 7)).toBe(7);
+  });
+
+  it("never goes above the new Max", () => {
+    expect(vitalityAfterMaxChange(6, 5, 6)).toBe(6);
+  });
+
+  it("only drops when above a lower Max", () => {
+    expect(vitalityAfterMaxChange(6, 6, 5)).toBe(5);
+    expect(vitalityAfterMaxChange(2, 6, 5)).toBe(2);
+    expect(vitalityAfterMaxChange(4, 5, 5)).toBe(4);
   });
 });
