@@ -69,7 +69,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0)
   });
   const data = await foundry.applications.api.DialogV2.input({
-    window: { title: game.i18n.format("TROUBLESHOOTERS.Check.Title", { label }) },
+    window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
     content,
     ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
   });

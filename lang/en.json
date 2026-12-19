@@ -97,7 +97,11 @@
       "secretService": "Secret Service"
     },
     "Check": {
-      "Title": "Task check: {label}",
+      "Title": {
+        "attack": "Attack: {label}",
+        "defence": "Defence: {label}",
+        "other": "Task check: {label}"
+      },
       "Roll": "Roll",
       "Purpose": {
         "attackOn": "Attack on {name}.",
