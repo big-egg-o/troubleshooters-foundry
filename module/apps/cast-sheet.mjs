@@ -8,7 +8,7 @@ import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
 import { rollExperienceCheck } from "../dice/experience.mjs";
-import { maxVitality } from "../rules/vitality.mjs";
+import { maxVitality, vitalityAfterMaxChange } from "../rules/vitality.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
 import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
@@ -110,12 +110,13 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
   }
 
   /**
-   * Sets Max Vitality from Agility and the Combat Skills (D-008). Current Vitality stays, unless it is above the new Max.
+   * Sets Max Vitality from Agility and the Combat Skills (D-008). Current Vitality follows (RQ-011).
    * @this {CastSheet}
    */
   static #onWorkOutMaxVitality() {
     const { skills, vitality } = this.document.system;
     const max = maxVitality(skills.agility.value, skills.melee.value, skills.rangedCombat.value);
-    return this.document.update({ "system.vitality.max": max, "system.vitality.value": Math.min(vitality.value, max) });
+    const value = vitalityAfterMaxChange(vitality.value, vitality.max, max);
+    return this.document.update({ "system.vitality.max": max, "system.vitality.value": value });
   }
 }
