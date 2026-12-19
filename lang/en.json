@@ -218,6 +218,8 @@
       "OutColdSheet": "Out Cold: no Recovery until a Medicine check after the fight, or until a scene is skipped.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
       "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",
+      "Healed": "The fight is over: {name} is back to {max} Vitality.",
+      "HealedPeril": "The fight is over: {name} is back to {max} Vitality and no longer in Mortal Peril.",
       "ApplyTo": {
         "damage": "Apply damage to {name}",
         "recovery": "Apply recovery to {name}"
