@@ -3,12 +3,30 @@
     "Actor": {
       "cast": "Cast Character",
       "directorCharacter": "Director Character"
+    },
+    "Item": {
+      "gearKit": "Gear Kit"
     }
   },
   "TROUBLESHOOTERS": {
     "Sheet": {
       "Cast": "Cast Character Sheet",
-      "DirectorCharacter": "Director Character Sheet"
+      "DirectorCharacter": "Director Character Sheet",
+      "GearKit": "Gear Kit Sheet"
+    },
+    "GearKit": {
+      "StoryPoints": "Story Point cost",
+      "Slotted": "Slotted",
+      "SlottedName": "{kit} is slotted",
+      "Damage": "Damage dX",
+      "DamageHint": "Leave at 0 if the kit is no weapon.",
+      "Tags": "Tags",
+      "SlotCount": "{used} of {max} slots used.",
+      "CostShort": "{points} SP",
+      "DamageShort": "{dice}dX",
+      "Add": "Add gear kit",
+      "Edit": "Edit gear kit",
+      "CastOnly": "Only Cast Characters carry gear kits. Give Director Characters an attack instead."
     },
     "Cast": {
       "Name": "Name",

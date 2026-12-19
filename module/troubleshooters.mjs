@@ -5,6 +5,8 @@
 
 import CastData from "./data/cast.mjs";
 import CastSheet from "./apps/cast-sheet.mjs";
+import GearKitData from "./data/gear-kit.mjs";
+import GearKitSheet from "./apps/gear-kit-sheet.mjs";
 import TroubleshootersCombat from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
@@ -19,6 +21,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.documentClass = TroubleshootersCombat;
   CONFIG.Actor.dataModels.cast = CastData;
   CONFIG.Actor.dataModels.directorCharacter = DirectorCharacterData;
+  CONFIG.Item.dataModels.gearKit = GearKitData;
   CONFIG.Actor.trackableAttributes.cast = { bar: ["vitality"], value: ["storyPoints"] };
   CONFIG.Actor.trackableAttributes.directorCharacter = { bar: ["vitality"], value: [] };
   const sheets = foundry.applications.apps.DocumentSheetConfig;
@@ -27,6 +30,9 @@ Hooks.once("init", () => {
   });
   sheets.registerSheet(Actor, "troubleshooters", DirectorCharacterSheet, {
     types: ["directorCharacter"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.DirectorCharacter"
+  });
+  sheets.registerSheet(Item, "troubleshooters", GearKitSheet, {
+    types: ["gearKit"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.GearKit"
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   Hooks.on("renderChatMessageHTML", onRenderPoolMessage);

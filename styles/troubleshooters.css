@@ -199,3 +199,13 @@
   width: auto;
   margin-bottom: 0.5rem;
 }
+
+.troubleshooters .tt-kit-name {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.troubleshooters .tt-kit-tags {
+  flex-basis: 100%;
+  margin: 0 0 0 2rem;
+}
