@@ -20,9 +20,10 @@
           <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
         </label>
       </div>
+      {{#if outCold}}<p class="tt-hint tt-warning">{{localize "TROUBLESHOOTERS.Vitality.OutColdSheet"}}</p>{{/if}}
       <div class="tt-pools">
         {{#each poolKinds}}
-        <button type="button" data-action="rollPool" data-kind="{{this}}">
+        <button type="button" data-action="rollPool" data-kind="{{this}}" {{#if (and @root.outCold (eq this "recovery"))}}disabled{{/if}}>
           <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
         </button>
         {{/each}}

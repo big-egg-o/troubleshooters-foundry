@@ -58,6 +58,12 @@
   opacity: 0.8;
 }
 
+.troubleshooters .tt-warning {
+  color: var(--color-level-error);
+  font-weight: bold;
+  opacity: 1;
+}
+
 .troubleshooters .tt-skills {
   list-style: none;
   margin: 0;

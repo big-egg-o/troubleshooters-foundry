@@ -25,9 +25,10 @@
           <button type="button" class="tt-inline" data-action="storyPointReason"><i class="fa-solid fa-coins" inert></i> {{localize "TROUBLESHOOTERS.StoryPoints.GainOrSpend"}}</button>
         </label>
       </div>
+      {{#if outCold}}<p class="tt-hint tt-warning">{{localize "TROUBLESHOOTERS.Vitality.OutColdSheet"}}</p>{{/if}}
       <div class="tt-pools">
         {{#each poolKinds}}
-        <button type="button" data-action="rollPool" data-kind="{{this}}">
+        <button type="button" data-action="rollPool" data-kind="{{this}}" {{#if (and @root.outCold (eq this "recovery"))}}disabled{{/if}}>
           <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
         </button>
         {{/each}}
