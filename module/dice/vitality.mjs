@@ -97,10 +97,6 @@ async function applyDamage(points, target) {
   const lines = [];
   for ( const { actor, soak, loss, choice = DAMAGE_CHOICES.LOSS } of rows ) {
     const { name, system: { vitality } } = actor;
-    if ( !loss && soak ) {
-      lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Soaked", { name, damage: points }));
-      continue;
-    }
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
       await actor.toggleStatusEffect(choice, { active: true });
       lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name, damage: points, soak, loss }));
