@@ -1,0 +1,29 @@
+<div class="tt-sheet">
+  <input class="tt-name" type="text" name="name" value="{{document.name}}"
+         placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+  <div class="form-group">
+    <label for="{{rootId}}-tier">{{localize "TROUBLESHOOTERS.Ability.Tier"}}</label>
+    <input id="{{rootId}}-tier" type="number" name="system.tier" value="{{system.tier}}" min="0">
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-prerequisites">{{localize "TROUBLESHOOTERS.Ability.Prerequisites"}}</label>
+    <input id="{{rootId}}-prerequisites" type="text" name="system.prerequisites" value="{{system.prerequisites}}">
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-learningSkills">{{localize "TROUBLESHOOTERS.Ability.LearningSkills"}}</label>
+    {{formInput fields.learningSkills value=system.learningSkills options=skillOptions type="multi"
+                id=(concat rootId "-learningSkills")}}
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-cost">{{localize "TROUBLESHOOTERS.Ability.Cost"}}</label>
+    <input id="{{rootId}}-cost" type="number" name="system.cost" value="{{system.cost}}" min="0">
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-learned">{{localize "TROUBLESHOOTERS.Ability.Learned"}}</label>
+    <input id="{{rootId}}-learned" type="checkbox" name="system.learned" {{checked system.learned}}>
+  </div>
+  <div class="form-group">
+    <label for="{{rootId}}-ticks">{{localize "TROUBLESHOOTERS.Ability.Ticks"}}</label>
+    <input id="{{rootId}}-ticks" type="number" name="system.ticks" value="{{system.ticks}}" min="0">
+  </div>
+</div>

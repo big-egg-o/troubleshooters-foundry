@@ -19,7 +19,9 @@
       "directorCharacter": {}
     },
     "Item": {
-      "gearKit": {}
+      "gearKit": {},
+      "ability": {},
+      "complication": {}
     }
   },
   "esmodules": ["module/troubleshooters.mjs"],

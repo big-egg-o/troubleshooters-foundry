@@ -15,7 +15,7 @@ import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { COMBAT_SKILL_IDS, GEAR_KIT_SLOTS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
-const TEXT_FIELDS = ["languages", "abilities", "complications", "notes"];
+const TEXT_FIELDS = ["languages", "notes"];
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -30,7 +30,7 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
       rollSkill: CastSheet.#onRollSkill, rollPool: CastSheet.#onRollPool,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
       rollExperience: CastSheet.#onRollExperience, workOutMaxVitality: CastSheet.#onWorkOutMaxVitality,
-      addGearKit: CastSheet.#onAddGearKit, editGearKit: CastSheet.#onEditGearKit, deleteGearKit: CastSheet.#onDeleteGearKit,
+      addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
       slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
     }
   };
@@ -50,11 +50,12 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
     const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
-    const gearKits = this.document.itemTypes.gearKit.sort((a, b) => a.sort - b.sort);
+    const { gearKit: gearKits, ability: abilities, complication: complications } = this.document.itemTypes;
+    for ( const items of [gearKits, abilities, complications] ) items.sort((a, b) => a.sort - b.sort);
     const slots = { used: gearKits.filter(kit => kit.system.slotted).length, max: GEAR_KIT_SLOTS };
     slots.over = slots.used > slots.max;
     return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
-      outCold: this.document.statuses.has("outCold"), gearKits, slots });
+      outCold: this.document.statuses.has("outCold"), gearKits, slots, abilities, complications });
   }
 
   /**
@@ -127,22 +128,24 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
   }
 
   /**
-   * The gear kit on the row of the clicked control.
+   * The item on the row of the clicked control.
    * @param {HTMLElement} target
    * @returns {Item|undefined}
    */
-  #gearKit(target) {
+  #item(target) {
     return this.document.items.get(target.closest("[data-item-id]")?.dataset.itemId);
   }
 
   /**
+   * Creates an item of the button's type and opens its sheet.
    * @this {CastSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
    */
-  static async #onAddGearKit() {
-    const [kit] = await this.document.createEmbeddedDocuments("Item", [{
-      type: "gearKit", name: game.i18n.localize("TYPES.Item.gearKit")
-    }]);
-    return kit?.sheet.render({ force: true });
+  static async #onAddItem(_event, target) {
+    const { type } = target.dataset;
+    const [item] = await this.document.createEmbeddedDocuments("Item", [{ type, name: game.i18n.localize(`TYPES.Item.${type}`) }]);
+    return item?.sheet.render({ force: true });
   }
 
   /**
@@ -150,8 +153,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onEditGearKit(_event, target) {
-    return this.#gearKit(target)?.sheet.render({ force: true });
+  static #onEditItem(_event, target) {
+    return this.#item(target)?.sheet.render({ force: true });
   }
 
   /**
@@ -159,8 +162,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onDeleteGearKit(_event, target) {
-    return this.#gearKit(target)?.deleteDialog();
+  static #onDeleteItem(_event, target) {
+    return this.#item(target)?.deleteDialog();
   }
 
   /**
@@ -169,7 +172,7 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    * @param {HTMLInputElement} target
    */
   static #onSlotGearKit(_event, target) {
-    return this.#gearKit(target)?.update({ "system.slotted": target.checked });
+    return this.#item(target)?.update({ "system.slotted": target.checked });
   }
 
   /**
@@ -178,6 +181,6 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    * @param {HTMLElement} target
    */
   static #onRollGearKitDamage(_event, target) {
-    return rollPool(this.document, "damage", this.#gearKit(target)?.system.damage);
+    return rollPool(this.document, "damage", this.#item(target)?.system.damage);
   }
 }
