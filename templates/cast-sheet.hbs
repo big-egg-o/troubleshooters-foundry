@@ -80,16 +80,54 @@
                 aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}" data-tooltip>
           <i class="fa-solid fa-burst" inert></i> {{localize "TROUBLESHOOTERS.GearKit.DamageShort" dice=system.damage}}</button>
         {{/if}}
-        <button type="button" class="tt-icon" data-action="editGearKit"
+        <button type="button" class="tt-icon" data-action="editItem"
                 aria-label="{{localize 'TROUBLESHOOTERS.GearKit.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-        <button type="button" class="tt-icon" data-action="deleteGearKit"
+        <button type="button" class="tt-icon" data-action="deleteItem"
                 aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
         {{#if system.tags}}<p class="tt-hint tt-kit-tags">{{system.tags}}</p>{{/if}}
       </li>
       {{/each}}
     </ol>
-    <button type="button" data-action="addGearKit">
+    <button type="button" data-action="addItem" data-type="gearKit">
       <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.GearKit.Add"}}
+    </button>
+  </section>
+
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.abilities"}}</h3>
+    <ol class="tt-rows">
+      {{#each abilities}}
+      <li class="tt-row" data-item-id="{{id}}">
+        <span class="tt-kit-name">{{name}}</span>
+        <span>{{localize "TROUBLESHOOTERS.Ability.TierShort" tier=system.tier}}</span>
+        {{#unless system.learned}}<span>{{localize "TROUBLESHOOTERS.Ability.TicksShort" ticks=system.ticks cost=system.cost}}</span>{{/unless}}
+        <button type="button" class="tt-icon" data-action="editItem"
+                aria-label="{{localize 'TROUBLESHOOTERS.Ability.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+        <button type="button" class="tt-icon" data-action="deleteItem"
+                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+      </li>
+      {{/each}}
+    </ol>
+    <button type="button" data-action="addItem" data-type="ability">
+      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Ability.Add"}}
+    </button>
+  </section>
+
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Cast.complications"}}</h3>
+    <ol class="tt-rows">
+      {{#each complications}}
+      <li class="tt-row" data-item-id="{{id}}">
+        <span class="tt-kit-name">{{name}}</span>
+        <button type="button" class="tt-icon" data-action="editItem"
+                aria-label="{{localize 'TROUBLESHOOTERS.Complication.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+        <button type="button" class="tt-icon" data-action="deleteItem"
+                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+      </li>
+      {{/each}}
+    </ol>
+    <button type="button" data-action="addItem" data-type="complication">
+      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Complication.Add"}}
     </button>
   </section>
 

@@ -5,6 +5,7 @@
  */
 
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
+import { refuseUnlessCast } from "./cast-only.mjs";
 
 const { BooleanField, NumberField, StringField } = foundry.data.fields;
 
@@ -25,9 +26,6 @@ export default class GearKitData extends foundry.abstract.TypeDataModel {
    */
   async _preCreate(data, options, user) {
     if ( (await super._preCreate(data, options, user)) === false ) return false;
-    if ( this.parent.actor && (this.parent.actor.type !== "cast") ) {
-      ui.notifications.warn("TROUBLESHOOTERS.GearKit.CastOnly", { localize: true });
-      return false;
-    }
+    return refuseUnlessCast(this.parent, "TROUBLESHOOTERS.GearKit.CastOnly");
   }
 }

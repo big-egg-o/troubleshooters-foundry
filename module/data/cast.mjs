@@ -30,8 +30,6 @@ export default class CastData extends foundry.abstract.TypeDataModel {
       storyPoints: count(STORY_POINT_START, STORY_POINT_MAX),
       plotHooks: new SchemaField({ first: plotHook(), second: plotHook() }),
       languages: text(),
-      abilities: text(),
-      complications: text(),
       notes: text()
     };
   }

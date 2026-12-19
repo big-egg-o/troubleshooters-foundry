@@ -5,14 +5,16 @@
       "directorCharacter": "Director Character"
     },
     "Item": {
-      "gearKit": "Gear Kit"
+      "gearKit": "Gear Kit",
+      "ability": "Ability",
+      "complication": "Complication"
     }
   },
   "TROUBLESHOOTERS": {
     "Sheet": {
       "Cast": "Cast Character Sheet",
       "DirectorCharacter": "Director Character Sheet",
-      "GearKit": "Gear Kit Sheet"
+      "Item": "Item Sheet"
     },
     "GearKit": {
       "StoryPoints": "Story Point cost",
@@ -27,6 +29,24 @@
       "Add": "Add gear kit",
       "Edit": "Edit gear kit",
       "CastOnly": "Only Cast Characters carry gear kits. Give Director Characters an attack instead."
+    },
+    "Ability": {
+      "Tier": "Tier",
+      "Prerequisites": "Prerequisites",
+      "LearningSkills": "Learning Skills",
+      "Cost": "Cost in ticks",
+      "Learned": "Learned",
+      "Ticks": "Ticks collected",
+      "TierShort": "Tier {tier}",
+      "TicksShort": "{ticks}/{cost} ticks",
+      "Add": "Add Ability",
+      "Edit": "Edit Ability",
+      "CastOnly": "Only Cast Characters have Abilities."
+    },
+    "Complication": {
+      "Add": "Add Complication",
+      "Edit": "Edit Complication",
+      "CastOnly": "Only Cast Characters have Complications."
     },
     "Cast": {
       "Name": "Name",
