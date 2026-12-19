@@ -13,6 +13,7 @@
   <p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
     {{#if storyPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}{{/if}}</p>
   {{/if}}
+  {{#if karmaCancelled}}<p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.BoundKarma"}}</p>{{/if}}
   {{#if canFlip}}
   {{#if storyPoints}}
   <button type="button" data-action="flipTaskCheck" data-paid="true">{{localize "TROUBLESHOOTERS.Check.Flip"}}</button>

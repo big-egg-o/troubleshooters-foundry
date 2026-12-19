@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, netPips, resolveAttack,
-  resolveOpposed
+  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect, netPips,
+  resolveAttack, resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
 describe("netPips", () => {
@@ -138,5 +138,15 @@ describe("finalOutcome", () => {
   });
   it("is a failure once the success was given up for a bind", () => {
     expect(finalOutcome({ roll: 30, skill: 50, bind: true })).toEqual({ roll: 30, success: false });
+  });
+});
+
+describe("karmaEffect", () => {
+  it("keeps the Karma of the roll", () => {
+    expect(karmaEffect({ roll: 33, skill: 50 })).toBe(KARMA.GOOD);
+    expect(karmaEffect({ roll: 77, skill: 50 })).toBe(KARMA.BAD);
+  });
+  it("cancels Good Karma once the check is failed on purpose for a bind", () => {
+    expect(karmaEffect({ roll: 33, skill: 50, bind: true })).toBeNull();
   });
 });

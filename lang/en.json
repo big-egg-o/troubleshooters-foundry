@@ -130,7 +130,8 @@
       "BadKarmaAttack": "Bad Karma on last attack",
       "Bind": "Fail to put yourself in a bind (+2 Story Points)",
       "BindHint": "Only after the Director agrees to the trouble the failure causes.",
-      "Bound": "Failed on purpose to get into a bind: +2 Story Points."
+      "Bound": "Failed on purpose to get into a bind: +2 Story Points.",
+      "BoundKarma": "The Good Karma has no effect, but its Story Point stays."
     },
     "Opposed": {
       "Heading": "Opposed check",

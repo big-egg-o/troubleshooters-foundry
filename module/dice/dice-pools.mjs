@@ -15,8 +15,8 @@ const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: S
  * @param {Actor} actor
  * @param {string} kind      One of POOL_KINDS.
  * @param {number} [dice]    Number of dice.
- * @param {{uuid: string, name: string, reroll?: boolean}} [target]  Token the roll is for, from an attack;
- *   reroll marks damage from a hit with Good Karma, which may be rolled again once (p. 95).
+ * @param {{uuid: string, name: string, reroll?: boolean, attackId?: string}} [target]  Token the roll is for, from an
+ *   attack; reroll marks damage from a hit with Good Karma, which may be rolled again once (p. 95).
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
 export async function rollPool(actor, kind, dice, target) {

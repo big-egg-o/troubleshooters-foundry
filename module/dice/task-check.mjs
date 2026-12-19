@@ -6,7 +6,9 @@
 
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { BIND_GAIN, FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
-import { KARMA, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, netPips, resolveOpposed } from "../rules/task-check.mjs";
+import {
+  KARMA, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
+} from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -155,7 +157,8 @@ async function flip(message, paid) {
 
 /**
  * Turns a successful check into a failure, once, and gives the speaker's character 2 Story Points (p. 105).
- * The player presses it after the Director has agreed. Karma stays that of the roll.
+ * The player presses it after the Director has agreed. A Good Karma Story Point stays, but its effect is
+ * cancelled (RQ-010).
  * @param {ChatMessage} message
  */
 async function bind(message) {
@@ -173,11 +176,13 @@ async function bind(message) {
  */
 async function renderCard(check) {
   const { success } = finalOutcome(check);
+  const { karma } = evaluateTaskCheck(check);
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
     pipsLabel: check.pips > 0 ? `+${check.pips}` : String(check.pips),
     success,
-    karma: evaluateTaskCheck(check).karma,
+    karma,
+    karmaCancelled: check.bind && (karma !== karmaEffect(check)),
     canFlip: !check.flipped && !check.bind && (flipRoll(check.roll) !== check.roll),
     canBind: check.storyPoints && success
   });
