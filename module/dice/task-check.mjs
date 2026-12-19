@@ -49,6 +49,7 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {string} [name]    Name of the gear kit; a Director Character's attack is already named by the label.
  * @property {number} [damage]  Damage dice.
  * @property {string} tags      Its tags as text, shown on the attack and damage cards.
+ * @property {string[]} [tagIds]  Weapon tags with an automated effect (rules/weapon-tags.mjs).
  */
 
 /**
@@ -85,7 +86,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   if ( !data ) return null;
   const { conditions = 0, weapon: kitId, ...categories } = data;
   const kit = kitId && actor.items.get(kitId);
-  if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags };
+  if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags, tagIds: [...kit.system.weaponTags] };
   if ( kit && attack ) attack = { ...attack, damage: kit.system.damage };
   const pips = netPips(Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, Number(value) || 0])))
     + (Math.trunc(conditions) || 0);

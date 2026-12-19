@@ -4,6 +4,7 @@
  */
 
 import { rollPool } from "../dice/dice-pools.mjs";
+import { weaponTagOptions } from "./item-sheet.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
@@ -47,6 +48,7 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
       label: game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`)
     }));
     return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
+      attackFields: this.document.system.schema.fields.attacks.element.fields, weaponTagOptions: weaponTagOptions(),
       outCold: this.document.statuses.has("outCold") });
   }
 
@@ -85,7 +87,7 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
     const isAttack = list === "attacks";
     return rollTaskCheck(this.document, { label: row.name, skill: row.value,
       kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(row.damage) : null,
-      weapon: (isAttack && row.tags) ? { tags: row.tags } : null });
+      weapon: isAttack ? { tags: row.tags, tagIds: [...row.weaponTags] } : null });
   }
 
   /**

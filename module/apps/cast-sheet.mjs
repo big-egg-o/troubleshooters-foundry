@@ -182,6 +182,6 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    */
   static #onRollGearKitDamage(_event, target) {
     const kit = this.#item(target);
-    return rollPool(this.document, "damage", kit?.system.damage, undefined, kit?.system.tags);
+    return rollPool(this.document, "damage", kit?.system.damage, undefined, { tags: kit?.system.tags });
   }
 }

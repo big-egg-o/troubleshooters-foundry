@@ -89,6 +89,8 @@
                 aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
         <input type="text" name="system.attacks.{{@index}}.tags" value="{{tags}}"
                placeholder="{{localize 'TROUBLESHOOTERS.Director.Tags'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Tags'}}">
+        {{formInput @root.attackFields.weaponTags name=(concat "system.attacks." @index ".weaponTags") value=weaponTags
+                    options=@root.weaponTagOptions type="checkboxes" aria-label=(localize "TROUBLESHOOTERS.WeaponTag.Label")}}
       </li>
       {{/each}}
     </ol>

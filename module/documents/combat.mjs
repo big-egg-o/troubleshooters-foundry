@@ -1,13 +1,14 @@
 /**
  * Combat with the game's initiative (p. 90): an Alertness check for Cast Characters, the Basic Skill
- * or a preset number for Director Characters, and Cast Characters first on a tie.
+ * or a preset number for Director Characters, and Cast Characters first on a tie. Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99).
  * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
  * @module documents/combat
  */
 
 import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
-import { evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
+import { KARMA, evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
+import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
 /**
  * What a combatant's initiative comes from.
@@ -20,6 +21,16 @@ function initiativeSource(actor) {
     return { label: game.i18n.localize("TROUBLESHOOTERS.Skill.alertness"), skill: system.skills.alertness.value, preset: null };
   }
   return { label: game.i18n.localize("TROUBLESHOOTERS.Director.basic"), skill: system.basic, preset: system.initiative };
+}
+
+/**
+ * Whether a combatant carries a Long Reach weapon: a gear kit, or a Director Character's attack (RQ-016).
+ * @param {Actor} actor
+ * @returns {boolean}
+ */
+function hasLongReach(actor) {
+  if ( actor.type === "cast" ) return actor.itemTypes.gearKit.some(kit => kit.system.weaponTags.has("longReach"));
+  return actor.system.attacks.some(attack => attack.weaponTags.has("longReach"));
 }
 
 export default class TroubleshootersCombat extends foundry.documents.Combat {
@@ -36,20 +47,32 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         speaker: ChatMessage.getSpeaker({ actor: combatant.actor, token: combatant.token, alias: combatant.name }),
         whisper: combatant.hidden ? ChatMessage.getWhisperRecipients("GM") : []
       };
+      const longReach = hasLongReach(combatant.actor);
       let initiative = preset;
+      let badKarma = false;
       if ( initiative === null ) {
         const roll = await new Roll("1d100").evaluate();
-        initiative = initiativeFromCheck({ roll: roll.total, skill });
+        const { karma } = evaluateTaskCheck({ roll: roll.total, skill });
+        badKarma = karma === KARMA.BAD;
+        initiative = initiativeWithReach(initiativeFromCheck({ roll: roll.total, skill }), longReach, badKarma);
         message.rolls = [roll];
         message.flavor = game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total, initiative });
         // Karma on the initiative check gives a Story Point like any task check (p. 83).
         const actor = combatant.actor;
-        if ( (actor.type === "cast") && evaluateTaskCheck({ roll: roll.total, skill }).karma ) {
+        if ( (actor.type === "cast") && karma ) {
           await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
           message.flavor += ` ${game.i18n.localize("TROUBLESHOOTERS.Check.KarmaStoryPoint")}`;
         }
       }
-      else message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Preset", { initiative });
+      else {
+        initiative = initiativeWithReach(preset, longReach);
+        message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Preset", { initiative });
+      }
+      if ( longReach && !badKarma ) {
+        const note = game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach");
+        if ( message.flavor ) message.flavor += ` ${note}`;
+        else message.content += ` ${note}`;
+      }
       updates.push({ _id: id, initiative });
       messages.push(message);
     }
