@@ -139,6 +139,12 @@ function renderAttack(message, check, card) {
   if ( !attack.defences.length ) return renderOutcome(message, null, card);
   const target = fromUuidSync(attack.target)?.actor;
   if ( !target?.isOwner || defenceFor(message) ) return;
+  // Which Skill the situation allows is left to the table (p. 94); a Cast Character gets a reminder.
+  if ( attack.defences.length > 1 ) {
+    const hint = element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.DefenceHint"));
+    hint.className = "hint";
+    card.append(hint);
+  }
   for ( const id of attack.defences ) {
     const label = game.i18n.localize(id === "defence" ? "TROUBLESHOOTERS.Director.defence" : `TROUBLESHOOTERS.Skill.${id}`);
     const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.Defend", { skill: label }));

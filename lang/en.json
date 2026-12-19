@@ -145,6 +145,7 @@
     "Attack": {
       "On": "Attack on {name}.",
       "Defend": "Defend with {skill}",
+      "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you are in cover.",
       "NoDefence": "No defence",
       "NoDefenceMade": "No Defence check against the attack on {name}.",
       "Outcome": {
