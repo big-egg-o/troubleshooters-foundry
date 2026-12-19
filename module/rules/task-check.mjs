@@ -93,6 +93,17 @@ export function finalOutcome(check) {
 }
 
 /**
+ * Karma whose effect still applies to a check: failing on purpose for a bind cancels the effect of
+ * Good Karma, though its Story Point stays (RQ-010). A bind is only possible on a success, so it never
+ * turns into Bad Karma.
+ * @param {{roll: number, skill: number, pips?: number, bind?: boolean}} check
+ * @returns {"good"|"bad"|null}
+ */
+export function karmaEffect(check) {
+  return check.bind ? null : evaluateTaskCheck(check).karma;
+}
+
+/**
  * @param {number} roll
  */
 function assertRoll(roll) {
