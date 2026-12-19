@@ -89,7 +89,9 @@
       "AddAttack": "Add attack",
       "Delete": "Delete",
       "initiative": "Initiative",
-      "InitiativeHint": "Leave Initiative empty to roll it with the Basic Skill."
+      "InitiativeHint": "Leave Initiative empty to roll it with the Basic Skill.",
+      "FlipsCurrentMax": "Flips (left / X)",
+      "FlipsMax": "Flips X from the tag"
     },
     "Skill": {
       "agility": "Agility",

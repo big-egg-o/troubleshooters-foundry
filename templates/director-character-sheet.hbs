@@ -16,6 +16,12 @@
           <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
         </label>
+        <label>{{localize "TROUBLESHOOTERS.Director.FlipsCurrentMax"}}
+          <input type="number" name="system.flips.value" value="{{system.flips.value}}" min="0">
+          <span>/</span>
+          <input type="number" name="system.flips.max" value="{{system.flips.max}}" min="0"
+                 aria-label="{{localize 'TROUBLESHOOTERS.Director.FlipsMax'}}">
+        </label>
         <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
           <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
         </label>
