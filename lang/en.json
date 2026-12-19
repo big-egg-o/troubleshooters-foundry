@@ -195,7 +195,7 @@
       "DialogTitle": "Apply {points} points of damage",
       "Protection": "Protection (dP)",
       "Net": "{damage} damage, {soak} soaked: {loss} Vitality loss.",
-      "Soaked": "{name} soaks the whole hit.",
+      "Soaked": "{name} takes {damage} damage and soaks all of it.",
       "TakeAs": "Take the hit as",
       "Choice": {
         "loss": "Vitality loss",
@@ -203,10 +203,10 @@
         "mortalPeril": "Mortal Peril"
       },
       "Took": {
-        "wounded": "{name} takes the Wounded Condition instead of losing Vitality.",
-        "mortalPeril": "{name} takes the Mortal Peril Condition instead of losing Vitality."
+        "wounded": "{name} takes {damage} damage, soaks {soak} and takes the Wounded Condition instead of losing {loss} Vitality.",
+        "mortalPeril": "{name} takes {damage} damage, soaks {soak} and takes the Mortal Peril Condition instead of losing {loss} Vitality."
       },
-      "Lost": "{name} loses {loss} Vitality ({value}/{max}).",
+      "Lost": "{name} takes {damage} damage, soaks {soak} and loses {loss} Vitality: now {value}/{max}.",
       "OutCold": "{name} is Out Cold.",
       "Recovered": "{name} recovers {points} Vitality ({value}/{max}).",
       "Dies": "{name} runs out of Vitality in Mortal Peril and dies.",

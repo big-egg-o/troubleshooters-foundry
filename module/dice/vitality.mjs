@@ -98,17 +98,19 @@ async function applyDamage(points, target) {
   for ( const { actor, soak, loss, choice = DAMAGE_CHOICES.LOSS } of rows ) {
     const { name, system: { vitality } } = actor;
     if ( !loss && soak ) {
-      lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Soaked", { name }));
+      lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Soaked", { name, damage: points }));
       continue;
     }
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
       await actor.toggleStatusEffect(choice, { active: true });
-      lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name }));
+      lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name, damage: points, soak, loss }));
       continue;
     }
     const value = vitalityAfterDamage(vitality.value, points, soak);
     await actor.update({ "system.vitality.value": value });
-    lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Lost", { name, loss: vitality.value - value, value, max: vitality.max }));
+    lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Lost", {
+      name, damage: points, soak, loss: vitality.value - value, value, max: vitality.max
+    }));
     if ( (value > 0) || (vitality.value === 0) ) continue;
     // Running out of Vitality in Mortal Peril is death instead of Out Cold (p. 101).
     const dies = actor.statuses.has(DAMAGE_CHOICES.MORTAL_PERIL);
