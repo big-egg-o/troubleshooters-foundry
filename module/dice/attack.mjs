@@ -4,7 +4,8 @@
  * Outcomes are worked out when a card is shown, so they follow later Flips on either card.
  * Karma in combat (p. 95) adds buttons: Knock out and a damage reroll for an attack, Recovery for a defence.
  * A check failed on purpose for a bind loses these (RQ-010).
- * Once the damage is rolled, the outcome is settled: neither side can flip or fail on purpose any more.
+ * Once the damage is rolled, the knock-out used or the Recovery rolled, the outcome is settled: neither side
+ * can flip or fail on purpose any more (D-017).
  * @module dice/attack
  */
 
@@ -43,12 +44,24 @@ export function onRenderAttackMessage(message, html) {
   // An attack settles its own opposed check, so the general Compare button would only add noise.
   html.querySelector("[data-action='compareTaskCheck']")?.remove();
   const attackMessage = game.messages.get(attackId);
-  if ( damageFor(check?.attack ? message : attackMessage).length ) {
+  if ( settled(check?.attack ? message : attackMessage) ) {
     html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']").forEach(b => b.remove());
   }
   if ( check?.attack ) renderAttack(message, check, card);
   if ( attackMessage ) renderOutcome(attackMessage, check ?? null, card);
   if ( attackMessage && check && message.isOwner ) renderDefenceRecovery(message, attackMessage, check, card);
+}
+
+/**
+ * Whether an attack's outcome can no longer change: its damage was rolled, or a Good Karma effect of either
+ * side was used (D-017).
+ * @param {ChatMessage} [attackMessage]
+ * @returns {boolean}
+ */
+function settled(attackMessage) {
+  if ( !attackMessage ) return false;
+  return !!(damageFor(attackMessage).length || attackMessage.getFlag(FLAGS, "knockedOut")
+    || defenceFor(attackMessage)?.getFlag(FLAGS, "recoveryRolled"));
 }
 
 /**
@@ -176,7 +189,7 @@ function renderOutcome(attackMessage, defence, card) {
   card.append(result);
   if ( outcome !== ATTACK.HIT ) return;
   const goodKarma = karmaEffect(attackMessage.getFlag(FLAGS, "check")) === KARMA.GOOD;
-  if ( goodKarma ) renderKnockOut(attack, card);
+  if ( goodKarma ) renderKnockOut(attackMessage, card);
   if ( !attackMessage.isOwner || damageFor(attackMessage).length ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
   button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
@@ -185,17 +198,21 @@ function renderOutcome(attackMessage, defence, card) {
 }
 
 /**
- * A hit with Good Karma knocks out a Mook or Underling (p. 95, p. 206). Shown to whoever can change the target.
- * @param {object} attack
+ * A hit with Good Karma knocks out a Mook or Underling (p. 95, p. 206), once. Shown to whoever can change the
+ * target and the attack.
+ * @param {ChatMessage} attackMessage
  * @param {HTMLElement} card
  */
-function renderKnockOut(attack, card) {
+function renderKnockOut(attackMessage, card) {
+  const { attack } = attackMessage.getFlag(FLAGS, "check");
   const target = fromUuidSync(attack.target)?.actor;
-  if ( !target?.isOwner || !["mook", "underling"].includes(target.system.kind) || target.statuses.has("outCold") ) return;
+  if ( !target?.isOwner || !attackMessage.isOwner || attackMessage.getFlag(FLAGS, "knockedOut")
+    || !["mook", "underling"].includes(target.system.kind) || target.statuses.has("outCold") ) return;
   const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.KnockOut", { name: attack.name }));
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     button.disabled = true;
-    target.toggleStatusEffect("outCold", { active: true });
+    await target.toggleStatusEffect("outCold", { active: true });
+    await attackMessage.setFlag(FLAGS, "knockedOut", true);
   });
   card.append(button);
 }
