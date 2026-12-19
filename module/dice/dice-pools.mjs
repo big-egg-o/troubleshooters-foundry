@@ -18,9 +18,10 @@ const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: S
  * @param {number} [dice]    Number of dice.
  * @param {{uuid: string, name: string, reroll?: boolean, attackId?: string}} [target]  Token the roll is for, from an
  *   attack; reroll marks damage from a hit with Good Karma, which may be rolled again once (p. 95).
+ * @param {string} [tags]  Tags of the weapon the damage is rolled for, shown on the card.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollPool(actor, kind, dice, target) {
+export async function rollPool(actor, kind, dice, target, tags) {
   if ( !dice ) {
     const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, {
       choices: DICE_CHOICES,
@@ -40,6 +41,6 @@ export async function rollPool(actor, kind, dice, target) {
   return roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice }),
-    flags: { troubleshooters: { pool: { kind, dice, points: roll.total, target } } }
+    flags: { troubleshooters: { pool: { kind, dice, points: roll.total, target, tags: tags || undefined } } }
   });
 }

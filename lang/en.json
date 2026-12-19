@@ -141,6 +141,13 @@
         "other": "Task check: {label}"
       },
       "Roll": "Roll",
+      "Weapon": {
+        "Label": "Weapon",
+        "None": "None",
+        "Option": "{name} ({dice}dX)",
+        "Used": "Weapon: {name}, Damage {dice}dX.",
+        "Tags": "Weapon tags: {tags}"
+      },
       "Purpose": {
         "attackOn": "Attack on {name}.",
         "attack": "Attack check with no token targeted.",

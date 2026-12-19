@@ -41,6 +41,14 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @property {number} [bindPoints]   Story Points gained from the bind, after the cap.
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
+ * @property {Weapon} [weapon]  Weapon the attack is made with.
+ */
+
+/**
+ * @typedef {object} Weapon  A Cast Character's gear kit or a Director Character's attack (p. 114–115).
+ * @property {string} [name]    Name of the gear kit; a Director Character's attack is already named by the label.
+ * @property {number} [damage]  Damage dice.
+ * @property {string} tags      Its tags as text, shown on the attack and damage cards.
  */
 
 /**
@@ -55,9 +63,10 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  * @param {string} [check.kind]            One of CHECK_KINDS; a defence if defenceOf is given.
  * @param {object|null} [check.attack]     Target of an attack (dice/attack.mjs).
  * @param {string} [check.defenceOf]       ID of the attack message this check defends against.
+ * @param {Weapon|null} [check.weapon]     Weapon of an attack. A Cast Character picks a gear kit in the dialog.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf }) {
+export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf, weapon = null }) {
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
   const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
   const penalties = checkPenalties({ conditions: actor.statuses, kind, skillId, inFight: actor.inCombat, badKarma })
@@ -66,7 +75,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
-    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0)
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind)
   });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
@@ -74,12 +83,16 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
   });
   if ( !data ) return null;
-  const { conditions = 0, ...categories } = data;
+  const { conditions = 0, weapon: kitId, ...categories } = data;
+  const kit = kitId && actor.items.get(kitId);
+  if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags };
+  if ( kit && attack ) attack = { ...attack, damage: kit.system.damage };
   const pips = netPips(Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, Number(value) || 0])))
     + (Math.trunc(conditions) || 0);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
+  if ( weapon ) check.weapon = weapon;
   const { karma } = evaluateTaskCheck(check);
   if ( check.storyPoints && karma ) {
     const points = changeStoryPoints(actor.system.storyPoints, KARMA_GAIN);
@@ -96,6 +109,18 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     content: await renderCard(check),
     flags: { troubleshooters: { check, defenceOf } }
   });
+}
+
+/**
+ * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog.
+ * @param {Actor} actor
+ * @param {string} kind  One of CHECK_KINDS.
+ * @returns {{value: string, label: string}[]}
+ */
+function weaponChoices(actor, kind) {
+  if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
+  return actor.itemTypes.gearKit.filter(kit => kit.system.damage).map(kit => ({ value: kit.id,
+    label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }) }));
 }
 
 /**

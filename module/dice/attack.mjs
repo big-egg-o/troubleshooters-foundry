@@ -186,7 +186,7 @@ function renderAttack(message, check, card) {
  * @param {HTMLElement} card
  */
 function renderOutcome(attackMessage, defence, card) {
-  const { attack } = attackMessage.getFlag(FLAGS, "check");
+  const { attack, weapon } = attackMessage.getFlag(FLAGS, "check");
   const outcome = resolveAttack(finalOutcome(attackMessage.getFlag(FLAGS, "check")), defence && finalOutcome(defence));
   const names = { attacker: attackMessage.speaker.alias, target: attack.name };
   const result = element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names));
@@ -198,7 +198,7 @@ function renderOutcome(attackMessage, defence, card) {
   if ( !attackMessage.isOwner || damageFor(attackMessage).length ) return;
   const button = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage"));
   button.addEventListener("click", () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
-    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id }));
+    attack.damage ?? undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id }, weapon?.tags));
   card.append(button);
 }
 
