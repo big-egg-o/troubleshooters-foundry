@@ -39,6 +39,33 @@ function hasLongReach(actor) {
   return actor.system.attacks.some(attack => attack.weaponTags.has("longReach"));
 }
 
+/**
+ * Rolls an initiative check, which uses up the Bad Karma penalty and can give a Story Point.
+ * @param {Actor} actor
+ * @param {string} label  Name of the Skill.
+ * @param {number} skill
+ * @returns {Promise<{base: number, badKarma: boolean, roll: Roll, lines: string[]}>}  Initiative before Long Reach,
+ *   and the lines that explain it in chat.
+ */
+async function rollInitiativeCheck(actor, label, skill) {
+  const roll = await new Roll("1d100").evaluate();
+  const penalties = actorPenalties(actor, CHECK_KINDS.OTHER, "alertness");
+  const check = { roll: roll.total, skill, pips: penalties.reduce((sum, { pips }) => sum + pips, 0) };
+  const { karma } = evaluateTaskCheck(check);
+  const lines = [game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
+    ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", { name: penalty.name, pips: penalty.label }))];
+  // This was the next check after a Bad Karma attack, so the penalty is used up (p. 95).
+  if ( actor.getFlag("troubleshooters", "badKarma") ) await actor.setFlag("troubleshooters", "badKarma", false);
+  // Karma on the initiative check gives a Story Point like any task check (p. 83).
+  if ( (actor.type === "cast") && karma ) {
+    const current = actor.system.storyPoints;
+    const points = changeStoryPoints(current, KARMA_GAIN);
+    if ( points > current ) await actor.update({ "system.storyPoints": points });
+    lines.push(game.i18n.localize(points > current ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap"));
+  }
+  return { base: initiativeFromCheck(check), badKarma: karma === KARMA.BAD, roll, lines };
+}
+
 /** Out Cold characters are out of the fight (p. 99), so the tracker shows them as defeated and can skip them. */
 export class TroubleshootersCombatant extends foundry.documents.Combatant {
   /** @override */
@@ -57,41 +84,19 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
       const combatant = this.combatants.get(id);
       if ( !combatant?.isOwner || !combatant.actor ) continue;
       const { label, skill, preset } = initiativeSource(combatant.actor);
+      const { base, badKarma, roll, lines } = preset === null ? await rollInitiativeCheck(combatant.actor, label, skill)
+        : { base: preset, lines: [game.i18n.localize("TROUBLESHOOTERS.Initiative.Preset")] };
+      const initiative = initiativeWithReach(base, hasLongReach(combatant.actor), badKarma);
+      if ( initiative > base ) lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach"));
       const message = {
         speaker: ChatMessage.getSpeaker({ actor: combatant.actor, token: combatant.token, alias: combatant.name }),
         whisper: combatant.hidden ? ChatMessage.getWhisperRecipients("GM") : []
       };
-      const longReach = hasLongReach(combatant.actor);
-      const lines = [];
-      let initiative = preset;
-      let badKarma = false;
-      if ( initiative === null ) {
-        const roll = await new Roll("1d100").evaluate();
-        const actor = combatant.actor;
-        const penalties = actorPenalties(actor, CHECK_KINDS.OTHER, "alertness");
-        const check = { roll: roll.total, skill, pips: penalties.reduce((sum, { pips }) => sum + pips, 0) };
-        const { karma } = evaluateTaskCheck(check);
-        badKarma = karma === KARMA.BAD;
-        initiative = initiativeFromCheck(check);
+      if ( roll ) {
         // Foundry plays the dice sound of every message that does not turn it off, so only the first one keeps it.
         if ( messages.some(m => m.rolls) ) message.sound = null;
         message.rolls = [roll];
-        lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
-          ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", { name: penalty.name, pips: penalty.label })));
-        // This was the next check after a Bad Karma attack, so the penalty is used up (p. 95).
-        if ( actor.getFlag("troubleshooters", "badKarma") ) await actor.setFlag("troubleshooters", "badKarma", false);
-        // Karma on the initiative check gives a Story Point like any task check (p. 83).
-        if ( (actor.type === "cast") && karma ) {
-          const current = actor.system.storyPoints;
-          const points = changeStoryPoints(current, KARMA_GAIN);
-          if ( points > current ) await actor.update({ "system.storyPoints": points });
-          lines.push(game.i18n.localize(points > current
-            ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap"));
-        }
       }
-      else lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.Preset"));
-      initiative = initiativeWithReach(initiative, longReach, badKarma);
-      if ( longReach && !badKarma ) lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach"));
       const heading = game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative });
       message.content = `<div class="tt-check"><h4 class="tt-check-title">${heading}</h4>${paragraphs(...lines)}</div>`;
       updates.push({ _id: id, initiative });
@@ -113,10 +118,9 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
 
   /** @override */
   _sortCombatants(a, b) {
-    const ia = Number.isNumeric(a.initiative) ? a.initiative : -Infinity;
-    const ib = Number.isNumeric(b.initiative) ? b.initiative : -Infinity;
-    const castFirst = c => (c.actor?.type === "cast" ? 0 : 1);
-    return (ib - ia) || (castFirst(a) - castFirst(b)) || (a.id > b.id ? 1 : -1);
+    const isCast = c => c.actor?.type === "cast";
+    if ( (a.initiative === b.initiative) && (isCast(a) !== isCast(b)) ) return isCast(a) ? -1 : 1;
+    return super._sortCombatants(a, b);
   }
 }
 
