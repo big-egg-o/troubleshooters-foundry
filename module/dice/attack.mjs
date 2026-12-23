@@ -175,14 +175,18 @@ function renderAttack(message, check, card, state) {
   const group = element("fieldset", "");
   group.className = "tt-defence";
   group.append(element("legend", game.i18n.format("TROUBLESHOOTERS.Attack.DefenceFor", { name: attack.name })));
+  // Intoxicated characters can't make Defence checks (p. 100).
+  const intoxicated = target.statuses.has("intoxicated");
+  if ( intoxicated ) group.append(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.Intoxicated", { name: attack.name })));
+  const defences = intoxicated ? [] : attack.defences;
   // Leave the choice to the table. The situation determines which skill applies.
-  if ( attack.defences.length > 1 ) {
+  if ( defences.length > 1 ) {
     const hint = element("details", "");
     hint.append(element("summary", game.i18n.localize("TROUBLESHOOTERS.Attack.WhichDefence")),
       element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.DefenceHint")));
     group.append(hint);
   }
-  for ( const id of attack.defences ) {
+  for ( const id of defences ) {
     const label = game.i18n.localize(id === "defence" ? "TROUBLESHOOTERS.Director.defence" : `TROUBLESHOOTERS.Skill.${id}`);
     const skill = id === "defence" ? target.system.defence : target.system.skills[id]?.value;
     if ( !Number.isInteger(skill) ) continue;

@@ -1,9 +1,11 @@
 /** Preview all targets of a hit before anyone chooses a Condition. */
+import { protectionDice } from "./dice-pools.mjs";
 import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityLoss } from "../rules/vitality.mjs";
 
 /** Capture values used for both the preview and the update. */
 export function damageRow(actor, damage, soak) {
-  const { vitality, protection, kind } = actor.system;
+  const { vitality, kind } = actor.system;
+  const protection = protectionDice(actor);
   const { value: before, max } = vitality;
   const value = vitalityAfterDamage(before, damage, soak);
   const loss = vitalityLoss(damage, soak);

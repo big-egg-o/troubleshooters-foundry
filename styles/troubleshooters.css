@@ -615,6 +615,7 @@
 }
 
 .tt-defence details,
+.tt-defence > p,
 .tt-defence button:last-child {
   grid-column: 1 / -1;
 }

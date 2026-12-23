@@ -139,6 +139,15 @@ describe("damage decisions", () => {
     expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 1 });
   });
 
+  it("soaks with 1 more die while Intoxicated", async () => {
+    defender.statuses.add("intoxicated");
+    const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
+    const post = vi.fn(({ flags }) => card("soak", flags.troubleshooters));
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: post }; } });
+    await apply(damage);
+    expect(post.mock.calls[0][0].flags.troubleshooters.pool.dice).toBe(1);
+  });
+
   it("does not reuse another actor's, hit's or hidden Soak result", async () => {
     defender.system.protection = 1;
     const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
@@ -161,6 +170,8 @@ describe("linked combat messages", () => {
     const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee", "agility"] };
     const hit = card("attack", { check: { roll: 47, skill: 65, attack, weapon: { tagIds: ["cutting"] } } });
     expect(render(hit).querySelector("fieldset").textContent).toContain("Agility (35%)");
+    defender.statuses.add("intoxicated");
+    expect(Array.from(render(hit).querySelectorAll("fieldset button"), button => button.textContent)).toEqual(["No defence"]);
     defender.isOwner = false;
     expect(render(hit).querySelector("fieldset")).toBeNull();
     const noDefence = card("defence", { defenceOf: "attack" });

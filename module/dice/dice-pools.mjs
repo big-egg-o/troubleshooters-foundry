@@ -11,6 +11,15 @@ const DIALOG_TEMPLATE = "systems/troubleshooters/templates/dice-pool-dialog.hbs"
 const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
 
 /**
+ * Protection dice an actor soaks with: 1 more while Intoxicated (p. 100).
+ * @param {Actor} actor
+ * @returns {number}
+ */
+export function protectionDice(actor) {
+  return Math.min(actor.system.protection + (actor.statuses.has("intoxicated") ? 1 : 0), POOL_MAX_DICE);
+}
+
+/**
  * Rolls a dice pool and posts it to chat. Asks for the number of dice if none is given, naming the attacker
  * and the target for an attack's damage.
  * @param {Actor} actor
@@ -27,7 +36,7 @@ export async function rollPool(actor, kind, dice, target, { tags, bonus, soakFor
     const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, {
       choices: DICE_CHOICES,
       // A Soak roll uses the Protection dice (p. 26); other pools start at 2.
-      selected: String(((kind === "soak") && actor.system.protection) || 2)
+      selected: String(((kind === "soak") && protectionDice(actor)) || 2)
     });
     const data = await foundry.applications.api.DialogV2.input({
       window: { title: target ? game.i18n.format("TROUBLESHOOTERS.Pool.TitleAgainst", { name: actor.name, target: target.name })

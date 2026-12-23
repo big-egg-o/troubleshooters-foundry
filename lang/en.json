@@ -238,6 +238,7 @@
       "WhichDefence": "Which skill applies?",
       "Defend": "{skill} ({value}%)",
       "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you are in cover.",
+      "Intoxicated": "{name} is Intoxicated and can't make Defence checks.",
       "NoDefence": "No defence",
       "NoDefenceMade": "No Defence check against the attack on {name}.",
       "Outcome": {
