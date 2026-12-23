@@ -7,8 +7,8 @@
 /** Dice pool kinds. */
 export const POOL_KINDS = Object.freeze(["damage", "soak", "recovery"]);
 
-/** Most dice offered for one pool. Weapons go up to 7dX (p. 21); the rest leaves room for Abilities. */
-export const POOL_MAX_DICE = 10;
+/** Most dice offered for one pool: the largest bomb rolls 12dX (p. 102), and a sniped rifle shot 11dX (p. 103). */
+export const POOL_MAX_DICE = 12;
 
 /**
  * Foundry dice formula for a pool. Its total is the number of points.

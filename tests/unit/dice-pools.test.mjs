@@ -23,8 +23,8 @@ describe("diceFromText", () => {
     expect(diceFromText("4dX")).toBe(4);
     expect(diceFromText(" 7dx")).toBe(7);
   });
-  it("keeps the count within 1 and 10", () => {
-    expect(diceFromText("12dX")).toBe(10);
+  it("keeps the count within 1 and 12", () => {
+    expect(diceFromText("15dX")).toBe(12);
     expect(diceFromText("0dX")).toBe(1);
   });
   it("gives null when there is no number", () => {
