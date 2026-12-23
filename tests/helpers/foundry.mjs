@@ -50,6 +50,7 @@ const user = { isGM: false };
 vi.stubGlobal("game", { user, messages, i18n: { lang: "en", localize, format } });
 vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
 vi.stubGlobal("foundry", {
+  documents: { Combat: class {} },
   applications: {
     api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm } },
     sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },
