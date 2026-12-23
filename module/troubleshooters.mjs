@@ -44,4 +44,5 @@ Hooks.once("init", () => {
   Hooks.on("createChatMessage", onChangeChatMessage);
   Hooks.on("renderActorDirectory", onRenderActorDirectory);
   Hooks.on("updateChatMessage", onChangeChatMessage);
+  Hooks.on("deleteChatMessage", onChangeChatMessage);
 });

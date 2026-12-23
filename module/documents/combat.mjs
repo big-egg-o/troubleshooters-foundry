@@ -65,6 +65,8 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         const { karma } = evaluateTaskCheck(check);
         badKarma = karma === KARMA.BAD;
         initiative = initiativeFromCheck(check);
+        // Foundry plays the dice sound of every message that does not turn it off, so only the first one keeps it.
+        if ( messages.some(m => m.rolls) ) message.sound = null;
         message.rolls = [roll];
         lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
           ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", penalty)));

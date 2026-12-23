@@ -154,7 +154,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     sound: CONFIG.sounds.dice,
     content: await renderCard(check),
     flags: { troubleshooters: { check, defenceOf } }
-  });
+  }, { messageMode: game.settings.get("core", "messageMode") });
 }
 
 /**

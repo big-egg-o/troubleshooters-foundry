@@ -4,6 +4,7 @@ export function systemSheet(Base) {
     /** @override */
     static DEFAULT_OPTIONS = {
       classes: ["troubleshooters"],
+      viewPermission: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER,
       window: { resizable: true },
       form: { submitOnChange: true }
     };
