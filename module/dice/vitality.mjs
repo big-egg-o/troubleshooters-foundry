@@ -1,11 +1,11 @@
 /**
  * Applies Damage and Recovery cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95).
- * Soak is rolled from each target's Protection. The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
+ * Soak is rolled from each target's Protection dice. The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
  * @module dice/vitality
  */
 
 import { onCardAction, paragraphs } from "../chat.mjs";
-import { rollPool } from "./dice-pools.mjs";
+import { protectionDice, rollPool } from "./dice-pools.mjs";
 import { chooseDamage, currentDamageRow, damageRow } from "./damage-dialog.mjs";
 import { isApplied } from "./pool-links.mjs";
 import { DAMAGE_CHOICES, vitalityAfterRecovery } from "../rules/vitality.mjs";
@@ -102,7 +102,7 @@ function availabilityCheck(message, { kind, points, target }) {
 
 /** Reopening a cancelled dialog reuses the visible Soak roll for this hit and actor. */
 async function soakFor(message, actor) {
-  const dice = actor.system.protection;
+  const dice = protectionDice(actor);
   if ( !dice ) return 0;
   const previous = game.messages.contents.findLast(m => {
     const pool = m.flags.troubleshooters?.pool;
