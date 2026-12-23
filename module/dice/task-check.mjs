@@ -147,7 +147,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   }
   const nextBadKarma = (kind === CHECK_KINDS.ATTACK) && (karma === KARMA.BAD);
   if ( nextBadKarma !== badKarma ) await actor.setFlag("troubleshooters", "badKarma", nextBadKarma);
-  if ( defenceOf && (karma === KARMA.BAD) ) await actor.toggleStatusEffect("prone", { active: true });
+  if ( (kind === CHECK_KINDS.DEFENCE) && (karma === KARMA.BAD) ) await actor.toggleStatusEffect("prone", { active: true });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: [roll],

@@ -35,6 +35,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   choosing how to take the hit. If there is no choice, the result applies immediately.
   Pick the weapon in the dialog when a Cast Character attacks. Extra damage dice there adds dice
   from attack options and Abilities to the damage button.
+  Without a target, Melee asks whether the check is an attack or a defence.
 * **Flips** show the number the roll would become. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is only offered to the Director, for
   a character who is Unlucky.
