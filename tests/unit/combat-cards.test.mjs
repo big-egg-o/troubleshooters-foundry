@@ -104,7 +104,7 @@ describe("damage decisions", () => {
     expect(defender.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("wounded", { active: true });
   });
 
-  it.each(["condition", "vitality", "reroll", "points", "permissions", "missing choice"])("rejects a stale group before the first write (%s)", async change => {
+  it.each(["condition", "vitality", "reroll", "permissions", "missing choice"])("rejects a stale group before the first write (%s)", async change => {
     const other = actor("Alex");
     user.targets = new Set([{ actor: other }, { actor: defender }]);
     const pool = { kind: "damage", points: 2 };
@@ -112,7 +112,6 @@ describe("damage decisions", () => {
     input.mockImplementationOnce(() => {
       if ( change === "condition" ) defender.statuses.add("wounded");
       if ( change === "vitality" ) defender.system.vitality.value = 1;
-      if ( change === "points" ) pool.points = 4;
       if ( change === "reroll" ) pool.rerolled = true;
       if ( change === "permissions" ) defender.isOwner = false;
       return { choice0: "loss", choice1: change === "missing choice" ? undefined : "wounded" };

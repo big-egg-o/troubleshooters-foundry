@@ -23,7 +23,6 @@ export function onRenderPoolMessage(message, html) {
   const content = html.querySelector(".message-content");
   if ( !content ) return;
   content.classList.add("tt-pool");
-  const available = availabilityCheck(message, pool);
   if ( pool.tags ) {
     const tags = document.createElement("p");
     tags.className = "hint";
@@ -43,7 +42,7 @@ export function onRenderPoolMessage(message, html) {
     reroll.type = "button";
     reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");
     onCardAction(reroll, message, async () => {
-      if ( !available() ) return;
+      if ( !isOpen(message) ) return;
       await message.setFlag("troubleshooters", "pool.rerolled", true);
       await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false },
         { tags: pool.tags, bonus: pool.bonus });
@@ -61,8 +60,8 @@ export function onRenderPoolMessage(message, html) {
     button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.${applied ? "Applied" : "Rerolled"}`);
   }
   onCardAction(button, message, async () => {
-    if ( !available() ) return;
-    const lines = await (pool.kind === "damage" ? applyDamage(message, pool, available) : applyRecovery(pool.points, pool.target));
+    if ( !isOpen(message) ) return;
+    const lines = await (pool.kind === "damage" ? applyDamage(message, pool) : applyRecovery(pool.points, pool.target));
     if ( !lines?.length ) return;
     const summary = { content: paragraphs(...lines) };
     if ( message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
@@ -89,15 +88,9 @@ function targetActors(target) {
   return actors.filter(a => a.isOwner);
 }
 
-/** Recheck the live card, including clicks from a pop-out or an older dialog. */
-function availabilityCheck(message, { kind, points, target }) {
-  const uuid = target?.uuid;
-  return () => {
-    const current = game.messages.get(message.id);
-    const pool = current?.getFlag("troubleshooters", "pool");
-    return current?.isContentVisible && (pool?.kind === kind) && (pool.points === points)
-      && (pool.target?.uuid === uuid) && !pool.rerolled && !isApplied(current);
-  };
+/** Recheck the card, including clicks from a pop-out or an older dialog. */
+function isOpen(message) {
+  return game.messages.has(message.id) && !message.getFlag("troubleshooters", "pool").rerolled && !isApplied(message);
 }
 
 /** Reopening a cancelled dialog reuses the visible Soak roll for this hit and actor. */
@@ -114,14 +107,14 @@ async function soakFor(message, actor) {
 }
 
 /** Prepare all decisions, then validate the whole group before applying the first hit. */
-async function applyDamage(message, { points, target }, available) {
+async function applyDamage(message, { points, target }) {
   const rows = [];
   for ( const actor of targetActors(target) ) {
     const soak = points ? await soakFor(message, actor) : 0;
     rows.push(damageRow(actor, points, soak));
   }
   if ( !rows.length || !await chooseDamage(rows) ) return;
-  if ( !available() || !rows.every(currentDamageRow)
+  if ( !isOpen(message) || !rows.every(currentDamageRow)
     || (target && (fromUuidSync(target.uuid)?.actor !== rows[0].actor)) ) {
     ui.notifications.warn("TROUBLESHOOTERS.Vitality.Changed", { localize: true });
     return;

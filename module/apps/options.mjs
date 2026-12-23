@@ -14,8 +14,6 @@ export function skillOptions() {
 /** Combine automated weapon tags with the table's notes for display only. */
 export function weaponTagText(tagIds, notes) {
   const selected = new Set(tagIds);
-  if ( !selected.size ) return notes?.trim() ?? "";
   const labels = weaponTagOptions().filter(({ value }) => selected.has(value)).map(({ label }) => label);
-  if ( notes?.trim() ) labels.push(notes.trim());
-  return [...new Set(labels)].join(", ");
+  return [...labels, notes?.trim()].filter(Boolean).join(", ");
 }
