@@ -169,8 +169,12 @@ describe("linked combat messages", () => {
     const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee", "agility"] };
     const hit = card("attack", { check: { roll: 47, skill: 65, attack, weapon: { tagIds: ["cutting"] } } });
     expect(render(hit).querySelector("fieldset").textContent).toContain("Agility (35%)");
-    defender.statuses.add("intoxicated");
-    expect(Array.from(render(hit).querySelectorAll("fieldset button"), button => button.textContent)).toEqual(["No defence"]);
+    for ( const [id, name] of [["intoxicated", "Intoxicated"], ["paralysed", "Paralysed"]] ) {
+      defender.statuses = new Set([id]);
+      const group = render(hit).querySelector("fieldset");
+      expect(Array.from(group.querySelectorAll("button"), button => button.textContent)).toEqual(["No defence"]);
+      expect(group.textContent).toContain(`Sam is ${name}`);
+    }
     defender.isOwner = false;
     expect(render(hit).querySelector("fieldset")).toBeNull();
     const noDefence = card("defence", { defenceOf: "attack" });
@@ -237,7 +241,7 @@ describe("linked combat messages", () => {
     expect(render(hit).querySelector(".tt-defence")).not.toBeNull();
   });
 
-  it("refreshes only the target's open attacks when Intoxicated is added or removed", () => {
+  it.each(["intoxicated", "paralysed"])("refreshes only the target's open attacks when %s is added or removed", id => {
     const attack = { target: target.uuid, name: "Sam", defences: ["melee"] };
     card("defended", { check: { attack } });
     card("defence", { defenceOf: "defended" });
@@ -245,7 +249,7 @@ describe("linked combat messages", () => {
     const open = card("open", { check: { attack } });
     onChangeActiveEffect({ parent: defender, statuses: new Set(["prone"]) });
     expect(refresh).not.toHaveBeenCalled();
-    onChangeActiveEffect({ parent: defender, statuses: new Set(["intoxicated"]) });
+    onChangeActiveEffect({ parent: defender, statuses: new Set([id]) });
     expect(refresh).toHaveBeenCalledExactlyOnceWith(open);
   });
 

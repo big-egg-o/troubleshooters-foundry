@@ -105,6 +105,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
+    terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind)
   });
@@ -157,15 +158,15 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
 }
 
 /**
- * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog. None is picked
- * already, because a kit does not say whether it is for Melee or Ranged Combat.
+ * Slotted gear kits (p. 109) with Damage dice a Cast Character can attack with, as choices for the roll dialog.
+ * None is picked already, because a kit does not say whether it is for Melee or Ranged Combat.
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
  * @returns {{value: string, label: string}[]}
  */
 function weaponChoices(actor, kind) {
   if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
-  return actor.itemTypes.gearKit.filter(kit => kit.system.damage).map(kit => ({
+  return actor.itemTypes.gearKit.filter(kit => kit.system.slotted && kit.system.damage).map(kit => ({
     value: kit.id, label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage })
   }));
 }

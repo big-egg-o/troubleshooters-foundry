@@ -300,6 +300,19 @@ describe("task checks and chat", () => {
     });
   });
 
+  it("offers only slotted weapons, and explains Terrified for attacks", async () => {
+    const kit = (id, slotted) => ({ id, name: id, system: { damage: 3, slotted } });
+    const actor = { type: "cast", statuses: new Set(["terrified"]), getFlag: vi.fn(), itemTypes: { gearKit: [kit("Spear", false), kit("Sword", true)] } };
+    const hint = localize("TROUBLESHOOTERS.Check.TerrifiedHint");
+    await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65 });
+    await rollTaskCheck(actor, { kind: "defence", label: "Melee", skill: 65 });
+    const [attack, defence] = input.mock.calls.map(([dialog]) => dialog.content);
+    expect(attack).toContain("Sword (3dX)");
+    expect(attack).not.toContain("Spear");
+    expect(attack).toContain(hint);
+    expect(defence).not.toContain(hint);
+  });
+
   it.each([[true, "unlucky ", 1], [true, "Crude", 0], [false, "Unlucky", 0]])("offers the Flip into a failure to the Director of an Unlucky character only (GM %s, %s)", async (isGM, name, buttons) => {
     rollTotals(38);
     input.mockResolvedValueOnce({ difficulty: "0" });

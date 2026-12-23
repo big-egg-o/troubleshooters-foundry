@@ -225,6 +225,7 @@
       "NotEnoughStoryPoints": "This flip costs {cost} SP and {name} has {points}.",
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
+      "TerrifiedHint": "Terrified gives −5 in all, not −2, on attacks against what terrifies you. Lower the number by 3 for those.",
       "BadKarmaAttack": "Bad Karma on last attack",
       "Bind": {
         "bind": "Fail for a bind (+2 Story Points)",
@@ -255,7 +256,7 @@
       "WhichDefence": "Which skill applies?",
       "Defend": "{skill} ({value}%)",
       "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you are in cover.",
-      "Intoxicated": "{name} is Intoxicated and can't make Defence checks.",
+      "CannotDefend": "{name} is {condition} and can't make Defence checks.",
       "NoDefence": "No defence",
       "NoDefenceMade": "No Defence check against the attack on {name}.",
       "Outcome": {

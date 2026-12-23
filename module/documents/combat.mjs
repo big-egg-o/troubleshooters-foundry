@@ -30,12 +30,12 @@ function initiativeSource(actor) {
 }
 
 /**
- * Whether a combatant carries a Long Reach weapon: a gear kit, or a Director Character's attack (D-018).
+ * Whether a combatant has a Long Reach weapon: a slotted gear kit, or a Director Character's attack (D-018).
  * @param {Actor} actor
  * @returns {boolean}
  */
 function hasLongReach(actor) {
-  if ( actor.type === "cast" ) return actor.itemTypes.gearKit.some(kit => kit.system.weaponTags.has("longReach"));
+  if ( actor.type === "cast" ) return actor.itemTypes.gearKit.some(kit => kit.system.slotted && kit.system.weaponTags.has("longReach"));
   return actor.system.attacks.some(attack => attack.weaponTags.has("longReach"));
 }
 
