@@ -1,3 +1,9 @@
+{{#*inline "itemButtons"}}
+<button type="button" class="tt-icon" data-action="editItem"
+        aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+<button type="button" class="tt-icon" data-action="deleteItem"
+        aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+{{/inline}}
 <div class="tt-sheet scrollable">
   {{> "systems/troubleshooters/templates/actor-header.hbs"}}
 
@@ -42,10 +48,7 @@
                   aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}" data-tooltip>
             <i class="fa-solid fa-burst" inert></i> {{localize "TROUBLESHOOTERS.GearKit.DamageShort" dice=system.damage}}</button>
           {{/if}}
-          <button type="button" class="tt-icon" data-action="editItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-          <button type="button" class="tt-icon" data-action="deleteItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+          {{> itemButtons}}
           {{#if tags}}<p class="tt-hint tt-kit-tags">{{tags}}</p>{{/if}}
         </li>
         {{/each}}
@@ -66,10 +69,7 @@
           <span>{{localize "TROUBLESHOOTERS.Ability.TierShort" tier=system.tier}}</span>
           {{#if system.learned}}<span class="tt-learned"><i class="fa-solid fa-check" inert></i> {{localize "TROUBLESHOOTERS.Ability.Learned"}}</span>
           {{else}}<span>{{localize "TROUBLESHOOTERS.Ability.TicksShort" ticks=system.ticks cost=system.cost}}</span>{{/if}}
-          <button type="button" class="tt-icon" data-action="editItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-          <button type="button" class="tt-icon" data-action="deleteItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+          {{> itemButtons}}
           {{#if (and learning (not system.learned))}}<p class="tt-hint tt-learning">{{learning}}</p>{{/if}}
         </li>
         {{/each}}
@@ -87,10 +87,7 @@
         {{#each complications}}
         <li class="tt-row" data-item-id="{{id}}">
           <span class="tt-kit-name">{{name}}</span>
-          <button type="button" class="tt-icon" data-action="editItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-          <button type="button" class="tt-icon" data-action="deleteItem"
-                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+          {{> itemButtons}}
         </li>
         {{/each}}
       </ol>
