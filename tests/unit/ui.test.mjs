@@ -140,6 +140,10 @@ describe("Story Points", () => {
       const reason = element.querySelector("select");
       const amount = element.querySelector("input");
       const ok = element.querySelector("button");
+      expect(ok.disabled).toBe(true);
+      amount.value = "1";
+      amount.dispatchEvent(new Event("input"));
+      expect(ok.disabled).toBe(true);
       reason.value = "spend.major";
       reason.dispatchEvent(new Event("change"));
       expect(ok.disabled).toBe(true);
@@ -253,7 +257,7 @@ describe("task checks and chat", () => {
       difficulty.value = "0";
       render(null, { element });
       const preview = element.querySelector("output");
-      expect(preview.textContent).toContain("Net pips -2");
+      expect(preview.textContent).toContain("Net pips −2");
       difficulty.value = "5";
       element.dispatchEvent(new Event("input"));
       expect(preview.textContent).toContain("Net pips +3");
@@ -282,7 +286,7 @@ describe("task checks and chat", () => {
     input.mockResolvedValueOnce(null);
     await rollTaskCheck(actor, { label: "Charm", skill: 65 });
     const { content } = input.mock.calls[0][0];
-    expect(content.includes("Wounded -2")).toBe(pips < 0);
+    expect(content.includes("Wounded −2")).toBe(pips < 0);
   });
 
   it.each([["defence", 1], ["attack", 0]])("knocks the character Prone on Bad Karma for an unlinked %s", async (kind, times) => {
@@ -310,7 +314,7 @@ describe("task checks and chat", () => {
     });
   });
 
-  it.each([[true, 1], [false, 0]])("offers the Flip into a failure to the Director only (GM %s)", async (isGM, buttons) => {
+  it.each([[true, "unlucky ", 1], [true, "Crude", 0], [false, "Unlucky", 0]])("offers the Flip into a failure to the Director of an Unlucky character only (GM %s, %s)", async (isGM, name, buttons) => {
     vi.stubGlobal("CONFIG", { sounds: {} });
     vi.stubGlobal("Roll", class { async evaluate() { return { total: 38 }; } });
     input.mockResolvedValueOnce({ difficulty: "0" });
@@ -319,8 +323,17 @@ describe("task checks and chat", () => {
     user.isGM = isGM;
     const html = document.createElement("div");
     html.innerHTML = content;
+    vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => ({ itemTypes: { complication: [{ name }] } }) });
     onRenderChatMessage({ isContentVisible: true, isOwner: true, whisper: [], getFlag: () => ({}) }, html);
     expect(html.querySelectorAll("[data-action='flipTaskCheck']")).toHaveLength(buttons);
+  });
+
+  it.each([[75, 65, "Flip to 57 (Success)"], [75, 45, "Flip to 57 (Failure)"]])("says whether a Flip of %s against %s%% succeeds", async (total, skill, text) => {
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { async evaluate() { return { total }; } });
+    input.mockResolvedValueOnce({ difficulty: "0" });
+    await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill });
+    expect(create.mock.calls[0][0].content).toContain(text);
   });
 
   it("gives 3 Story Points for a failure because of a Complication and 2 for a bind", async () => {

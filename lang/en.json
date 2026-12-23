@@ -202,7 +202,7 @@
         "good": "Good Karma: something good happens.",
         "bad": "Bad Karma: something bad happens."
       },
-      "FlipTo": "Flip to {roll}:",
+      "FlipTo": "Flip to {roll} ({result}):",
       "Flip": {
         "points": "2 SP",
         "ability": "1 SP",
@@ -213,8 +213,9 @@
         "points": "Flip for 2 Story Points, without an Ability",
         "ability": "Flip with a matching Ability for 1 Story Point",
         "free": "Flip for free, such as from a conditional Ability, Mortal Peril or a Flips tag",
-        "unlucky": "Only the Director sees this. Flip the success into a failure if the character is Unlucky, then give them 3 Story Points on their sheet."
+        "unlucky": "Only the Director sees this. Flip the success into a failure because the character is Unlucky, then give them 3 Story Points on their sheet."
       },
+      "Unlucky": "Unlucky",
       "Heading": "{label} {skill}%",
       "Compare": "Compare with previous check",
       "KarmaStoryPoint": "+1 Story Point.",
@@ -364,7 +365,8 @@
       "Title": "Story Points: {name}",
       "Reason": "Reason",
       "Preview": "Story Points {current} → {points} of {max}",
-      "EnterAmount": "Enter a whole number from 1 to {max}.",
+      "ChooseReason": "Choose a reason",
+      "EnterAmount": "Choose a reason and enter a whole number from 1 to {max}.",
       "Gain": "Gain",
       "Spend": "Spend",
       "gain": {

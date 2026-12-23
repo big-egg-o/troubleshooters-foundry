@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { create } from "../helpers/foundry.mjs";
 
-const { default: TroubleshootersCombat } = await import("../../module/documents/combat.mjs");
+const { default: TroubleshootersCombat, TroubleshootersCombatant } = await import("../../module/documents/combat.mjs");
 
 /** Rolls initiative for one combatant and returns the stored number. */
 async function initiativeOf(actor) {
@@ -22,6 +22,14 @@ let total;
 beforeEach(() => {
   game.combat = {};
   vi.stubGlobal("Roll", class { async evaluate() { return { total }; } });
+});
+
+it("counts a combatant as defeated for as long as they are Out Cold", () => {
+  const combatant = new TroubleshootersCombatant();
+  combatant.actor = { statuses: new Set(["outCold"]) };
+  expect(combatant.isDefeated).toBe(true);
+  combatant.actor.statuses.clear();
+  expect(combatant.isDefeated).toBe(false);
 });
 
 describe("Director Character initiative", () => {

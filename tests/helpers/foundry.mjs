@@ -53,7 +53,7 @@ vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } });
 vi.stubGlobal("game", { user, messages, settings: { get: (_scope, key) => settings[key] }, i18n: { lang: "en", localize, format } });
 vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
 vi.stubGlobal("foundry", {
-  documents: { Combat: class {} },
+  documents: { Combat: class {}, Combatant: class { get isDefeated() { return !!this.defeated; } } },
   applications: {
     api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm } },
     sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },

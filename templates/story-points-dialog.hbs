@@ -1,6 +1,7 @@
 <div class="form-group">
   <label for="tt-story-points-reason">{{localize "TROUBLESHOOTERS.StoryPoints.Reason"}}</label>
-  <select id="tt-story-points-reason" name="reason">
+  <select id="tt-story-points-reason" name="reason" required>
+    <option value="" data-amount="" selected disabled>{{localize "TROUBLESHOOTERS.StoryPoints.ChooseReason"}}</option>
     <optgroup label="{{localize 'TROUBLESHOOTERS.StoryPoints.Gain'}}">
       {{#each gains}}<option value="{{id}}" data-amount="{{amount}}">{{label}}</option>{{/each}}
     </optgroup>

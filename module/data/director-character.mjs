@@ -53,4 +53,13 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
     }
     return super.migrateData(source);
   }
+
+  /**
+   * Numbers the tokens of new Director Characters, so chat cards tell enemies with the same name apart.
+   * @override
+   */
+  async _preCreate(data, options, user) {
+    if ( (await super._preCreate(data, options, user)) === false ) return false;
+    if ( data.prototypeToken?.appendNumber === undefined ) this.parent.updateSource({ "prototypeToken.appendNumber": true });
+  }
 }

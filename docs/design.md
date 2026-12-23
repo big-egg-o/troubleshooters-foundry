@@ -49,7 +49,7 @@ the document update. Refresh the form in that case so the field shows the saved 
   dialog shows the balance after the cap and lets players correct an unaffordable cost.
   Chat reports the actual gain, including a zero gain at the cap.
 * A Flip that would turn a success into a failure is hidden from players. The Director sees it
-  on a Cast Character's card, for the Unlucky complication, and gives the 3 Story Points from
+  on the card of a Cast Character with the Unlucky Complication, and gives the 3 Story Points from
   the sheet. A failure that would stay a
   failure can still be flipped, because some tags look at the ones digit.
 * Linked cards change height when they render again. The chat log then scrolls back to the
