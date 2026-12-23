@@ -24,8 +24,8 @@ describe("checkPenalties", () => {
     expect(total({ conditions: ["frightened", "overburdened", "prone"], kind: OTHER })).toBe(0);
     expect(total({ conditions: ["prone"], kind: DEFENCE })).toBe(-2);
   });
-  it("counts Wounded only after the fight", () => {
-    expect(total({ conditions: ["wounded"], kind: OTHER, inFight: true })).toBe(0);
+  it("counts Wounded only after the fight that caused it", () => {
+    expect(total({ conditions: ["wounded"], kind: OTHER, freshWound: true })).toBe(0);
     expect(total({ conditions: ["wounded"], kind: OTHER })).toBe(-2);
   });
   it("adds Conditions together with Bad Karma from the last attack, by ID", () => {

@@ -1,3 +1,4 @@
+/* global game */
 import { readFileSync } from "node:fs";
 import Handlebars from "handlebars";
 import { beforeEach, vi } from "vitest";
@@ -60,6 +61,7 @@ vi.stubGlobal("foundry", {
 beforeEach(() => {
   vi.resetAllMocks();
   user.isGM = false;
+  game.combat = null;
   user.targets = new Set();
   messages.contents = [];
 });
