@@ -218,10 +218,19 @@
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "BadKarmaAttack": "Bad Karma on last attack",
-      "Bind": "Fail for a bind (+2 Story Points)",
+      "Bind": {
+        "bind": "Fail for a bind (+2 Story Points)",
+        "complication": "Fail due to a Complication (+3 Story Points)"
+      },
       "BindHint": "Only after the Director agrees to the trouble the failure causes.",
-      "Bound": "Failed on purpose to get into a bind. Story Points: +{bind}.",
-      "BoundKarma": "Failed on purpose to get into a bind, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the bind."
+      "Bound": {
+        "bind": "Failed on purpose to get into a bind. Story Points: +{bind}.",
+        "complication": "Failed because of a Complication. Story Points: +{bind}."
+      },
+      "BoundKarma": {
+        "bind": "Failed on purpose to get into a bind, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the bind.",
+        "complication": "Failed because of a Complication, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the Complication."
+      }
     },
     "Opposed": {
       "Heading": "Opposed check",

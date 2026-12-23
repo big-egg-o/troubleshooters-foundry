@@ -8,7 +8,7 @@ import { weaponTagText } from "../apps/options.mjs";
 import { onCardAction } from "../chat.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { BIND_GAIN, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
+import { BIND_GAINS, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
   KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
 } from "../rules/task-check.mjs";
@@ -52,6 +52,7 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {number|null} flipped  Flipped outcome, once flipped.
  * @property {boolean} [bind]  Turned into a failure to put the character in a bind (p. 105).
  * @property {number} [karmaPoints]  Story Points gained from Karma, after the cap.
+ * @property {string} [bindReason]   One of BIND_GAINS, once bind is set.
  * @property {number} [bindPoints]   Story Points gained from the bind, after the cap.
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
@@ -202,7 +203,7 @@ export function onRenderChatMessage(message, html) {
   if ( !game.user.isGM ) html.querySelector(".tt-flip-director")?.remove();
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
-    if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message));
+    if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message, button.dataset.reason));
     else onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
   }
 }
@@ -259,18 +260,20 @@ async function flip(message, cost) {
 }
 
 /**
- * Turns a successful check into a failure, once, and gives the speaker's character 2 Story Points (p. 105).
+ * Turns a successful check into a failure, once, and gives the speaker's character Story Points for it
+ * (p. 75, p. 105).
  * The player presses it after the Director has agreed. A Good Karma Story Point stays, but its effect is
  * cancelled (RQ-010).
  * @param {ChatMessage} message
+ * @param {string} reason  One of BIND_GAINS.
  */
-async function bind(message) {
+async function bind(message, reason) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || check.bind || !finalOutcome(check).success ) return;
+  if ( !check || !(reason in BIND_GAINS) || check.bind || !finalOutcome(check).success ) return;
   const actor = ChatMessage.getSpeakerActor(message.speaker);
   if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
-  const points = changeStoryPoints(actor.system.storyPoints, BIND_GAIN);
-  const bound = { ...check, bind: true, bindPoints: points - actor.system.storyPoints };
+  const points = changeStoryPoints(actor.system.storyPoints, BIND_GAINS[reason]);
+  const bound = { ...check, bind: true, bindReason: reason, bindPoints: points - actor.system.storyPoints };
   await actor.update({ "system.storyPoints": points });
   await message.update({ content: await renderCard(bound), "flags.troubleshooters.check": bound });
 }
@@ -295,6 +298,6 @@ async function renderCard(check) {
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorFlipsTo: check.storyPoints && !canFlip(check) && canFlip(check, true) && flipRoll(check.roll),
     flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
-    canBind: check.storyPoints && success
+    bindReasons: (check.storyPoints && success) ? Object.keys(BIND_GAINS) : []
   });
 }

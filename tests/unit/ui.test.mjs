@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/* global document, game */
+/* global ChatMessage, document, game */
 import { describe, expect, it, vi } from "vitest";
 import { confirm, create, hbs, input, localize, messages, template, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
@@ -291,6 +291,23 @@ describe("task checks and chat", () => {
     html.innerHTML = content;
     onRenderChatMessage({ isContentVisible: true, isOwner: true, whisper: [], getFlag: () => ({}) }, html);
     expect(html.querySelectorAll("[data-action='flipTaskCheck']")).toHaveLength(buttons);
+  });
+
+  it("gives 3 Story Points for a failure because of a Complication and 2 for a bind", async () => {
+    const check = { roll: 33, skill: 65, label: "Charm", storyPoints: true, karmaPoints: 1 };
+    const actor = { isOwner: true, system: { storyPoints: 4 }, update: vi.fn() };
+    vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => actor });
+    for ( const [reason, points, text] of [["complication", 7, "because of a Complication"], ["bind", 6, "to get into a bind"]] ) {
+      const message = { isContentVisible: true, isOwner: true, whisper: [], getFlag: () => check, update: vi.fn() };
+      const html = document.createElement("div");
+      html.innerHTML = `<button data-action="bindTaskCheck" data-reason="${reason}"></button>`;
+      onRenderChatMessage(message, html);
+      html.querySelector("button").click();
+      await vi.waitFor(() => expect(message.update).toHaveBeenCalledOnce());
+      expect(actor.update).toHaveBeenLastCalledWith({ "system.storyPoints": points });
+      expect(message.update.mock.calls[0][0].content).toContain(text);
+      expect(message.update.mock.calls[0][0].content).not.toContain("bindTaskCheck");
+    }
   });
 
   it("skips private checks when choosing the last public opponent", async () => {

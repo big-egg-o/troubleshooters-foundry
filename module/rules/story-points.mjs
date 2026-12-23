@@ -15,8 +15,12 @@ export const KARMA_GAIN = 1;
  */
 export const FLIP_COSTS = Object.freeze({ points: 2, ability: 1, free: 0 });
 
-/** Story Points gained for failing a successful check to put yourself in a bind (p. 105). */
-export const BIND_GAIN = 2;
+/**
+ * Story Points gained for turning a success into a failure: to put yourself in a bind, or because of a
+ * Complication (p. 75, p. 105).
+ * @type {Readonly<Record<string, number>>}
+ */
+export const BIND_GAINS = Object.freeze({ bind: 2, complication: 3 });
 
 /**
  * Other reasons to gain Story Points, with their usual amount (p. 105). The Director can change any amount.
