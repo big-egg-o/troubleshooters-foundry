@@ -5,7 +5,7 @@
 
 import { skillOptions } from "../apps/options.mjs";
 import { paragraphs } from "../chat.mjs";
-import { COMBAT_SKILL_IDS, SKILL_IDS } from "../rules/lists.mjs";
+import { COMBAT_SKILL_IDS } from "../rules/lists.mjs";
 import { skillAfterExperience } from "../rules/experience.mjs";
 
 /** Only marked skills can spend a tick. Free checks keep the full skill list. */
@@ -44,7 +44,7 @@ export async function rollExperienceCheck(actor) {
     content, render: onRender,
     ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
   });
-  if ( !data || !SKILL_IDS.includes(data.skill) || !["tick", "free"].includes(data.source) ) return null;
+  if ( !data ) return null;
   const { tick, value: skill } = actor.system.skills[data.skill];
   if ( (data.source === "tick") && !tick ) {
     ui.notifications.warn("TROUBLESHOOTERS.Experience.MissingTick", { localize: true });
