@@ -31,6 +31,18 @@ describe("Director Character initiative", () => {
     expect(create.mock.calls[0][0][0].content).toContain("Alertness 65%");
     expect(await initiativeOf(director([{ name: "Charm", value: 65 }]))).toBe(8);
   });
+  it("applies pips from Conditions and uses up the Bad Karma penalty", async () => {
+    total = 32;
+    const actor = director([{ name: "Alertness", value: 65 }]);
+    expect(await initiativeOf(actor)).toBe(5);
+    expect(actor.setFlag).not.toHaveBeenCalled();
+    actor.statuses.add("terrified");
+    expect(await initiativeOf(actor)).toBe(2);
+    actor.statuses.clear();
+    actor.getFlag.mockReturnValue(true);
+    expect(await initiativeOf(actor)).toBe(2);
+    expect(actor.setFlag).toHaveBeenCalledExactlyOnceWith("troubleshooters", "badKarma", false);
+  });
   it("keeps a preset number even with Alertness", async () => {
     expect(await initiativeOf(director([{ name: "Alertness", value: 65 }], 6))).toBe(6);
   });

@@ -63,6 +63,23 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
  */
 
 /**
+ * Pips from an actor's Conditions and from Bad Karma on their last attack, with their names (p. 95, p. 100–101).
+ * @param {Actor} actor
+ * @param {string} kind       One of CHECK_KINDS.
+ * @param {string} [skillId]  Skill ID, if the check is a Skill.
+ * @returns {{name: string, pips: number}[]}
+ */
+export function actorPenalties(actor, kind, skillId) {
+  // Foundry keeps the combat an effect started in, so a wound from an earlier fight still counts in a later one.
+  const wound = actor.statuses.has("wounded") && actor.effects.find(effect => effect.statuses.has("wounded"));
+  const freshWound = !!wound?.start?.combat && (wound.start.combat === game.combat);
+  const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
+  return checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma })
+    .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
+      : `TROUBLESHOOTERS.Condition.${id}`) }));
+}
+
+/**
  * Asks for pips, rolls d% and posts the chat card. Pips from the roller's Conditions and from Bad Karma
  * on their last attack are filled in and can be changed (p. 95, p. 100–101). Bad Karma on a defence
  * knocks the defender Prone (p. 95).
@@ -80,12 +97,7 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
 export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf, weapon = null }) {
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
   const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
-  // Foundry keeps the combat an effect started in, so a wound from an earlier fight still counts in a later one.
-  const wound = actor.statuses.has("wounded") && actor.effects.find(effect => effect.statuses.has("wounded"));
-  const freshWound = !!wound?.start?.combat && (wound.start.combat === game.combat);
-  const penalties = checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma })
-    .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
-      : `TROUBLESHOOTERS.Condition.${id}`) }));
+  const penalties = actorPenalties(actor, kind, skillId);
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,

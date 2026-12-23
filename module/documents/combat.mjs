@@ -1,12 +1,15 @@
 /**
  * Combat with the game's initiative (p. 90): an Alertness check, or a preset number for some Director Characters,
- * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill. Long Reach adds 2 (p. 115).
+ * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill.
+ * Pips from Conditions and from Bad Karma on the last attack apply (p. 95, p. 100–101). Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99).
  * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
  * @module documents/combat
  */
 
 import { paragraphs } from "../chat.mjs";
+import { actorPenalties } from "../dice/task-check.mjs";
+import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import { KARMA, evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
@@ -56,13 +59,18 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
       let badKarma = false;
       if ( initiative === null ) {
         const roll = await new Roll("1d100").evaluate();
-        const { karma } = evaluateTaskCheck({ roll: roll.total, skill });
-        badKarma = karma === KARMA.BAD;
-        initiative = initiativeFromCheck({ roll: roll.total, skill });
-        message.rolls = [roll];
-        lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }));
-        // Karma on the initiative check gives a Story Point like any task check (p. 83).
         const actor = combatant.actor;
+        const penalties = actorPenalties(actor, CHECK_KINDS.OTHER, "alertness");
+        const check = { roll: roll.total, skill, pips: penalties.reduce((sum, { pips }) => sum + pips, 0) };
+        const { karma } = evaluateTaskCheck(check);
+        badKarma = karma === KARMA.BAD;
+        initiative = initiativeFromCheck(check);
+        message.rolls = [roll];
+        lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
+          ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", penalty)));
+        // This was the next check after a Bad Karma attack, so the penalty is used up (p. 95).
+        if ( actor.getFlag("troubleshooters", "badKarma") ) await actor.setFlag("troubleshooters", "badKarma", false);
+        // Karma on the initiative check gives a Story Point like any task check (p. 83).
         if ( (actor.type === "cast") && karma ) {
           const current = actor.system.storyPoints;
           const points = changeStoryPoints(current, KARMA_GAIN);
