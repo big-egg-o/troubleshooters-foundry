@@ -256,6 +256,7 @@
     "Initiative": {
       "Heading": "Initiative {initiative}",
       "Rolled": "{label} {skill}%, rolled {roll}.",
+      "Penalty": "{name}: {pips} pips.",
       "Preset": "Preset value, not rolled.",
       "LongReach": "Long Reach adds 2."
     },
