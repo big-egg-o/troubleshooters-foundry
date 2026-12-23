@@ -1,11 +1,14 @@
-/* Use the window's color scheme, including when Foundry overrides the desktop theme. */
-.troubleshooters {
+/* Colors follow the scheme of the window or card that uses them, including when Foundry overrides the desktop theme. */
+:root {
   --tt-accent: light-dark(#096764, #7bded1);
+  --tt-danger: light-dark(#9a281b, #ffae99);
+}
+
+.troubleshooters {
   --tt-ink: light-dark(#25323a, #f8f2e7);
   --tt-paper: light-dark(#faf6eb, #191c26);
   --tt-line: color-mix(in srgb, var(--tt-ink) 16%, transparent);
   --tt-wash: color-mix(in srgb, var(--tt-accent) 10%, transparent);
-  --tt-danger: light-dark(#9a281b, #ffae99);
 }
 
 .troubleshooters.tt-character {
@@ -492,16 +495,19 @@
 .tt-check .tt-check-title {
   margin: 0;
   font-weight: bold;
-  overflow-wrap: anywhere;
 }
 
-:is(.tt-check, .tt-combat, .tt-pool) > button {
-  width: 100%;
+:is(.tt-check, .tt-combat, .tt-pool) > button,
+.tt-defence button {
   height: auto;
   min-height: 1.875rem;
   white-space: normal;
   line-height: 1.25;
   padding-block: 0.25rem;
+}
+
+:is(.tt-check, .tt-combat, .tt-pool) > button {
+  width: 100%;
   margin-top: 0.25rem;
 }
 
@@ -530,7 +536,7 @@
 }
 
 .tt-preview.tt-warning {
-  color: light-dark(#9a281b, #ffae99);
+  color: var(--tt-danger);
 }
 
 .tt-check .tt-check-roll,
@@ -625,16 +631,8 @@
   font-size: var(--font-size-13);
 }
 
-.tt-defence button {
-  min-height: 1.875rem;
-  height: auto;
-  white-space: normal;
-  line-height: 1.25;
-  padding-block: 0.25rem;
-}
-
 .tt-combat button.tt-roll-damage {
-  background: light-dark(#096764, #7bded1);
+  background: var(--tt-accent);
   color: light-dark(#fff, #191c26);
   font-weight: bold;
 }

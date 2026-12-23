@@ -1,9 +1,9 @@
 <div class="tt-check">
   <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</h4>
-  {{#if weapon.name}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
-  {{#if weaponTags}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
-  {{#if attack.extraDice}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
-  {{#if pips}}<p class="tt-check-pips">{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
+  {{#if weapon.name}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
+  {{#if weaponTags}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
+  {{#if attack.extraDice}}<p>{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
+  {{#if pips}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
     {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
@@ -13,11 +13,11 @@
     {{else}}<i class="fa-solid fa-xmark" inert></i> {{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
   {{#if karmaCancelled}}
-  <p class="tt-check-bind">{{localize (concat "TROUBLESHOOTERS.Check.BoundKarma." bindReason) karma=karmaPoints bind=bindPoints}}</p>
+  <p>{{localize (concat "TROUBLESHOOTERS.Check.BoundKarma." bindReason) karma=karmaPoints bind=bindPoints}}</p>
   {{else if bind}}
-  <p class="tt-check-bind">{{localize (concat "TROUBLESHOOTERS.Check.Bound." bindReason) bind=bindPoints}}</p>
+  <p>{{localize (concat "TROUBLESHOOTERS.Check.Bound." bindReason) bind=bindPoints}}</p>
   {{else if karma}}
-  <p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
+  <p>{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
     {{#if storyPoints}}
       {{#if karmaPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}
       {{else}}{{localize "TROUBLESHOOTERS.Check.KarmaAtCap"}}{{/if}}

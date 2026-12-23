@@ -310,7 +310,6 @@
       },
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
-      "DialogTitle": "Apply damage",
       "Preview": "Vitality {before} → {value}/{max}",
       "Instead": "{condition} · Vitality stays at {before}/{max}",
       "Changed": "The roll or a target changed. Review the damage again.",
