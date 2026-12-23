@@ -47,7 +47,7 @@ export async function chooseDamage(rows) {
     { rows: rows.map(previewRow) });
   const data = await foundry.applications.api.DialogV2.input({
     classes: ["tt-damage-dialog"],
-    window: { title: "TROUBLESHOOTERS.Vitality.DialogTitle" },
+    window: { title: "TROUBLESHOOTERS.Vitality.Apply.damage" },
     content,
     ok: { label: "TROUBLESHOOTERS.Vitality.Apply.damage" },
     render: (_event, { element }) => {
