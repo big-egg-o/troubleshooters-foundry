@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect, netPips,
+  ATTACK, KARMA, OPPOSED, canFlip, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect, netPips,
   resolveAttack, resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
@@ -72,6 +72,22 @@ describe("flipRoll", () => {
   it("re-evaluates pips on the flipped roll (D-005)", () => {
     expect(evaluateTaskCheck({ roll: 82, skill: 45, pips: -2 }).success).toBe(false);
     expect(evaluateTaskCheck({ roll: flipRoll(82), skill: 45, pips: -2 }).success).toBe(true);
+  });
+});
+
+describe("canFlip", () => {
+  it("offers a Flip unless it would turn a success into a failure", () => {
+    expect(canFlip({ roll: 73, skill: 45 })).toBe(true);
+    expect(canFlip({ roll: 34, skill: 65 })).toBe(true);
+    expect(canFlip({ roll: 5, skill: 45 })).toBe(false);
+    expect(canFlip({ roll: 5, skill: 45, pips: 2 })).toBe(false);
+    expect(canFlip({ roll: 27, skill: 65, pips: 2 })).toBe(true);
+  });
+  it("offers it once, and not on doubles, 100 or a bind", () => {
+    expect(canFlip({ roll: 73, skill: 45, flipped: 37 })).toBe(false);
+    expect(canFlip({ roll: 77, skill: 45 })).toBe(false);
+    expect(canFlip({ roll: 100, skill: 45 })).toBe(false);
+    expect(canFlip({ roll: 34, skill: 65, bind: true })).toBe(false);
   });
 });
 

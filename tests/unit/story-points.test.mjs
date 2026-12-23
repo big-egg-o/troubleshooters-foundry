@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../../module/rules/story-points.mjs";
+import { FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../../module/rules/story-points.mjs";
 
 describe("changeStoryPoints", () => {
   it("adds Karma points up to the cap of 12", () => {
@@ -8,11 +8,11 @@ describe("changeStoryPoints", () => {
   });
 
   it("spends a Flip's cost, down to exactly 0", () => {
-    expect(changeStoryPoints(5, -FLIP_COST)).toBe(3);
-    expect(changeStoryPoints(2, -FLIP_COST)).toBe(0);
+    expect(changeStoryPoints(5, -FLIP_COSTS.points)).toBe(3);
+    expect(changeStoryPoints(2, -FLIP_COSTS.points)).toBe(0);
   });
 
   it("refuses a cost the pool can't pay", () => {
-    expect(changeStoryPoints(1, -FLIP_COST)).toBeNull();
+    expect(changeStoryPoints(1, -FLIP_COSTS.points)).toBeNull();
   });
 });

@@ -49,34 +49,31 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         whisper: combatant.hidden ? ChatMessage.getWhisperRecipients("GM") : []
       };
       const longReach = hasLongReach(combatant.actor);
+      const lines = [];
       let initiative = preset;
       let badKarma = false;
       if ( initiative === null ) {
         const roll = await new Roll("1d100").evaluate();
         const { karma } = evaluateTaskCheck({ roll: roll.total, skill });
         badKarma = karma === KARMA.BAD;
-        initiative = initiativeWithReach(initiativeFromCheck({ roll: roll.total, skill }), longReach, badKarma);
+        initiative = initiativeFromCheck({ roll: roll.total, skill });
         message.rolls = [roll];
-        message.flavor = game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total, initiative });
+        lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }));
         // Karma on the initiative check gives a Story Point like any task check (p. 83).
         const actor = combatant.actor;
         if ( (actor.type === "cast") && karma ) {
           const current = actor.system.storyPoints;
           const points = changeStoryPoints(current, KARMA_GAIN);
           if ( points > current ) await actor.update({ "system.storyPoints": points });
-          message.flavor += " " + game.i18n.localize(points > current
-            ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap");
+          lines.push(game.i18n.localize(points > current
+            ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap"));
         }
       }
-      else {
-        initiative = initiativeWithReach(preset, longReach);
-        message.content = game.i18n.format("TROUBLESHOOTERS.Initiative.Preset", { initiative });
-      }
-      if ( longReach && !badKarma ) {
-        const note = game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach");
-        if ( message.flavor ) message.flavor += ` ${note}`;
-        else message.content += ` ${note}`;
-      }
+      else lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.Preset"));
+      initiative = initiativeWithReach(initiative, longReach, badKarma);
+      if ( longReach && !badKarma ) lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach"));
+      const heading = game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative });
+      message.content = `<div class="tt-check"><h4 class="tt-check-title">${heading}</h4>${paragraphs(...lines)}</div>`;
       updates.push({ _id: id, initiative });
       messages.push(message);
     }

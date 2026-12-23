@@ -8,8 +8,12 @@ import { STORY_POINT_MAX } from "./lists.mjs";
 /** Story Points gained from a Karma result (p. 83). */
 export const KARMA_GAIN = 1;
 
-/** Story Points spent to flip a task check (p. 82). */
-export const FLIP_COST = 2;
+/**
+ * Story Points spent to flip a task check: without a matching Ability, with one, or for free, such as an Ability
+ * with a condition, Mortal Peril or an adversary's Flips tag (p. 82, p. 95, p. 106, p. 206).
+ * @type {Readonly<Record<string, number>>}
+ */
+export const FLIP_COSTS = Object.freeze({ points: 2, ability: 1, free: 0 });
 
 /** Story Points gained for failing a successful check to put yourself in a bind (p. 105). */
 export const BIND_GAIN = 2;

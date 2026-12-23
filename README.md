@@ -32,6 +32,9 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   On a hit, the damage button shows the dice after weapon bonuses when the amount is known.
   The target's owner can review the Vitality change and any available Conditions before
   choosing how to take the hit. If there is no choice, the result applies immediately.
+  If only one weapon is slotted, a Cast Character's attack uses it unless you pick another.
+* **Flips** show the number the roll would become. Choose 2 SP, 1 SP with a matching Ability, or
+  Free. A Flip that would turn a success into a failure is not offered.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
   or spend to preview the new balance and post the reason to chat.
 * **Directors** can start a session or post a challenge outcome from the Actors sidebar.

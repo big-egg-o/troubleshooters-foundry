@@ -22,11 +22,14 @@
       {{else}}{{localize "TROUBLESHOOTERS.Check.KarmaAtCap"}}{{/if}}
     {{/if}}</p>
   {{/if}}
-  {{#if canFlip}}
-  {{#if storyPoints}}
-  <button type="button" data-action="flipTaskCheck" data-paid="true">{{localize "TROUBLESHOOTERS.Check.Flip"}}</button>
-  {{/if}}
-  <button type="button" data-action="flipTaskCheck" data-paid="false">{{localize "TROUBLESHOOTERS.Check.FlipAbility"}}</button>
+  {{#if flipsTo}}
+  <div class="tt-flip">
+    <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=flipsTo}}</span>
+    {{#each flips}}
+    <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
+            aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.FlipHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Flip." this)}}</button>
+    {{/each}}
+  </div>
   {{/if}}
   {{#if canBind}}
   <button type="button" data-action="bindTaskCheck" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize "TROUBLESHOOTERS.Check.Bind"}}</button>

@@ -200,6 +200,18 @@ describe("linked combat messages", () => {
     expect(render(defence).querySelector("button")).toBeNull();
   });
 
+  it("scrolls down again after a linked card grows, unless the player is reading older messages", async () => {
+    const chat = { updateMessage: refresh, isAtBottom: true, scrollBottom: vi.fn() };
+    vi.stubGlobal("ui", { chat });
+    card("attack", { check: { attack: { target: target.uuid } } });
+    const damage = card("damage", { pool: { kind: "damage", points: 2, target } });
+    await onChangeChatMessage(damage);
+    expect(chat.scrollBottom).toHaveBeenCalledOnce();
+    chat.isAtBottom = false;
+    await onChangeChatMessage(damage);
+    expect(chat.scrollBottom).toHaveBeenCalledOnce();
+  });
+
   it("refuses a previously rolled Recovery if the target is now Out Cold", async () => {
     const recovery = card("recovery", { pool: { kind: "recovery", points: 2, target } });
     defender.statuses.add("outCold");
