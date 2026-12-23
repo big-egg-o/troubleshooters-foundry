@@ -32,6 +32,16 @@ it("counts a combatant as defeated for as long as they are Out Cold", () => {
   expect(combatant.isDefeated).toBe(false);
 });
 
+it("adds Long Reach for a slotted gear kit only", async () => {
+  total = 32;
+  const system = { slotted: true, weaponTags: new Set(["longReach"]) };
+  const actor = { type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [{ system }] },
+    system: { skills: { alertness: { value: 65 } } } };
+  expect(await initiativeOf(actor)).toBe(7);
+  system.slotted = false;
+  expect(await initiativeOf(actor)).toBe(5);
+});
+
 describe("Director Character initiative", () => {
   it("rolls Alertness when it is listed, and the Basic Skill otherwise", async () => {
     total = 58;

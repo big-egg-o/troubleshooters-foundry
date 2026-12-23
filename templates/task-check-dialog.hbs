@@ -38,6 +38,7 @@
   <label for="tt-check-conditions">{{localize "TROUBLESHOOTERS.Check.Category.conditions"}}</label>
   <input id="tt-check-conditions" type="number" name="conditions" value="{{penaltyPips}}" step="1">
   <p class="hint">{{#each penalties}}{{localize "TROUBLESHOOTERS.Check.Penalty" name=name pips=label}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+  {{#if terrifiedAttack}}<p class="hint">{{localize "TROUBLESHOOTERS.Check.TerrifiedHint"}}</p>{{/if}}
 </div>
 {{/if}}
 <output class="tt-preview" aria-live="polite"></output>

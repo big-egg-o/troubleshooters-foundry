@@ -17,7 +17,7 @@ hbs.registerHelper({
   checked: value => value ? "checked" : "",
   disabled: value => value ? "disabled" : "",
   concat: (...args) => args.slice(0, -1).join(""),
-  selectOptions: () => "",
+  selectOptions: choices => Array.isArray(choices) ? choices.map(({ label }) => label).join(", ") : "",
   formInput: () => ""
 });
 

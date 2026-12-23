@@ -15,6 +15,7 @@ import { appliedRoll } from "./pool-links.mjs";
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
+import { NO_DEFENCE_CONDITIONS } from "../rules/conditions.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
 import { ATTACK, KARMA, finalOutcome, karmaEffect, resolveAttack } from "../rules/task-check.mjs";
 import { damageWithTags } from "../rules/weapon-tags.mjs";
@@ -141,12 +142,12 @@ export async function onChangeChatMessage(message) {
 }
 
 /**
- * Re-renders the attacks waiting for a defence when their target becomes Intoxicated or stops being so, because
- * that decides whether the card offers Defence checks (p. 100).
+ * Re-renders the attacks waiting for a defence when their target gains or loses a Condition that rules out
+ * Defence checks, because the card then stops or starts offering them.
  * @param {ActiveEffect} effect
  */
 export function onChangeActiveEffect(effect) {
-  if ( !effect.statuses.has("intoxicated") ) return;
+  if ( !NO_DEFENCE_CONDITIONS.some(id => effect.statuses.has(id)) ) return;
   for ( const message of game.messages.values() ) {
     const attack = message.getFlag(FLAGS, "check")?.attack;
     if ( attack && (fromUuidSync(attack.target)?.actor === effect.parent) && !attackState(message).defended ) ui.chat.updateMessage(message);
@@ -168,10 +169,10 @@ function renderAttack(message, check, card, state) {
   if ( !target?.isOwner || state.defended ) return;
   const group = element("fieldset", "", "tt-defence");
   group.append(element("legend", game.i18n.format("TROUBLESHOOTERS.Attack.DefenceFor", { name: attack.name })));
-  // Intoxicated characters can't make Defence checks (p. 100).
-  const intoxicated = target.statuses.has("intoxicated");
-  if ( intoxicated ) group.append(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.Intoxicated", { name: attack.name })));
-  const defences = intoxicated ? [] : attack.defences;
+  const blocker = NO_DEFENCE_CONDITIONS.find(id => target.statuses.has(id));
+  if ( blocker ) group.append(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.CannotDefend",
+    { name: attack.name, condition: game.i18n.localize(`TROUBLESHOOTERS.Condition.${blocker}`) })));
+  const defences = blocker ? [] : attack.defences;
   // Leave the choice to the table. The situation determines which skill applies.
   if ( defences.length > 1 ) {
     const hint = element("details");
