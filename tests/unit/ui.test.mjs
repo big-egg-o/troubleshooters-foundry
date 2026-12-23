@@ -264,6 +264,15 @@ describe("task checks and chat", () => {
     expect(content.includes("Wounded -2")).toBe(pips < 0);
   });
 
+  it.each([["defence", 1], ["attack", 0]])("knocks the character Prone on Bad Karma for an unlinked %s", async (kind, times) => {
+    const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn(), toggleStatusEffect: vi.fn() };
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { async evaluate() { return { total: 77 }; } });
+    input.mockResolvedValueOnce({ difficulty: "0" });
+    await rollTaskCheck(actor, { kind, label: "Defence", skill: 45 });
+    expect(actor.toggleStatusEffect).toHaveBeenCalledTimes(times);
+  });
+
   it("displays automated tags and escaped notes without changing the stored weapon", async () => {
     const kit = { id: "sabre", name: "Sabre", system: { damage: 3, slotted: true, weaponTags: new Set(["cutting", "longReach"]), tags: "<rare>" } };
     const actor = {

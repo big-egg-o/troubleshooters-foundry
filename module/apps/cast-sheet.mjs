@@ -75,12 +75,23 @@ export default class CastSheet extends CharacterSheet {
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onRollSkill(_event, target) {
+  static async #onRollSkill(_event, target) {
     const id = target.dataset.skill;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`);
-    const isAttack = COMBAT_SKILL_IDS.includes(id);
+    let kind = COMBAT_SKILL_IDS.includes(id) ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER;
+    // Without a target, a Melee check can be an attack or a defence, and Conditions and Karma treat those differently.
+    if ( (id === "melee") && !game.user.targets.size ) {
+      kind = await foundry.applications.api.DialogV2.wait({
+        window: { title: label },
+        content: `<p>${game.i18n.localize("TROUBLESHOOTERS.Check.MeleeKind.Question")}</p>`,
+        buttons: [CHECK_KINDS.ATTACK, CHECK_KINDS.DEFENCE].map(action => ({
+          action, label: `TROUBLESHOOTERS.Check.MeleeKind.${action}`, default: action === CHECK_KINDS.ATTACK
+        }))
+      });
+      if ( !kind ) return;
+    }
     return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value, skillId: id,
-      kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(null) : null });
+      kind, attack: kind === CHECK_KINDS.ATTACK ? attackOnTarget(null) : null });
   }
 
   /**

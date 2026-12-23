@@ -172,6 +172,11 @@
         "defence": "Defence check, not linked to an attack.",
         "other": "Task check."
       },
+      "MeleeKind": {
+        "Question": "What is this Melee check for?",
+        "attack": "Attack",
+        "defence": "Defence"
+      },
       "PipsHint": "One modifier in pips from each category. Up and Down pips cancel each other out.",
       "Preview": "Skill {skill}% · Net pips {pips}",
       "Category": {
