@@ -23,18 +23,18 @@
       {{else}}{{localize "TROUBLESHOOTERS.Check.KarmaAtCap"}}{{/if}}
     {{/if}}</p>
   {{/if}}
-  {{#if flipsTo}}
+  {{#if canFlip}}
   <div class="tt-flip">
-    <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=flipsTo}}</span>
+    <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=flipsTo result=flipResult}}</span>
     {{#each flips}}
     <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
             aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.FlipHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Flip." this)}}</button>
     {{/each}}
   </div>
   {{/if}}
-  {{#if directorFlipsTo}}
+  {{#if directorCanFlip}}
   <div class="tt-flip tt-flip-director">
-    <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=directorFlipsTo}}</span>
+    <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=flipsTo result=flipResult}}</span>
     <button type="button" data-action="flipTaskCheck" data-flip="free" data-tooltip
             aria-label="{{localize 'TROUBLESHOOTERS.Check.FlipHint.unlucky'}}">{{localize "TROUBLESHOOTERS.Check.Flip.unlucky"}}</button>
   </div>

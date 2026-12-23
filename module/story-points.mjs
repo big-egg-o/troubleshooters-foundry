@@ -61,7 +61,7 @@ function previewStoryPoints(element, actor) {
     const current = actor.system.storyPoints;
     const cost = amount.valueAsNumber;
     const points = changeStoryPoints(current, reason.value.startsWith("spend.") ? -cost : cost);
-    const valid = amount.checkValidity();
+    const valid = reason.checkValidity() && amount.checkValidity();
     ok.disabled = !valid || (points === null);
     preview.classList.toggle("tt-warning", ok.disabled);
     if ( !valid ) {

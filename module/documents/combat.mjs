@@ -39,6 +39,14 @@ function hasLongReach(actor) {
   return actor.system.attacks.some(attack => attack.weaponTags.has("longReach"));
 }
 
+/** Out Cold characters are out of the fight (p. 99), so the tracker shows them as defeated and can skip them. */
+export class TroubleshootersCombatant extends foundry.documents.Combatant {
+  /** @override */
+  get isDefeated() {
+    return super.isDefeated || !!this.actor?.statuses.has("outCold");
+  }
+}
+
 export default class TroubleshootersCombat extends foundry.documents.Combat {
   /** @override */
   async rollInitiative(ids, { updateTurn = true } = {}) {
@@ -69,7 +77,7 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         if ( messages.some(m => m.rolls) ) message.sound = null;
         message.rolls = [roll];
         lines.push(game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
-          ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", penalty)));
+          ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", { name: penalty.name, pips: penalty.label })));
         // This was the next check after a Bad Karma attack, so the penalty is used up (p. 95).
         if ( actor.getFlag("troubleshooters", "badKarma") ) await actor.setFlag("troubleshooters", "badKarma", false);
         // Karma on the initiative check gives a Story Point like any task check (p. 83).

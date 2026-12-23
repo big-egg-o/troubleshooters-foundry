@@ -9,7 +9,7 @@ import GearKitData from "./data/gear-kit.mjs";
 import AbilityData from "./data/ability.mjs";
 import ComplicationData from "./data/complication.mjs";
 import ItemSheet from "./apps/item-sheet.mjs";
-import TroubleshootersCombat from "./documents/combat.mjs";
+import TroubleshootersCombat, { TroubleshootersCombatant } from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
@@ -21,6 +21,7 @@ import { onRenderActorDirectory } from "./apps/actor-directory.mjs";
 Hooks.once("init", () => {
   configureConditions();
   CONFIG.Combat.documentClass = TroubleshootersCombat;
+  CONFIG.Combatant.documentClass = TroubleshootersCombatant;
   CONFIG.Actor.dataModels.cast = CastData;
   CONFIG.Actor.dataModels.directorCharacter = DirectorCharacterData;
   CONFIG.Item.dataModels.gearKit = GearKitData;

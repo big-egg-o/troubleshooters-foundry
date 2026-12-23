@@ -14,6 +14,12 @@ const { BooleanField, NumberField, SchemaField, StringField } = foundry.data.fie
  */
 const count = (initial, max) => new NumberField({ required: true, integer: true, min: 0, max, initial });
 
+/** Linked, so damage on the token shows on the sheet, and set up for players to see with and to recognise. */
+const TOKEN_DEFAULTS = {
+  actorLink: true, sight: { enabled: true }, disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY,
+  displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, displayBars: CONST.TOKEN_DISPLAY_MODES.HOVER
+};
+
 export default class CastData extends foundry.abstract.TypeDataModel {
   /** @override */
   static defineSchema() {
@@ -35,12 +41,12 @@ export default class CastData extends foundry.abstract.TypeDataModel {
   }
 
   /**
-   * Links new Cast Characters to their tokens, so damage on the token shows on the sheet.
-   * Imported or duplicated actors keep the link setting they come with.
+   * Token defaults of new Cast Characters. Imported or duplicated actors keep the settings they come with.
    * @override
    */
   async _preCreate(data, options, user) {
     if ( (await super._preCreate(data, options, user)) === false ) return false;
-    if ( data.prototypeToken?.actorLink === undefined ) this.parent.updateSource({ "prototypeToken.actorLink": true });
+    const prototypeToken = foundry.utils.mergeObject(TOKEN_DEFAULTS, data.prototypeToken ?? {}, { inplace: false });
+    this.parent.updateSource({ prototypeToken });
   }
 }

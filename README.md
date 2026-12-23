@@ -36,9 +36,9 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   Pick the weapon in the dialog when a Cast Character attacks. Extra damage dice there adds dice
   from attack options and Abilities to the damage button.
   Without a target, Melee asks whether the check is an attack or a defence.
-* **Flips** show the number the roll would become. Choose 2 SP, 1 SP with a matching Ability, or
+* **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is only offered to the Director, for
-  a character who is Unlucky.
+  a character with a Complication named Unlucky.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
   or spend to preview the new balance and post the reason to chat.
 * **Directors** can start a session or post a challenge outcome from the Actors sidebar.

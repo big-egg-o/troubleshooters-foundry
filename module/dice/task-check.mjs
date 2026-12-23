@@ -34,7 +34,7 @@ function totalPips(data) {
   return netPips(categories) + (Math.trunc(data.conditions) || 0);
 }
 
-const signed = value => value > 0 ? `+${value}` : String(value);
+const signed = value => value > 0 ? `+${value}` : String(value).replace("-", "−");
 
 /** Pips one category can give, offered as a list so no other value can be entered (p. 81). */
 const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
@@ -72,7 +72,7 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @param {Actor} actor
  * @param {string} kind       One of CHECK_KINDS.
  * @param {string} [skillId]  Skill ID, if the check is a Skill.
- * @returns {{name: string, pips: number}[]}
+ * @returns {{name: string, pips: number, label: string}[]}  The label is the pips with their sign.
  */
 export function actorPenalties(actor, kind, skillId) {
   // Foundry keeps the combat an effect started in, so a wound from an earlier fight still counts in a later one.
@@ -80,7 +80,7 @@ export function actorPenalties(actor, kind, skillId) {
   const freshWound = !!wound?.start?.combat && (wound.start.combat === game.combat);
   const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
   return checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma })
-    .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
+    .map(({ id, pips }) => ({ pips, label: signed(pips), name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
       : `TROUBLESHOOTERS.Condition.${id}`) }));
 }
 
@@ -200,7 +200,10 @@ export function onRenderChatMessage(message, html) {
     if ( message.whisper.length ) compareButton.remove();
     else onCardAction(compareButton, message, () => compare(message));
   }
-  if ( !game.user.isGM ) html.querySelector(".tt-flip-director")?.remove();
+  // Complications are typed in by name, so Unlucky is recognised by its name in the current language.
+  const unlucky = game.i18n.localize("TROUBLESHOOTERS.Check.Unlucky").toLowerCase();
+  if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
+    .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
     if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message, button.dataset.reason));
@@ -285,6 +288,8 @@ async function bind(message, reason) {
 async function renderCard(check) {
   const { success } = finalOutcome(check);
   const { karma } = evaluateTaskCheck(check);
+  const flipsTo = flipRoll(check.roll);
+  const flipSuccess = evaluateTaskCheck({ ...check, roll: flipsTo }).success;
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
     weaponTags: weaponTagText(check.weapon?.tagIds, check.weapon?.tags),
@@ -294,9 +299,11 @@ async function renderCard(check) {
     karmaCancelled: check.bind && (karma !== karmaEffect(check)),
     // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
     karmaPoints: check.karmaPoints ?? KARMA_GAIN,
-    flipsTo: canFlip(check) && flipRoll(check.roll),
+    flipsTo,
+    flipResult: game.i18n.localize(flipSuccess ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure"),
+    canFlip: canFlip(check),
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
-    directorFlipsTo: check.storyPoints && !canFlip(check) && canFlip(check, true) && flipRoll(check.roll),
+    directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),
     flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
     bindReasons: (check.storyPoints && success) ? Object.keys(BIND_GAINS) : []
   });
