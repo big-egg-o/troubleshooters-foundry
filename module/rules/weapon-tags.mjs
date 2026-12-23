@@ -27,12 +27,11 @@ export function damageWithTags(dice, tags, { defenceFailed, goodKarma }) {
 }
 
 /**
- * Initiative with Long Reach, for a check or a preset value. The 0 from Bad Karma stays 0 (D-018).
+ * Initiative with Long Reach, for a check or a preset value.
  * @param {number} initiative
- * @param {boolean} longReach  Whether the character has a Long Reach weapon.
- * @param {boolean} [badKarma]
+ * @param {boolean} longReach  Whether the character has a Long Reach weapon. It doesn't count on Bad Karma (D-018).
  * @returns {number}
  */
-export function initiativeWithReach(initiative, longReach, badKarma = false) {
-  return (longReach && !badKarma) ? initiative + LONG_REACH_INITIATIVE : initiative;
+export function initiativeWithReach(initiative, longReach) {
+  return longReach ? initiative + LONG_REACH_INITIATIVE : initiative;
 }

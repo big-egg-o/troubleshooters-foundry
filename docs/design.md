@@ -46,6 +46,10 @@ the document update. Refresh the form in that case so the field shows the saved 
   on the card of a Cast Character with the Unlucky Complication, and gives the 3 Story Points from
   the sheet. A failure that would stay a
   failure can still be flipped, because some tags look at the ones digit.
+* An initiative check uses the task check card. Its Flip is open while the tracker still shows the card's
+  number, in the turn it was rolled in. After that, a higher number could move the character past
+  the current turn and cost them their own. When the Director rolls for a character whose player is
+  connected, that player becomes the message's author, because Foundry only lets the author change it.
 * Linked cards change height when they render again. The chat log then scrolls back to the
   bottom, unless the player has scrolled up to read.
 * Public comparisons skip whispers and hidden checks. Text inserted in chat paragraphs is

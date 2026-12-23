@@ -281,10 +281,10 @@
     },
     "Initiative": {
       "Heading": "Initiative {initiative}",
-      "Rolled": "{label} {skill}%, rolled {roll}.",
       "Penalty": "{name}: {pips} pips.",
       "Preset": "Preset value, not rolled.",
-      "LongReach": "Long Reach adds 2."
+      "LongReach": "Long Reach adds 2.",
+      "FlipClosed": "This Initiative can't be flipped any more, because a new turn has started, it was rolled again or it was changed in the tracker."
     },
     "Pool": {
       "Dice": "Number of dice",

@@ -27,7 +27,4 @@ describe("initiativeWithReach", () => {
     expect(initiativeWithReach(7, true)).toBe(9);
     expect(initiativeWithReach(7, false)).toBe(7);
   });
-  it("leaves the 0 from Bad Karma alone", () => {
-    expect(initiativeWithReach(0, true, true)).toBe(0);
-  });
 });
