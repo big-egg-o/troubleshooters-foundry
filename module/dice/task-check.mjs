@@ -80,7 +80,10 @@ const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
 export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf, weapon = null }) {
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
   const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
-  const penalties = checkPenalties({ conditions: actor.statuses, kind, skillId, inFight: actor.inCombat, badKarma })
+  // Foundry keeps the combat an effect started in, so a wound from an earlier fight still counts in a later one.
+  const wound = actor.statuses.has("wounded") && actor.effects.find(effect => effect.statuses.has("wounded"));
+  const freshWound = !!wound?.start?.combat && (wound.start.combat === game.combat);
+  const penalties = checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma })
     .map(({ id, pips }) => ({ pips, name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
       : `TROUBLESHOOTERS.Condition.${id}`) }));
   const content = await renderTemplate(DIALOG_TEMPLATE, {

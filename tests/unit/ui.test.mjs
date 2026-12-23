@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/* global document */
+/* global document, game */
 import { describe, expect, it, vi } from "vitest";
 import { confirm, create, hbs, input, localize, messages, template, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
@@ -252,6 +252,16 @@ describe("task checks and chat", () => {
     expect(card.flags.troubleshooters.check.pips).toBe(3);
     expect(card.content).toContain(localize("TROUBLESHOOTERS.Check.KarmaAtCap"));
     expect(card.content).not.toContain("+1 Story Point");
+  });
+
+  it.each([["this fight", true, 0], ["an earlier fight", false, -2]])("fills in the pips for a wound from %s", async (_when, current, pips) => {
+    game.combat = { id: "now" };
+    const wound = { statuses: new Set(["wounded"]), start: { combat: current ? game.combat : { id: "before" } } };
+    const actor = { type: "cast", statuses: new Set(["wounded"]), effects: [wound], getFlag: vi.fn() };
+    input.mockResolvedValueOnce(null);
+    await rollTaskCheck(actor, { label: "Charm", skill: 65 });
+    const { content } = input.mock.calls[0][0];
+    expect(content.includes("Wounded -2")).toBe(pips < 0);
   });
 
   it("displays automated tags and escaped notes without changing the stored weapon", async () => {
