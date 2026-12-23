@@ -280,6 +280,19 @@ describe("task checks and chat", () => {
     });
   });
 
+  it.each([[true, 1], [false, 0]])("offers the Flip into a failure to the Director only (GM %s)", async (isGM, buttons) => {
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { async evaluate() { return { total: 38 }; } });
+    input.mockResolvedValueOnce({ difficulty: "0" });
+    await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill: 65 });
+    const { content } = create.mock.calls[0][0];
+    user.isGM = isGM;
+    const html = document.createElement("div");
+    html.innerHTML = content;
+    onRenderChatMessage({ isContentVisible: true, isOwner: true, whisper: [], getFlag: () => ({}) }, html);
+    expect(html.querySelectorAll("[data-action='flipTaskCheck']")).toHaveLength(buttons);
+  });
+
   it("skips private checks when choosing the last public opponent", async () => {
     const check = { roll: 23, skill: 60, label: "Charm" };
     const message = alias => ({ isContentVisible: true, speaker: { alias }, whisper: [], getFlag: () => check });

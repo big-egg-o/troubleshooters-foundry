@@ -199,6 +199,7 @@ export function onRenderChatMessage(message, html) {
     if ( message.whisper.length ) compareButton.remove();
     else onCardAction(compareButton, message, () => compare(message));
   }
+  if ( !game.user.isGM ) html.querySelector(".tt-flip-director")?.remove();
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
     if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message));
@@ -242,7 +243,7 @@ async function compare(message) {
  */
 async function flip(message, cost) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || (cost === undefined) || !canFlip(check) ) return;
+  if ( !check || (cost === undefined) || !canFlip(check, game.user.isGM && !cost) ) return;
   if ( cost ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
     if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
@@ -291,6 +292,8 @@ async function renderCard(check) {
     // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
     karmaPoints: check.karmaPoints ?? KARMA_GAIN,
     flipsTo: canFlip(check) && flipRoll(check.roll),
+    // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
+    directorFlipsTo: check.storyPoints && !canFlip(check) && canFlip(check, true) && flipRoll(check.roll),
     flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
     canBind: check.storyPoints && success
   });

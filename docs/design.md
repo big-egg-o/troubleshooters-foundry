@@ -48,7 +48,9 @@ the document update. Refresh the form in that case so the field shows the saved 
 * The roll preview and the submitted check use the same pip calculation. The Story Point
   dialog shows the balance after the cap and lets players correct an unaffordable cost.
   Chat reports the actual gain, including a zero gain at the cap.
-* A Flip is hidden when it would turn a success into a failure. A failure that would stay a
+* A Flip that would turn a success into a failure is hidden from players. The Director sees it
+  on a Cast Character's card, for the Unlucky complication, and gives the 3 Story Points from
+  the sheet. A failure that would stay a
   failure can still be flipped, because some tags look at the ones digit.
 * Linked cards change height when they render again. The chat log then scrolls back to the
   bottom, unless the player has scrolled up to read.
