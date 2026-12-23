@@ -43,7 +43,7 @@ describe("language files", () => {
       Skill: SKILL_IDS, PlotHook: PLOT_HOOK_IDS, Condition: CONDITION_IDS, "Director.Kind": DIRECTOR_KIND_IDS,
       "Vitality.Choice": Object.values(DAMAGE_CHOICES), "Vitality.Took": [DAMAGE_CHOICES.WOUNDED, DAMAGE_CHOICES.MORTAL_PERIL],
       "Vitality.Apply": ["damage", "recovery"], "Vitality.ApplyTo": ["damage", "recovery"], "Attack.Outcome": Object.values(ATTACK),
-      WeaponTag: WEAPON_TAG_IDS, Pool: POOL_KINDS, "Pool.Title": POOL_KINDS, "Pool.Flavor": POOL_KINDS
+      WeaponTag: WEAPON_TAG_IDS, CastOnly: ["gearKit", "ability", "complication"], Pool: POOL_KINDS, "Pool.Title": POOL_KINDS, "Pool.Flavor": POOL_KINDS
     };
     for ( const [group, ids] of Object.entries(groups) ) {
       for ( const id of ids ) expect(english).toHaveProperty([`TROUBLESHOOTERS.${group}.${id}`]);

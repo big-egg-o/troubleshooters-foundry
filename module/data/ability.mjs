@@ -6,7 +6,6 @@
  */
 
 import { SKILL_IDS } from "../rules/lists.mjs";
-import { refuseUnlessCast } from "./cast-only.mjs";
 
 const { BooleanField, NumberField, SetField, StringField } = foundry.data.fields;
 
@@ -26,11 +25,5 @@ export default class AbilityData extends foundry.abstract.TypeDataModel {
       learned: new BooleanField({ initial: true }),
       ticks: count(0)
     };
-  }
-
-  /** @override */
-  async _preCreate(data, options, user) {
-    if ( (await super._preCreate(data, options, user)) === false ) return false;
-    return refuseUnlessCast(this.parent, "TROUBLESHOOTERS.Ability.CastOnly");
   }
 }

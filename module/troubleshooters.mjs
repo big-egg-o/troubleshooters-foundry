@@ -6,6 +6,7 @@
 import CastData from "./data/cast.mjs";
 import CastSheet from "./apps/cast-sheet.mjs";
 import GearKitData from "./data/gear-kit.mjs";
+import { onPreCreateItem } from "./data/cast-only.mjs";
 import AbilityData from "./data/ability.mjs";
 import ComplicationData from "./data/complication.mjs";
 import ItemSheet from "./apps/item-sheet.mjs";
@@ -39,6 +40,7 @@ Hooks.once("init", () => {
   sheets.registerSheet(Item, "troubleshooters", ItemSheet, {
     types: ["gearKit", "ability", "complication"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.Item"
   });
+  Hooks.on("preCreateItem", onPreCreateItem);
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   Hooks.on("renderChatMessageHTML", onRenderPoolMessage);
   Hooks.on("renderChatMessageHTML", onRenderAttackMessage);

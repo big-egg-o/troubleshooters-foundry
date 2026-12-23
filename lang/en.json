@@ -32,8 +32,7 @@
       "SlotCount": "{used} of {max} slots used.",
       "CostShort": "{points} SP",
       "DamageShort": "{dice}dX",
-      "Add": "Add gear kit",
-      "CastOnly": "Only Cast Characters carry gear kits. Give Director Characters an attack instead."
+      "Add": "Add gear kit"
     },
     "Ability": {
       "Tier": "Tier",
@@ -44,12 +43,15 @@
       "Ticks": "Ticks collected",
       "TierShort": "Tier {tier}",
       "TicksShort": "{ticks}/{cost} ticks",
-      "Add": "Add Ability",
-      "CastOnly": "Only Cast Characters have Abilities."
+      "Add": "Add Ability"
     },
     "Complication": {
-      "Add": "Add Complication",
-      "CastOnly": "Only Cast Characters have Complications."
+      "Add": "Add Complication"
+    },
+    "CastOnly": {
+      "gearKit": "Only Cast Characters carry gear kits. Give Director Characters an attack instead.",
+      "ability": "Only Cast Characters have Abilities.",
+      "complication": "Only Cast Characters have Complications."
     },
     "Cast": {
       "Name": "Name",

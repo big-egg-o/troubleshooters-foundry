@@ -7,7 +7,6 @@
 
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { WEAPON_TAG_IDS } from "../rules/weapon-tags.mjs";
-import { refuseUnlessCast } from "./cast-only.mjs";
 
 const { BooleanField, NumberField, SetField, StringField } = foundry.data.fields;
 
@@ -21,14 +20,5 @@ export default class GearKitData extends foundry.abstract.TypeDataModel {
       tags: new StringField({ required: true, blank: true }),
       weaponTags: new SetField(new StringField({ choices: WEAPON_TAG_IDS }))
     };
-  }
-
-  /**
-   * Director Characters keep their weapons in their attack list.
-   * @override
-   */
-  async _preCreate(data, options, user) {
-    if ( (await super._preCreate(data, options, user)) === false ) return false;
-    return refuseUnlessCast(this.parent, "TROUBLESHOOTERS.GearKit.CastOnly");
   }
 }
