@@ -122,8 +122,8 @@ function renderDefenceRecovery(message, attackMessage, check, card, state) {
 
 /**
  * Re-renders the linked cards when a defence is posted, either side is flipped or failed on purpose, or the
- * attack's damage is rolled or applied. Cards can grow, so a log at the bottom is scrolled down again to keep
- * the newest card's buttons in view.
+ * attack's damage is rolled or applied, or one of these cards is deleted. Cards can grow, so a log at the bottom
+ * is scrolled down again to keep the newest card's buttons in view.
  */
 export async function onChangeChatMessage(message) {
   const source = appliedRoll(message);

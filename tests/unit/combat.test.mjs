@@ -43,6 +43,16 @@ describe("Director Character initiative", () => {
     expect(await initiativeOf(actor)).toBe(2);
     expect(actor.setFlag).toHaveBeenCalledExactlyOnceWith("troubleshooters", "badKarma", false);
   });
+  it("plays one dice sound when several combatants roll", async () => {
+    total = 32;
+    const combat = new TroubleshootersCombat();
+    const combatant = initiative => ({ isOwner: true, name: "Lee", actor: director([], initiative) });
+    combat.combatants = new Map([["preset", combatant(6)], ["one", combatant()], ["two", combatant()]]);
+    combat.updateEmbeddedDocuments = vi.fn();
+    await combat.rollInitiative(["preset", "one", "two"]);
+    // Foundry adds its dice sound to a roll unless the message has a sound of its own, even null.
+    expect(create.mock.calls[0][0].filter(m => m.rolls && !("sound" in m))).toHaveLength(1);
+  });
   it("keeps a preset number even with Alertness", async () => {
     expect(await initiativeOf(director([{ name: "Alertness", value: 65 }], 6))).toBe(6);
   });

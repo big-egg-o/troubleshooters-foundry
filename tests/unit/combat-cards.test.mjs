@@ -212,6 +212,19 @@ describe("linked combat messages", () => {
     expect(render(defence).querySelector("button")).toBeNull();
   });
 
+  it("refreshes the attack when its defence or damage is deleted, and offers the defence again", async () => {
+    const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee"] };
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack } });
+    for ( const flags of [{ defenceOf: "attack" }, { pool: { kind: "damage", points: 2, target } }] ) {
+      refresh.mockClear();
+      const deleted = card("deleted", flags);
+      messages.contents.pop();
+      await onChangeChatMessage(deleted);
+      expect(refresh).toHaveBeenCalledExactlyOnceWith(hit);
+    }
+    expect(render(hit).querySelector(".tt-defence")).not.toBeNull();
+  });
+
   it("scrolls down again after a linked card grows, unless the player is reading older messages", async () => {
     const chat = { updateMessage: refresh, isAtBottom: true, scrollBottom: vi.fn() };
     vi.stubGlobal("ui", { chat });

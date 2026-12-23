@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /* global ChatMessage, document, game */
 import { describe, expect, it, vi } from "vitest";
-import { confirm, create, hbs, input, localize, messages, template, user } from "../helpers/foundry.mjs";
+import { confirm, create, hbs, input, localize, messages, settings, template, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
 import { SKILL_IDS } from "../../module/rules/lists.mjs";
 
@@ -93,7 +93,8 @@ describe("Director tools", () => {
     vi.stubGlobal("ui", { notifications: { warn } });
     const row = { name: "Pistol" };
     const actor = { system: { attacks: [row] }, update: vi.fn() };
-    const remove = () => DirectorSheet.DEFAULT_OPTIONS.actions.deleteRow.call({ document: actor }, null,
+    const sheet = { document: actor, submit: vi.fn() };
+    const remove = () => DirectorSheet.DEFAULT_OPTIONS.actions.deleteRow.call(sheet, null,
       { dataset: { list: "attacks", index: "0" } });
     confirm.mockResolvedValueOnce(false);
     await remove();
@@ -105,9 +106,20 @@ describe("Director tools", () => {
     await remove();
     expect(warn).toHaveBeenCalledOnce();
     expect(actor.update).not.toHaveBeenCalled();
-    confirm.mockResolvedValueOnce(true);
+    // Any update to the actor, such as lost Vitality, makes Foundry build the same rows again.
+    confirm.mockImplementationOnce(() => {
+      actor.system.attacks = structuredClone(actor.system.attacks);
+      return true;
+    });
     await remove();
     expect(actor.update).toHaveBeenCalledWith({ "system.attacks": [row] });
+  });
+
+  it("saves a pending edit before adding a row", async () => {
+    const actor = { system: { attacks: [{ name: "Old" }] }, update: vi.fn() };
+    const submit = async () => { actor.system.attacks = [{ name: "New" }]; };
+    await DirectorSheet.DEFAULT_OPTIONS.actions.addRow.call({ document: actor, submit }, null, { dataset: { list: "attacks" } });
+    expect(actor.update).toHaveBeenCalledWith({ "system.attacks": [{ name: "New" }, {}] });
   });
 });
 
@@ -252,6 +264,15 @@ describe("task checks and chat", () => {
     expect(card.flags.troubleshooters.check.pips).toBe(3);
     expect(card.content).toContain(localize("TROUBLESHOOTERS.Check.KarmaAtCap"));
     expect(card.content).not.toContain("+1 Story Point");
+  });
+
+  it("posts the check with the chosen chat mode", async () => {
+    settings.messageMode = "gm";
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 41 }; } });
+    input.mockResolvedValueOnce({ difficulty: "0" });
+    await rollTaskCheck({ type: "directorCharacter", statuses: new Set(), getFlag: vi.fn() }, { label: "Defence", skill: 45 });
+    expect(create.mock.calls[0][1]).toEqual({ messageMode: "gm" });
   });
 
   it.each([["this fight", true, 0], ["an earlier fight", false, -2]])("fills in the pips for a wound from %s", async (_when, current, pips) => {

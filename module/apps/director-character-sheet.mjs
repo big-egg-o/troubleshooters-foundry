@@ -84,12 +84,14 @@ export default class DirectorCharacterSheet extends CharacterSheet {
   }
 
   /**
+   * Adds an empty row, after saving an edit that may still be on its way to the server.
    * @this {DirectorCharacterSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onAddRow(_event, target) {
+  static async #onAddRow(_event, target) {
     const list = target.dataset.list;
+    await this.submit();
     return this.document.update({ [`system.${list}`]: [...this.document.system[list], {}] });
   }
 
@@ -100,6 +102,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
    */
   static async #onDeleteRow(_event, target) {
     const { list, index } = target.dataset;
+    await this.submit();
     const row = this.document.system[list][index];
     if ( !row ) return;
     const title = list === "skills" ? "TROUBLESHOOTERS.Director.DeleteSkill" : "TROUBLESHOOTERS.Director.DeleteAttack";
@@ -110,7 +113,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
     });
     if ( !ok ) return;
     // A concurrent edit can move a different row into this index while the dialog is open.
-    if ( this.document.system[list][index] !== row ) {
+    if ( !foundry.utils.equals(this.document.system[list][index], row) ) {
       return ui.notifications.warn("TROUBLESHOOTERS.Director.RowChanged", { localize: true });
     }
     const rows = this.document.system[list].filter((_row, i) => i !== Number(index));

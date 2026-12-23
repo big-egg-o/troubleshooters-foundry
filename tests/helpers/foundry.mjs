@@ -1,5 +1,6 @@
 /* global game */
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import Handlebars from "handlebars";
 import { beforeEach, vi } from "vitest";
 import en from "../../lang/en.json" with { type: "json" };
@@ -47,7 +48,9 @@ const messages = {
   values: () => messages.contents.values()
 };
 const user = { isGM: false };
-vi.stubGlobal("game", { user, messages, i18n: { lang: "en", localize, format } });
+const settings = {};
+vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } });
+vi.stubGlobal("game", { user, messages, settings: { get: (_scope, key) => settings[key] }, i18n: { lang: "en", localize, format } });
 vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
 vi.stubGlobal("foundry", {
   documents: { Combat: class {} },
@@ -57,14 +60,15 @@ vi.stubGlobal("foundry", {
     fields: {},
     handlebars: { renderTemplate: (path, data) => hbs.compile(template(path))(data) }
   },
-  utils: { escapeHTML: Handlebars.escapeExpression }
+  utils: { escapeHTML: Handlebars.escapeExpression, equals: isDeepStrictEqual }
 });
 beforeEach(() => {
   vi.resetAllMocks();
   user.isGM = false;
+  settings.messageMode = "public";
   game.combat = null;
   user.targets = new Set();
   messages.contents = [];
 });
 
-export { confirm, create, hbs, input, localize, messages, template, user };
+export { confirm, create, hbs, input, localize, messages, settings, template, user };
