@@ -23,6 +23,7 @@ describe("checkPenalties", () => {
     expect(total({ conditions: ["frightened", "overburdened"], kind: ATTACK })).toBe(-4);
     expect(total({ conditions: ["frightened", "overburdened", "prone"], kind: OTHER })).toBe(0);
     expect(total({ conditions: ["prone"], kind: DEFENCE })).toBe(-2);
+    expect(total({ conditions: ["prone"], kind: DEFENCE, skillId: "agility" })).toBe(0);
   });
   it("counts Wounded only after the fight that caused it", () => {
     expect(total({ conditions: ["wounded"], kind: OTHER, freshWound: true })).toBe(0);

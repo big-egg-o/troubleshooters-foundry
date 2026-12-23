@@ -29,7 +29,8 @@ function pipsFor(id, kind, skillId, freshWound) {
     case "frightened": return kind === ATTACK ? -2 : 0;
     case "intoxicated": return -2;
     case "overburdened": return kind === ATTACK ? -2 : 0;
-    case "prone": return kind === DEFENCE ? -2 : 0;
+    // Agility only defends against ranged attacks from another zone (p. 94), which Prone doesn't make harder (p. 101).
+    case "prone": return ((kind === DEFENCE) && (skillId !== "agility")) ? -2 : 0;
     case "stunned": return kind === ATTACK ? -5 : -2;
     case "terrified": return -2;
     case "wounded": return freshWound ? 0 : -2;
