@@ -83,6 +83,12 @@ describe("canFlip", () => {
     expect(canFlip({ roll: 5, skill: 45, pips: 2 })).toBe(false);
     expect(canFlip({ roll: 27, skill: 65, pips: 2 })).toBe(true);
   });
+  it("lets the Director turn a success into a failure, once", () => {
+    expect(canFlip({ roll: 38, skill: 65 })).toBe(false);
+    expect(canFlip({ roll: 38, skill: 65 }, true)).toBe(true);
+    expect(canFlip({ roll: 38, skill: 65, flipped: 83 }, true)).toBe(false);
+    expect(canFlip({ roll: 33, skill: 65 }, true)).toBe(false);
+  });
   it("offers it once, and not on doubles, 100 or a bind", () => {
     expect(canFlip({ roll: 73, skill: 45, flipped: 37 })).toBe(false);
     expect(canFlip({ roll: 77, skill: 45 })).toBe(false);

@@ -201,12 +201,14 @@
       "Flip": {
         "points": "2 SP",
         "ability": "1 SP",
-        "free": "Free"
+        "free": "Free",
+        "unlucky": "Fail (Unlucky)"
       },
       "FlipHint": {
         "points": "Flip for 2 Story Points, without an Ability",
         "ability": "Flip with a matching Ability for 1 Story Point",
-        "free": "Flip for free, such as from a conditional Ability, Mortal Peril or a Flips tag"
+        "free": "Flip for free, such as from a conditional Ability, Mortal Peril or a Flips tag",
+        "unlucky": "Only the Director sees this. Flip the success into a failure if the character is Unlucky, then give them 3 Story Points on their sheet."
       },
       "Heading": "{label} {skill}%",
       "Compare": "Compare with previous check",
