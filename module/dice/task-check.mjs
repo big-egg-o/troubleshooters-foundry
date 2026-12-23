@@ -151,18 +151,16 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
 }
 
 /**
- * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog. If only one of
- * them is slotted, it is picked already.
+ * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog. None is picked
+ * already, because a kit does not say whether it is for Melee or Ranged Combat.
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
- * @returns {{weapons?: {value: string, label: string}[], weapon?: string}}
+ * @returns {{weapons?: {value: string, label: string}[]}}
  */
 function weaponChoices(actor, kind) {
   if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return {};
   const kits = actor.itemTypes.gearKit.filter(kit => kit.system.damage);
-  const slotted = kits.filter(kit => kit.system.slotted);
   return {
-    weapon: slotted.length === 1 ? slotted[0].id : "",
     weapons: kits.map(kit => ({ value: kit.id,
       label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }) }))
   };
