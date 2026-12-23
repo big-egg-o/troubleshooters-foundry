@@ -14,11 +14,9 @@ const { ArrayField, NumberField, SchemaField, SetField, StringField } = foundry.
  * @param {number|null} initial
  * @param {object} [options]
  */
-const skillValue = (initial, options = {}) => new NumberField({
-  required: true, integer: true, min: 0, max: SKILL_MAX, initial, ...options
-});
+const count = (initial, options) => new NumberField({ required: true, integer: true, min: 0, initial, ...options });
+const skillValue = (initial, options) => count(initial, { max: SKILL_MAX, ...options });
 const text = () => new StringField({ required: true, blank: true });
-const count = initial => new NumberField({ required: true, integer: true, min: 0, initial });
 
 export default class DirectorCharacterData extends foundry.abstract.TypeDataModel {
   /** @override */
@@ -28,15 +26,15 @@ export default class DirectorCharacterData extends foundry.abstract.TypeDataMode
       basic: skillValue(35),
       specialist: skillValue(65),
       defence: skillValue(null, { nullable: true }),
-      initiative: new NumberField({ required: true, nullable: true, integer: true, min: 0, initial: null }),
+      initiative: count(null, { nullable: true }),
       vitality: new SchemaField({ value: count(4), max: count(4) }),
       // Free Flips left in this fight scene, from the Flips (X) tag (p. 206).
       flips: new SchemaField({ value: count(0), max: count(0) }),
-      protection: new NumberField({ required: true, integer: true, min: 0, max: POOL_MAX_DICE, initial: 0 }),
+      protection: count(0, { max: POOL_MAX_DICE }),
       skills: new ArrayField(new SchemaField({ name: text(), value: skillValue(65) })),
       attacks: new ArrayField(new SchemaField({
         name: text(), value: skillValue(65), tags: text(), weaponTags: new SetField(new StringField({ choices: WEAPON_TAG_IDS })),
-        damage: new NumberField({ required: true, nullable: true, integer: true, min: 1, max: POOL_MAX_DICE, initial: 3 })
+        damage: count(3, { nullable: true, min: 1, max: POOL_MAX_DICE })
       })),
       tags: text(),
       notes: text()
