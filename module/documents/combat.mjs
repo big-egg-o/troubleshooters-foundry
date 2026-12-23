@@ -8,10 +8,10 @@
  */
 
 import { paragraphs } from "../chat.mjs";
-import { actorPenalties } from "../dice/task-check.mjs";
+import { actorPenalties, initiativeOf, renderCard } from "../dice/task-check.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
-import { KARMA, evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
+import { KARMA, evaluateTaskCheck } from "../rules/task-check.mjs";
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
 /**
@@ -44,26 +44,26 @@ function hasLongReach(actor) {
  * @param {Actor} actor
  * @param {string} label  Name of the Skill.
  * @param {number} skill
- * @returns {Promise<{base: number, badKarma: boolean, roll: Roll, lines: string[]}>}  Initiative before Long Reach,
- *   and the lines that explain it in chat.
+ * @returns {Promise<{check: StoredCheck, roll: Roll}>}
  */
 async function rollInitiativeCheck(actor, label, skill) {
   const roll = await new Roll("1d100").evaluate();
   const penalties = actorPenalties(actor, CHECK_KINDS.OTHER, "alertness");
-  const check = { roll: roll.total, skill, pips: penalties.reduce((sum, { pips }) => sum + pips, 0) };
+  const check = { label, skill, pips: penalties.reduce((sum, { pips }) => sum + pips, 0), roll: roll.total, flipped: null,
+    storyPoints: actor.type === "cast" };
   const { karma } = evaluateTaskCheck(check);
-  const lines = [game.i18n.format("TROUBLESHOOTERS.Initiative.Rolled", { label, skill, roll: roll.total }),
-    ...penalties.map(penalty => game.i18n.format("TROUBLESHOOTERS.Initiative.Penalty", { name: penalty.name, pips: penalty.label }))];
+  // Long Reach doesn't count on Bad Karma (D-018).
+  check.initiative = { penalties, longReach: hasLongReach(actor) && (karma !== KARMA.BAD) };
   // This was the next check after a Bad Karma attack, so the penalty is used up (p. 95).
   if ( actor.getFlag("troubleshooters", "badKarma") ) await actor.setFlag("troubleshooters", "badKarma", false);
   // Karma on the initiative check gives a Story Point like any task check (p. 83).
-  if ( (actor.type === "cast") && karma ) {
+  if ( check.storyPoints && karma ) {
     const current = actor.system.storyPoints;
     const points = changeStoryPoints(current, KARMA_GAIN);
-    if ( points > current ) await actor.update({ "system.storyPoints": points });
-    lines.push(game.i18n.localize(points > current ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap"));
+    check.karmaPoints = points - current;
+    if ( check.karmaPoints ) await actor.update({ "system.storyPoints": points });
   }
-  return { base: initiativeFromCheck(check), badKarma: karma === KARMA.BAD, roll, lines };
+  return { check, roll };
 }
 
 /** Out Cold characters are out of the fight (p. 99), so the tracker shows them as defeated and can skip them. */
@@ -84,21 +84,31 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
       const combatant = this.combatants.get(id);
       if ( !combatant?.isOwner || !combatant.actor ) continue;
       const { label, skill, preset } = initiativeSource(combatant.actor);
-      const { base, badKarma, roll, lines } = preset === null ? await rollInitiativeCheck(combatant.actor, label, skill)
-        : { base: preset, lines: [game.i18n.localize("TROUBLESHOOTERS.Initiative.Preset")] };
-      const initiative = initiativeWithReach(base, hasLongReach(combatant.actor), badKarma);
-      if ( initiative > base ) lines.push(game.i18n.localize("TROUBLESHOOTERS.Initiative.LongReach"));
       const message = {
         speaker: ChatMessage.getSpeaker({ actor: combatant.actor, token: combatant.token, alias: combatant.name }),
         whisper: combatant.hidden ? ChatMessage.getWhisperRecipients("GM") : []
       };
-      if ( roll ) {
+      let initiative;
+      if ( preset === null ) {
+        const { check, roll } = await rollInitiativeCheck(combatant.actor, label, skill);
+        Object.assign(check.initiative, { combat: this.id, combatant: id, round: this.round, turn: this.combatant?.id ?? null });
+        initiative = initiativeOf(check);
+        message.content = await renderCard(check);
+        message.flags = { troubleshooters: { check } };
+        // Only a message's author can flip it, so a character the Director rolls for gets its player as the author.
+        const players = combatant.hidden || !game.user.isGM ? [] : combatant.players.filter(user => user.active);
+        const author = players.find(user => user.character === combatant.actor) ?? players[0];
+        if ( author ) message.author = author.id;
         // Foundry plays the dice sound of every message that does not turn it off, so only the first one keeps it.
         if ( messages.some(m => m.rolls) ) message.sound = null;
         message.rolls = [roll];
+      } else {
+        const longReach = hasLongReach(combatant.actor);
+        initiative = initiativeWithReach(preset, longReach);
+        const lines = ["Preset", ...(longReach ? ["LongReach"] : [])].map(key => game.i18n.localize(`TROUBLESHOOTERS.Initiative.${key}`));
+        const heading = game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative });
+        message.content = `<div class="tt-check"><h4 class="tt-check-title">${heading}</h4>${paragraphs(...lines)}</div>`;
       }
-      const heading = game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative });
-      message.content = `<div class="tt-check"><h4 class="tt-check-title">${heading}</h4>${paragraphs(...lines)}</div>`;
       updates.push({ _id: id, initiative });
       messages.push(message);
     }

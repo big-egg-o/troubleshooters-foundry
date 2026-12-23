@@ -513,6 +513,7 @@
 
 .tt-flip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
   margin-top: 0.25rem;
@@ -520,6 +521,10 @@
 
 .tt-flip span {
   font-weight: bold;
+}
+
+.tt-flip-initiative span {
+  flex-basis: 100%;
 }
 
 .tt-flip button {

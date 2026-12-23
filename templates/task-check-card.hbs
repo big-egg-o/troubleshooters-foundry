@@ -1,9 +1,16 @@
 <div class="tt-check">
+  {{#if initiative}}
+  <h4 class="tt-check-title">{{initiativeText}}</h4>
+  <p>{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</p>
+  {{#each initiative.penalties}}<p>{{localize "TROUBLESHOOTERS.Initiative.Penalty" name=name pips=label}}</p>{{/each}}
+  {{#if initiative.longReach}}<p>{{localize "TROUBLESHOOTERS.Initiative.LongReach"}}</p>{{/if}}
+  {{else}}
   <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</h4>
+  {{/if}}
   {{#if weapon.name}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
   {{#if weaponTags}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
   {{#if attack.extraDice}}<p>{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
-  {{#if pips}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
+  {{#if (and pips (not initiative))}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
     {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
@@ -17,14 +24,14 @@
   {{else if bind}}
   <p>{{localize (concat "TROUBLESHOOTERS.Check.Bound." bindReason) bind=bindPoints}}</p>
   {{else if karma}}
-  <p>{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
+  <p>{{#unless initiative}}{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}{{/unless}}
     {{#if storyPoints}}
       {{#if karmaPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}
       {{else}}{{localize "TROUBLESHOOTERS.Check.KarmaAtCap"}}{{/if}}
     {{/if}}</p>
   {{/if}}
   {{#if canFlip}}
-  <div class="tt-flip">
+  <div class="tt-flip{{#if initiative}} tt-flip-initiative{{/if}}">
     <span>{{localize "TROUBLESHOOTERS.Check.FlipTo" roll=flipsTo result=flipResult}}</span>
     {{#each flips}}
     <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
@@ -42,5 +49,5 @@
   {{#each bindReasons}}
   <button type="button" data-action="bindTaskCheck" data-reason="{{this}}" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize (concat "TROUBLESHOOTERS.Check.Bind." this)}}</button>
   {{/each}}
-  <button type="button" data-action="compareTaskCheck">{{localize "TROUBLESHOOTERS.Check.Compare"}}</button>
+  {{#unless initiative}}<button type="button" data-action="compareTaskCheck">{{localize "TROUBLESHOOTERS.Check.Compare"}}</button>{{/unless}}
 </div>

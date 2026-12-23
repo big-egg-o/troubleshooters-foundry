@@ -1,8 +1,10 @@
-/* global game */
+// @vitest-environment happy-dom
+/* global ChatMessage, document, game */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { create } from "../helpers/foundry.mjs";
+import { create, messages, user } from "../helpers/foundry.mjs";
 
 const { default: TroubleshootersCombat, TroubleshootersCombatant } = await import("../../module/documents/combat.mjs");
+const { onRenderChatMessage } = await import("../../module/dice/task-check.mjs");
 
 /** Rolls initiative for one combatant and returns the stored number. */
 async function initiativeOf(actor) {
@@ -73,5 +75,81 @@ describe("Director Character initiative", () => {
   });
   it("keeps a preset number even with Alertness", async () => {
     expect(await initiativeOf(director([{ name: "Alertness", value: 65 }], 6))).toBe(6);
+  });
+});
+
+describe("flipping Initiative", () => {
+  const warn = vi.fn();
+  let actor, combat, combatant;
+
+  /** Rolls a 72 against Alertness 45, which gives Initiative 2 and can be flipped to 27, and posts the card. */
+  async function rollCard() {
+    total = 72;
+    create.mockClear();
+    await combat.rollInitiative("one");
+    const [data] = create.mock.calls[0][0];
+    const message = { ...data, isContentVisible: true, isOwner: true, getFlag: (_scope, key) => data.flags.troubleshooters[key], update: vi.fn() };
+    messages.contents.push(message);
+    return message;
+  }
+
+  function render(message) {
+    const html = document.createElement("div");
+    html.innerHTML = message.content;
+    onRenderChatMessage(message, html);
+    return html;
+  }
+
+  async function press(html) {
+    const button = html.querySelector("[data-flip='points']");
+    button.click();
+    await vi.waitFor(() => expect(button.disabled).toBe(false), { interval: 5 });
+  }
+
+  beforeEach(() => {
+    actor = { type: "cast", isOwner: true, statuses: new Set(), getFlag: vi.fn(), update: vi.fn(), itemTypes: { gearKit: [], complication: [] },
+      system: { storyPoints: 4, skills: { alertness: { value: 45 } } } };
+    combatant = { id: "one", isOwner: true, name: "Lee", actor, players: [], update: vi.fn() };
+    combat = Object.assign(new TroubleshootersCombat(), { id: "fight", round: 0, combatant: null, combatants: new Map([["one", combatant]]),
+      updateEmbeddedDocuments: vi.fn(async (_type, [{ initiative }]) => { combatant.initiative = initiative; }) });
+    game.combats = new Map([["fight", combat]]);
+    vi.stubGlobal("ui", { notifications: { warn } });
+    vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => actor });
+  });
+
+  it("shows the new Initiative, takes the Story Points and changes the tracker", async () => {
+    actor.itemTypes.gearKit = [{ system: { slotted: true, weaponTags: new Set(["longReach"]) } }];
+    const message = await rollCard();
+    const html = render(message);
+    expect(html.textContent).toContain("Flip to 27 (Initiative 11):");
+    expect(html.querySelectorAll("[data-action='bindTaskCheck'], [data-action='compareTaskCheck']")).toHaveLength(0);
+    await press(html);
+    expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 2 });
+    expect(combatant.update).toHaveBeenCalledExactlyOnceWith({ initiative: 11 });
+    expect(message.update.mock.calls[0][0].content).toContain("Initiative 11");
+  });
+
+  it.each([
+    ["the next turn has started", () => { combat.round = 1; combat.combatant = combatant; }],
+    ["the number was changed in the tracker", () => { combatant.initiative = 5; }],
+    ["Initiative was rolled again with the same result", rollCard]
+  ])("is refused once %s", async (_reason, change) => {
+    const message = await rollCard();
+    const html = render(message);
+    await change();
+    await press(html);
+    expect(warn).toHaveBeenCalledExactlyOnceWith("TROUBLESHOOTERS.Initiative.FlipClosed", { localize: true });
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(combatant.update).not.toHaveBeenCalled();
+    expect(render(message).querySelector(".tt-flip")).toBeNull();
+  });
+
+  it("makes the character's active player the author when the Director rolls, unless the combatant is hidden", async () => {
+    user.isGM = true;
+    vi.stubGlobal("ChatMessage", { ...ChatMessage, getWhisperRecipients: () => ["gm"] });
+    combatant.players = [{ id: "away", active: false, character: actor }, { id: "other", active: true }, { id: "own", active: true, character: actor }];
+    expect((await rollCard()).author).toBe("own");
+    combatant.hidden = true;
+    expect((await rollCard()).author).toBeUndefined();
   });
 });

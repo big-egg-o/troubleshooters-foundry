@@ -55,6 +55,20 @@ describe("flipRoll", () => {
 });
 
 describe("canFlip", () => {
+  it("offers a Flip of an initiative check only if it raises Initiative", () => {
+    const initiative = {};
+    expect(canFlip({ roll: 72, skill: 45, initiative })).toBe(true);
+    expect(canFlip({ roll: 78, skill: 45, initiative })).toBe(false);
+    expect(canFlip({ roll: 34, skill: 65, initiative })).toBe(false);
+    expect(canFlip({ roll: 29, skill: 65, initiative })).toBe(false);
+    expect(canFlip({ roll: 29, skill: 65, initiative }, true)).toBe(true);
+    expect(canFlip({ roll: 97, skill: 45, initiative }, true)).toBe(true);
+    expect(canFlip({ roll: 79, skill: 45, initiative }, true)).toBe(false);
+  });
+  it("offers a Flip of a success when the Skill caps its Tens (D-007)", () => {
+    expect(canFlip({ roll: 91, skill: 45, pips: 2, initiative: {} })).toBe(true);
+    expect(canFlip({ roll: 81, skill: 10, pips: 1, initiative: {} })).toBe(true);
+  });
   it("offers a Flip unless it would turn a success into a failure", () => {
     expect(canFlip({ roll: 73, skill: 45 })).toBe(true);
     expect(canFlip({ roll: 34, skill: 65 })).toBe(true);

@@ -10,8 +10,10 @@ import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { BIND_GAINS, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, resolveOpposed
+  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
+  resolveOpposed
 } from "../rules/task-check.mjs";
+import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -56,6 +58,17 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
  * @property {Weapon} [weapon]  Weapon the attack is made with.
+ * @property {InitiativeCheck} [initiative]  Set on an initiative check (documents/combat.mjs).
+ */
+
+/**
+ * @typedef {object} InitiativeCheck
+ * @property {string} combat       ID of the combat.
+ * @property {string} combatant    ID of the combatant.
+ * @property {number} round        Round it was rolled in, 0 before the fight starts.
+ * @property {string|null} turn    ID of the combatant whose turn it was.
+ * @property {boolean} longReach   Whether Long Reach adds to it.
+ * @property {{name: string, label: string}[]} penalties  Pips from Conditions and Karma, for the card.
  */
 
 /**
@@ -202,6 +215,7 @@ export function onRenderChatMessage(message, html) {
   const unlucky = game.i18n.localize("TROUBLESHOOTERS.Check.Unlucky").toLowerCase();
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
     .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
+  if ( message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message) ) html.querySelector(".tt-flip")?.remove();
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
     onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
@@ -221,7 +235,7 @@ async function compare(message) {
   const messages = game.messages.contents;
   const index = messages.indexOf(message);
   const earlier = messages.slice(0, Math.max(0, index)).findLast(m => m.isContentVisible && !m.whisper.length
-    && m.getFlag("troubleshooters", "check") && (speakerOf(m) !== speakerOf(message)));
+    && m.getFlag("troubleshooters", "check") && !m.getFlag("troubleshooters", "check").initiative && (speakerOf(m) !== speakerOf(message)));
   if ( !earlier ) return ui.notifications.warn("TROUBLESHOOTERS.Opposed.NoPrevious", { localize: true });
   const sides = [earlier, message].map(m => {
     const check = m.getFlag("troubleshooters", "check");
@@ -240,8 +254,34 @@ async function compare(message) {
 }
 
 /**
+ * Initiative an initiative check gives with a roll, including Long Reach.
+ * @param {StoredCheck} check
+ * @param {number} [roll]
+ * @returns {number}
+ */
+export function initiativeOf(check, roll = check.flipped ?? check.roll) {
+  return initiativeWithReach(initiativeFromCheck({ ...check, roll }), check.initiative.longReach);
+}
+
+/**
+ * The combatant an initiative card can still change: until the next turn starts, Initiative is rolled again or
+ * someone changes the number in the tracker (RQ-021).
+ * @param {ChatMessage} message
+ * @returns {Combatant|null}
+ */
+function flippableCombatant(message) {
+  const check = message.getFlag("troubleshooters", "check");
+  const { combat: combatId, combatant: id, round, turn } = check.initiative;
+  const combat = game.combats.get(combatId);
+  const combatant = combat?.combatants.get(id);
+  const latest = game.messages.contents.findLast(m => m.getFlag("troubleshooters", "check")?.initiative?.combatant === id);
+  const open = (latest === message) && (combat?.round === round) && ((combat.combatant?.id ?? null) === turn);
+  return open && (combatant?.initiative === initiativeOf(check)) ? combatant : null;
+}
+
+/**
  * Flips the check once and re-renders the card (ruling D-005). The cost is taken from the
- * speaker's character, and the Flip is refused if they can't pay.
+ * speaker's character, and the Flip is refused if they can't pay. An initiative check also changes the tracker.
  * @param {ChatMessage} message
  * @param {number} cost  One of FLIP_COSTS.
  */
@@ -249,6 +289,8 @@ async function flip(message, cost) {
   const check = message.getFlag("troubleshooters", "check");
   // Cards from earlier versions can have buttons without a known cost.
   if ( (cost === undefined) || !canFlip(check, game.user.isGM && !cost) ) return;
+  const combatant = check.initiative && flippableCombatant(message);
+  if ( check.initiative && !combatant ) return ui.notifications.warn("TROUBLESHOOTERS.Initiative.FlipClosed", { localize: true });
   if ( cost ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
     if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
@@ -260,6 +302,7 @@ async function flip(message, cost) {
     await actor.update({ "system.storyPoints": points });
   }
   const flipped = { ...check, flipped: flipRoll(check.roll) };
+  if ( combatant ) await combatant.update({ initiative: initiativeOf(flipped) });
   await message.update({ content: await renderCard(flipped), "flags.troubleshooters.check": flipped });
 }
 
@@ -286,13 +329,15 @@ async function bind(message, reason) {
  * @param {StoredCheck} check
  * @returns {Promise<string>}
  */
-async function renderCard(check) {
+export async function renderCard(check) {
   const { success } = finalOutcome(check);
   const { karma } = evaluateTaskCheck(check);
   const flipsTo = flipRoll(check.roll);
   const flipSuccess = evaluateTaskCheck({ ...check, roll: flipsTo }).success;
+  const initiativeText = roll => game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative: initiativeOf(check, roll) });
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
+    initiativeText: check.initiative && initiativeText(),
     weaponTags: weaponTagText(check.weapon?.tagIds, check.weapon?.tags),
     pipsLabel: signed(check.pips),
     success,
@@ -301,11 +346,11 @@ async function renderCard(check) {
     // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
     karmaPoints: check.karmaPoints ?? KARMA_GAIN,
     flipsTo,
-    flipResult: game.i18n.localize(flipSuccess ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure"),
+    flipResult: check.initiative ? initiativeText(flipsTo) : game.i18n.localize(flipSuccess ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure"),
     canFlip: canFlip(check),
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),
     flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
-    bindReasons: (check.storyPoints && success) ? Object.keys(BIND_GAINS) : []
+    bindReasons: (check.storyPoints && success && !check.initiative) ? Object.keys(BIND_GAINS) : []
   });
 }
