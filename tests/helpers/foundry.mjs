@@ -1,4 +1,4 @@
-/* global game */
+/* global document, game */
 import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import Handlebars from "handlebars";
@@ -66,9 +66,24 @@ beforeEach(() => {
   vi.resetAllMocks();
   user.isGM = false;
   settings.messageMode = "public";
+  vi.stubGlobal("CONFIG", { sounds: {} });
   game.combat = null;
   user.targets = new Set();
   messages.contents = [];
 });
 
-export { confirm, create, hbs, input, localize, messages, settings, template, user };
+/** Makes the next dice rolls give these totals. */
+function rollTotals(...totals) {
+  vi.stubGlobal("Roll", class { async evaluate() { return { total: totals.shift() }; } });
+}
+
+/** Renders a character sheet's template into a form. */
+async function renderSheet(sheet) {
+  const { template: path, templates } = sheet.constructor.PARTS.sheet;
+  const partials = Object.fromEntries(templates.map(partial => [partial, template(partial)]));
+  const form = document.createElement("form");
+  form.innerHTML = hbs.compile(template(path))(await sheet._prepareContext(), { partials });
+  return form;
+}
+
+export { confirm, create, input, localize, messages, renderSheet, rollTotals, settings, user };

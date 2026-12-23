@@ -31,7 +31,7 @@ function card(id, flags) {
 
 function render(message) {
   const html = document.createElement("div");
-  html.innerHTML = '<div class="message-content"><div class="tt-check-title"></div></div>';
+  html.innerHTML = '<div class="message-content"><div class="tt-check-title"></div><div class="tt-flip"></div></div>';
   onRenderPoolMessage(message, html);
   onRenderAttackMessage(message, html);
   return html;
@@ -210,6 +210,18 @@ describe("linked combat messages", () => {
     summary.author = { id: "unrelated" };
     expect(render(damage).querySelector("button").disabled).toBe(false);
     expect(render(defence).querySelector("button")).toBeNull();
+  });
+
+  it("settles both sides on damage and waits for the applied reroll before offering Recovery", () => {
+    const attack = { target: target.uuid, name: "Sam", defences: ["melee"] };
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack } });
+    const defence = card("defence", { defenceOf: "attack", check: { roll: 22, skill: 45 } });
+    expect(render(hit).querySelector(".tt-flip")).not.toBeNull();
+    card("damage", { pool: { target, rerolled: true } });
+    for ( const message of [hit, defence] ) expect(render(message).querySelector(".tt-flip")).toBeNull();
+    expect(render(defence).querySelector("button")).toBeNull();
+    card("reroll", { pool: { target, applied: true } });
+    expect(render(defence).querySelector("button").textContent).toBe(localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
   });
 
   it("refreshes the attack when its defence or damage is deleted, and offers the defence again", async () => {

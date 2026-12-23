@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /* global ChatMessage, document, game */
 import { describe, expect, it, vi } from "vitest";
-import { confirm, create, hbs, input, localize, messages, settings, template, user } from "../helpers/foundry.mjs";
+import { confirm, create, input, localize, messages, renderSheet, rollTotals, settings, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
 import { SKILL_IDS } from "../../module/rules/lists.mjs";
 
@@ -9,7 +9,6 @@ const { default: CastSheet } = await import("../../module/apps/cast-sheet.mjs");
 const { default: ItemSheet } = await import("../../module/apps/item-sheet.mjs");
 const { default: DirectorSheet } = await import("../../module/apps/director-character-sheet.mjs");
 const { onRenderActorDirectory } = await import("../../module/apps/actor-directory.mjs");
-const { onRenderAttackMessage } = await import("../../module/dice/attack.mjs");
 const { rollExperienceCheck } = await import("../../module/dice/experience.mjs");
 const { changeStoryPointsFor } = await import("../../module/story-points.mjs");
 const { onRenderChatMessage, rollTaskCheck } = await import("../../module/dice/task-check.mjs");
@@ -37,10 +36,7 @@ describe("character sheets", () => {
       type: "cast", statuses: new Set(), itemTypes: { gearKit, ability, complication: [] },
       system: { skills: Object.fromEntries(SKILL_IDS.map(id => [id, { value: 15 }])) }
     };
-    const part = CastSheet.PARTS.sheet;
-    const partials = Object.fromEntries(part.templates.map(path => [path, template(path)]));
-    const form = document.createElement("form");
-    form.innerHTML = hbs.compile(template(part.template))(await sheet._prepareContext(), { partials });
+    const form = await renderSheet(sheet);
     expect(form.querySelector(".tt-kit-name").textContent).toBe("Bag");
     expect(form.querySelector(".tt-kit-tags").textContent).toBe("Cutting, Long Reach, Rare");
     expect(form.querySelector(".tt-learning").textContent).toBe("Agility, Ranged Combat");
@@ -57,10 +53,7 @@ describe("character sheets", () => {
         schema: { fields: { attacks: { element: { fields: {} } } } }
       }
     };
-    const part = Sheet.PARTS.sheet;
-    const partials = Object.fromEntries(part.templates.map(path => [path, template(path)]));
-    const form = sheet.element = document.createElement("form");
-    form.innerHTML = hbs.compile(template(part.template))(await sheet._prepareContext(), { partials });
+    const form = sheet.element = await renderSheet(sheet);
     expect(form.querySelector('[data-kind="recovery"]').disabled).toBe(true);
     if ( type === "cast" ) {
       expect(form.querySelectorAll('[data-action="rollSkill"]')).toHaveLength(SKILL_IDS.length);
@@ -196,8 +189,7 @@ describe("experience checks", () => {
 
   it("returns to the marked skill after a free choice and consumes the tick even without a rise", async () => {
     const actor = character("vehicles");
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { evaluate() { return { total: 10 }; } });
+    rollTotals(10);
     input.mockImplementationOnce(dialog => {
       const { source, skill, choose, preview } = show(dialog);
       expect(skill.value).toBe("vehicles");
@@ -217,9 +209,7 @@ describe("experience checks", () => {
 
   it("uses the current value for a free check and leaves a marked skill ticked", async () => {
     const actor = character("agility");
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    const results = [25, 4];
-    vi.stubGlobal("Roll", class { evaluate() { return { total: results.shift() }; } });
+    rollTotals(25, 4);
     input.mockImplementationOnce(() => {
       actor.system.skills = { agility: { tick: true, value: 25 } };
       return { skill: "agility", source: "free" };
@@ -247,8 +237,7 @@ describe("experience checks", () => {
 describe("task checks and chat", () => {
   it("uses the previewed pips on the roll and reports Karma at the cap", async () => {
     const actor = { type: "cast", statuses: new Set(["stunned"]), system: { storyPoints: 12 }, getFlag: vi.fn() };
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { evaluate() { return { total: 22 }; } });
+    rollTotals(22);
     input.mockImplementationOnce(({ content, render }) => {
       const element = document.createElement("form");
       element.innerHTML = content;
@@ -272,8 +261,7 @@ describe("task checks and chat", () => {
 
   it("posts the check with the chosen chat mode", async () => {
     settings.messageMode = "gm";
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { evaluate() { return { total: 41 }; } });
+    rollTotals(41);
     input.mockResolvedValueOnce({ difficulty: "0" });
     await rollTaskCheck({ type: "directorCharacter", statuses: new Set(), getFlag: vi.fn() }, { label: "Defence", skill: 45 });
     expect(create.mock.calls[0][1]).toEqual({ messageMode: "gm" });
@@ -291,8 +279,7 @@ describe("task checks and chat", () => {
 
   it.each([["defence", 1], ["attack", 0]])("knocks the character Prone on Bad Karma for an unlinked %s", async (kind, times) => {
     const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn(), toggleStatusEffect: vi.fn() };
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { async evaluate() { return { total: 77 }; } });
+    rollTotals(77);
     input.mockResolvedValueOnce({ difficulty: "0" });
     await rollTaskCheck(actor, { kind, label: "Defence", skill: 45 });
     expect(actor.toggleStatusEffect).toHaveBeenCalledTimes(times);
@@ -303,8 +290,7 @@ describe("task checks and chat", () => {
     const actor = {
       type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [kit] }, items: new Map([[kit.id, kit]])
     };
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { evaluate() { return { total: 41 }; } });
+    rollTotals(41);
     input.mockResolvedValueOnce({ weapon: kit.id, difficulty: "0" });
     await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65 });
     const card = create.mock.calls[0][0];
@@ -315,8 +301,7 @@ describe("task checks and chat", () => {
   });
 
   it.each([[true, "unlucky ", 1], [true, "Crude", 0], [false, "Unlucky", 0]])("offers the Flip into a failure to the Director of an Unlucky character only (GM %s, %s)", async (isGM, name, buttons) => {
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { async evaluate() { return { total: 38 }; } });
+    rollTotals(38);
     input.mockResolvedValueOnce({ difficulty: "0" });
     await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill: 65 });
     const { content } = create.mock.calls[0][0];
@@ -329,8 +314,7 @@ describe("task checks and chat", () => {
   });
 
   it.each([[75, 65, "Flip to 57 (Success)"], [75, 45, "Flip to 57 (Failure)"]])("says whether a Flip of %s against %s%% succeeds", async (total, skill, text) => {
-    vi.stubGlobal("CONFIG", { sounds: {} });
-    vi.stubGlobal("Roll", class { async evaluate() { return { total }; } });
+    rollTotals(total);
     input.mockResolvedValueOnce({ difficulty: "0" });
     await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill });
     expect(create.mock.calls[0][0].content).toContain(text);
@@ -365,29 +349,6 @@ describe("task checks and chat", () => {
     await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
     expect(create.mock.calls[0][0].content).toContain("Sam");
     expect(create.mock.calls[0][0].content).not.toContain("Lee");
-  });
-
-  it("settles both sides on damage and waits for the applied reroll before offering Recovery", () => {
-    const attack = { target: "token", name: "Sam", defences: ["melee"] };
-    const card = (id, flags) => ({
-      id, flags: { troubleshooters: flags }, getFlag: (_scope, key) => flags[key],
-      isContentVisible: true, isOwner: true, speaker: { alias: "Lee" }
-    });
-    const hit = card("hit", { check: { roll: 47, skill: 65, attack } });
-    const defence = card("defence", { defenceOf: "hit", check: { roll: 22, skill: 45 } });
-    messages.get.mockReturnValue(hit);
-    messages.contents = [hit, defence, card("damage", { pool: { target: { attackId: "hit" }, rerolled: true } })];
-    vi.stubGlobal("fromUuidSync", () => ({ actor: { isOwner: true, statuses: new Set() } }));
-    const render = message => {
-      const html = document.createElement("div");
-      html.innerHTML = '<div class="message-content"><div class="tt-flip"><button></button></div></div>';
-      onRenderAttackMessage(message, html);
-      return html;
-    };
-    expect(render(hit).querySelector("button")).toBeNull();
-    expect(render(defence).querySelector("button")).toBeNull();
-    messages.contents.push(card("reroll", { pool: { target: { attackId: "hit" }, applied: true } }));
-    expect(render(defence).querySelector("button").textContent).toBe(localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
   });
 
   it("blocks competing clicks on one message until the action finishes", async () => {
