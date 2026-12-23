@@ -187,7 +187,7 @@ function renderAttack(message, check, card, state) {
     const skill = id === "defence" ? target.system.defence : target.system.skills[id]?.value;
     if ( !Number.isInteger(skill) ) continue;
     const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.Defend", { skill: label, value: skill }));
-    onCardAction(button, message, () => rollTaskCheck(target, { label, skill, defenceOf: message.id }));
+    onCardAction(button, message, () => rollTaskCheck(target, { label, skill, skillId: id, defenceOf: message.id }));
     group.append(button);
   }
   const none = element("button", game.i18n.localize("TROUBLESHOOTERS.Attack.NoDefence"));
