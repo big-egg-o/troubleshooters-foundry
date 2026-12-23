@@ -2,13 +2,8 @@
 
 ## Character sheets
 
-The old Cast sheet put 28 skills, inventory, plot hooks and free text in one scrolling form.
-On a 680 × 760 window in Foundry 14.371, the form needed 1,328 pixels of content height inside
-a 690-pixel viewing area. The last skills were below the fold. At the minimum width the current
-and maximum Vitality fields could end up on separate lines.
-
-The Cast sheet now opens on Skills. All 28 skills fit at that window size with the default
-font settings. Gear & Traits groups the three embedded item types. Details & Notes keeps the
+The Cast sheet opens on Skills. All 28 skills fit in its default window with the default font
+settings. Gear & Traits groups the three embedded item types. Details & Notes keeps the
 long text fields together. The Director sheet keeps fixed scores, skills and attacks on one
 page so the Director can run a turn without switching pages.
 
@@ -26,11 +21,10 @@ unaffected.
 
 ## Items and autosave
 
-A narrow gear window used to clip the Long Reach checkbox. Item sheets now scroll, and
-the checkbox group wraps as the window shrinks. The gear row and the attack and damage
-cards show selected tags alongside the player's notes. Only the stored tag IDs affect
-rolls. A direct damage roll has no attack outcome, so it displays the tags without
-adding conditional dice.
+Item sheets scroll, and the weapon tag checkboxes wrap as the window shrinks. The gear
+row and the attack and damage cards show selected tags alongside the player's notes. Only
+the stored tag IDs affect rolls. A direct damage roll has no attack outcome, so it displays
+the tags without adding conditional dice.
 
 The Ability editor shows progress for unfinished Abilities with a positive cost. The
 character sheet lists the relevant skills until the player marks the Ability as learned.
@@ -56,8 +50,8 @@ the document update. Refresh the form in that case so the field shows the saved 
   bottom, unless the player has scrolled up to read.
 * Public comparisons skip whispers and hidden checks. Text inserted in chat paragraphs is
   escaped so names containing markup display as text.
-* Attack cards read the linked defence and damage messages in one pass per render. An
-  applied reroll counts even when the first damage roll was discarded.
+* `attackIdOf` in `module/dice/attack.mjs` tells which attack a defence or damage card belongs
+  to. An applied reroll counts even when the first damage roll was discarded.
 * Actions on the same message share an in-flight guard in the current client, including
   pop-outs. This prevents a second click while a dialog or update is pending. Separate
   clients still coordinate through Foundry's document updates.
