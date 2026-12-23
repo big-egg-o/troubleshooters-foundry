@@ -16,36 +16,18 @@ export const OPPOSED = Object.freeze({ FIRST: "first", SECOND: "second", STALEMA
 
 /**
  * @typedef {object} TaskCheckResult
- * @property {number} roll        The d% outcome that was evaluated (1–100).
  * @property {number} tens        Tens digit; 10 for a roll of 100 (p. 21).
  * @property {number} ones        Ones digit (0–9).
- * @property {number} pips        Net pips applied.
  * @property {boolean} success
  * @property {"good"|"bad"|null} karma
  */
-
-/**
- * Net pips from one modifier per category. Up and Down pips cancel pip for pip.
- * @param {Partial<Record<string, number>>} [modifiers]  Pips keyed by category ID.
- * @returns {number}
- */
-export function netPips(modifiers = {}) {
-  let total = 0;
-  for ( const [category, pips] of Object.entries(modifiers) ) {
-    if ( !MODIFIER_CATEGORIES.includes(category) ) throw new RangeError(`Unknown modifier category: ${category}`);
-    if ( !Number.isInteger(pips) ) throw new TypeError(`Pips must be an integer: ${category}`);
-    total += pips;
-  }
-  return total;
-}
 
 /**
  * Splits a d% outcome into tens and ones. 100 has tens 10 and ones 0 (p. 21).
  * @param {number} roll  1–100
  * @returns {{tens: number, ones: number}}
  */
-export function digits(roll) {
-  assertRoll(roll);
+function digits(roll) {
   return { tens: Math.floor(roll / 10), ones: roll % 10 };
 }
 
@@ -61,12 +43,9 @@ export function digits(roll) {
 export function evaluateTaskCheck({ roll, skill, pips = 0 }) {
   const { tens, ones } = digits(roll);
   const inPips = (ones >= 1) && (ones <= Math.abs(pips));
-  let success;
-  if ( inPips && (pips > 0) ) success = true;
-  else if ( inPips && (pips < 0) ) success = false;
-  else success = roll <= skill;
+  const success = inPips ? pips > 0 : roll <= skill;
   const karma = (tens === ones) ? (success ? KARMA.GOOD : KARMA.BAD) : null;
-  return { roll, tens, ones, pips, success, karma };
+  return { tens, ones, success, karma };
 }
 
 /**
@@ -116,13 +95,6 @@ export function karmaEffect(check) {
 }
 
 /**
- * @param {number} roll
- */
-function assertRoll(roll) {
-  if ( !Number.isInteger(roll) || (roll < 1) || (roll > 100) ) throw new RangeError(`Not a d% outcome: ${roll}`);
-}
-
-/**
  * Decides an opposed check (p. 82). When both succeed, the rolls are compared as rolled, even if
  * pips made one of them succeed (D-006). In an attack, a stalemate is a miss (p. 94).
  * @param {{roll: number, success: boolean}} first
@@ -148,7 +120,6 @@ export function initiativeFromCheck(check) {
   const bonus = karma === KARMA.GOOD ? 10 : 0;
   return Math.min(tens, Math.floor(check.skill / 10)) + ones + bonus;
 }
-
 
 /** Outcomes of an attack (p. 94). */
 export const ATTACK = Object.freeze({ HIT: "hit", MISS: "miss", STALEMATE: "stalemate" });

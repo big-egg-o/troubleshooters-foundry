@@ -9,7 +9,7 @@ import { POOL_MAX_DICE } from "./dice-pools.mjs";
 export const WEAPON_TAG_IDS = Object.freeze(["cutting", "precise", "longReach"]);
 
 /** Initiative added by Long Reach (p. 115). */
-export const LONG_REACH_INITIATIVE = 2;
+const LONG_REACH_INITIATIVE = 2;
 
 /**
  * Damage dice of a hit with the weapon's tags: Cutting adds 1 when the target failed its Defence check or made

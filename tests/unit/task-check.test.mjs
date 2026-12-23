@@ -1,30 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, canFlip, digits, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect, netPips,
+  ATTACK, KARMA, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
   resolveAttack, resolveOpposed
 } from "../../module/rules/task-check.mjs";
-
-describe("netPips", () => {
-  it("sums one modifier per category, Up and Down cancelling", () => {
-    expect(netPips({ difficulty: -2, gearKit: 2, ability: 5 })).toBe(5);
-    expect(netPips()).toBe(0);
-  });
-  it("rejects unknown categories and non-integers", () => {
-    expect(() => netPips({ luck: 2 })).toThrow(RangeError);
-    expect(() => netPips({ difficulty: 1.5 })).toThrow(TypeError);
-  });
-});
-
-describe("digits", () => {
-  it("reads 100 as tens 10, ones 0", () => {
-    expect(digits(100)).toEqual({ tens: 10, ones: 0 });
-    expect(digits(7)).toEqual({ tens: 0, ones: 7 });
-  });
-  it("rejects values outside 1–100", () => {
-    for ( const bad of [0, 101, 12.5] ) expect(() => digits(bad)).toThrow(RangeError);
-  });
-});
 
 describe("evaluateTaskCheck", () => {
   it("succeeds at or under the Skill without pips", () => {
@@ -151,7 +130,6 @@ describe("resolveAttack", () => {
     expect(resolveAttack(fail(90), fail(80))).toBe(ATTACK.MISS);
   });
 });
-
 
 describe("finalOutcome", () => {
   it("uses the flipped outcome once flipped", () => {
