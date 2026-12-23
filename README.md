@@ -26,7 +26,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   Ability. Check the weapon tags that should apply automatically. Use Other tags for notes.
 * **Director Characters** open on Skills & Attacks. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
-  who cannot defend. A blank Initiative uses the Basic Skill.
+  who cannot defend. A blank Initiative rolls Alertness if it is in the Skills list, otherwise
+  the Basic Skill.
 * **Combat** links the attack, defence and damage cards when you target one token before
   attacking. The defender can expand **Which skill applies?** before choosing a defence.
   On a hit, the damage button shows the dice after weapon bonuses when the amount is known.

@@ -1,0 +1,37 @@
+/* global game */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { create } from "../helpers/foundry.mjs";
+
+const { default: TroubleshootersCombat } = await import("../../module/documents/combat.mjs");
+
+/** Rolls initiative for one combatant and returns the stored number. */
+async function initiativeOf(actor) {
+  const combat = new TroubleshootersCombat();
+  combat.combatants = new Map([["one", { isOwner: true, name: "Lee", actor }]]);
+  combat.updateEmbeddedDocuments = vi.fn();
+  await combat.rollInitiative("one");
+  return combat.updateEmbeddedDocuments.mock.calls[0][1][0].initiative;
+}
+
+function director(skills, initiative = null) {
+  return { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn(),
+    system: { basic: 45, initiative, skills, attacks: [] } };
+}
+
+let total;
+beforeEach(() => {
+  game.combat = {};
+  vi.stubGlobal("Roll", class { async evaluate() { return { total }; } });
+});
+
+describe("Director Character initiative", () => {
+  it("rolls Alertness when it is listed, and the Basic Skill otherwise", async () => {
+    total = 58;
+    expect(await initiativeOf(director([{ name: " alertness", value: 65 }]))).toBe(13);
+    expect(create.mock.calls[0][0][0].content).toContain("Alertness 65%");
+    expect(await initiativeOf(director([{ name: "Charm", value: 65 }]))).toBe(8);
+  });
+  it("keeps a preset number even with Alertness", async () => {
+    expect(await initiativeOf(director([{ name: "Alertness", value: 65 }], 6))).toBe(6);
+  });
+});

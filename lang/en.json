@@ -99,7 +99,7 @@
       "DeleteAttack": "Delete attack",
       "RowChanged": "This list changed. Check the row and try again.",
       "initiative": "Initiative",
-      "InitiativeHint": "Leave Initiative empty to roll it with the Basic Skill.",
+      "InitiativeHint": "Leave Initiative empty to roll it with Alertness from the Skills list, or with the Basic Skill if Alertness is not listed.",
       "Flips": "Flips left",
       "FlipsMax": "Flips X from the tag"
     },

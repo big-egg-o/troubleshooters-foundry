@@ -1,6 +1,6 @@
 /**
- * Combat with the game's initiative (p. 90): an Alertness check for Cast Characters, the Basic Skill
- * or a preset number for Director Characters, and Cast Characters first on a tie. Long Reach adds 2 (p. 115).
+ * Combat with the game's initiative (p. 90): an Alertness check, or a preset number for some Director Characters,
+ * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill. Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99).
  * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
  * @module documents/combat
@@ -12,15 +12,17 @@ import { KARMA, evaluateTaskCheck, initiativeFromCheck } from "../rules/task-che
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
 /**
- * What a combatant's initiative comes from.
+ * What a combatant's initiative comes from. A Director Character's Skills are typed in by name, so Alertness is
+ * recognised by its name in the current language.
  * @param {Actor} actor
  * @returns {{label: string, skill: number, preset: number|null}}
  */
 function initiativeSource(actor) {
   const system = actor.system;
-  if ( actor.type === "cast" ) {
-    return { label: game.i18n.localize("TROUBLESHOOTERS.Skill.alertness"), skill: system.skills.alertness.value, preset: null };
-  }
+  const alertness = game.i18n.localize("TROUBLESHOOTERS.Skill.alertness");
+  if ( actor.type === "cast" ) return { label: alertness, skill: system.skills.alertness.value, preset: null };
+  const row = system.skills.find(({ name }) => name.trim().toLowerCase() === alertness.toLowerCase());
+  if ( row ) return { label: alertness, skill: row.value, preset: system.initiative };
   return { label: game.i18n.localize("TROUBLESHOOTERS.Director.basic"), skill: system.basic, preset: system.initiative };
 }
 
