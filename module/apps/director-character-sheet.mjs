@@ -56,11 +56,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
     });
   }
 
-  /**
-   * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {DirectorCharacterSheet} */
   static #onRollScore(_event, target) {
     const id = target.dataset.score;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`);
@@ -71,8 +67,6 @@ export default class DirectorCharacterSheet extends CharacterSheet {
   /**
    * Rolls a row of the Skills or Attacks list.
    * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
   static #onRollRow(_event, target) {
     const { list, index } = target.dataset;
@@ -86,8 +80,6 @@ export default class DirectorCharacterSheet extends CharacterSheet {
   /**
    * Adds an empty row, after saving an edit that may still be on its way to the server.
    * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
   static async #onAddRow(_event, target) {
     const list = target.dataset.list;
@@ -95,11 +87,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
     return this.document.update({ [`system.${list}`]: [...this.document.system[list], {}] });
   }
 
-  /**
-   * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {DirectorCharacterSheet} */
   static async #onDeleteRow(_event, target) {
     const { list, index } = target.dataset;
     await this.submit();
@@ -120,11 +108,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
     return this.document.update({ [`system.${list}`]: rows });
   }
 
-  /**
-   * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {DirectorCharacterSheet} */
   static #onRollDamage(_event, target) {
     const attack = this.document.system.attacks[Number(target.dataset.index)];
     return rollPool(this.document, "damage", attack.damage, undefined, { tags: weaponTagText(attack.weaponTags, attack.tags) });

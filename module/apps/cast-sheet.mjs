@@ -70,11 +70,7 @@ export default class CastSheet extends CharacterSheet {
     });
   }
 
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {CastSheet} */
   static async #onRollSkill(_event, target) {
     const id = target.dataset.skill;
     const label = game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`);
@@ -97,24 +93,18 @@ export default class CastSheet extends CharacterSheet {
   /**
    * Adds or takes away one Story Point, within 0 and the cap.
    * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
   static #onStepStoryPoints(_event, target) {
     const points = changeStoryPoints(this.document.system.storyPoints, Number(target.dataset.step));
     if ( points !== null ) return this.document.update({ "system.storyPoints": points });
   }
 
-  /**
-   * @this {CastSheet}
-   */
+  /** @this {CastSheet} */
   static #onStoryPointReason() {
     return changeStoryPointsFor(this.document);
   }
 
-  /**
-   * @this {CastSheet}
-   */
+  /** @this {CastSheet} */
   static #onRollExperience() {
     return rollExperienceCheck(this.document);
   }
@@ -142,8 +132,6 @@ export default class CastSheet extends CharacterSheet {
   /**
    * Creates an item of the button's type and opens its sheet.
    * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
   static async #onAddItem(_event, target) {
     const { type } = target.dataset;
@@ -151,38 +139,22 @@ export default class CastSheet extends CharacterSheet {
     return item?.sheet.render({ force: true });
   }
 
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {CastSheet} */
   static #onEditItem(_event, target) {
     return this.#item(target)?.sheet.render({ force: true });
   }
 
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {CastSheet} */
   static #onDeleteItem(_event, target) {
     return this.#item(target)?.deleteDialog();
   }
 
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLInputElement} target
-   */
+  /** @this {CastSheet} */
   static #onSlotGearKit(_event, target) {
     return this.#item(target)?.update({ "system.slotted": target.checked });
   }
 
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
+  /** @this {CastSheet} */
   static #onRollGearKitDamage(_event, target) {
     const kit = this.#item(target);
     if ( !kit ) return;

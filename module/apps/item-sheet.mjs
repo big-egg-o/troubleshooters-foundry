@@ -36,10 +36,11 @@ export default class ItemSheet extends systemSheet(foundry.applications.sheets.I
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const { type, system } = this.document;
-    if ( type === "ability" ) context.skillOptions = skillOptions();
-    if ( type === "gearKit" ) context.weaponTagOptions = weaponTagOptions();
-    return Object.assign(context, { system, fields: system.schema.fields, poolMax: POOL_MAX_DICE });
+    const { system } = this.document;
+    return Object.assign(context, {
+      system, fields: system.schema.fields, poolMax: POOL_MAX_DICE,
+      skillOptions: skillOptions(), weaponTagOptions: weaponTagOptions()
+    });
   }
 
   /** Foundry creates the native select inside the multi-select after rendering. @override */
