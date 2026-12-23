@@ -7,9 +7,9 @@
 import { weaponTagText } from "../apps/options.mjs";
 import { onCardAction } from "../chat.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
-import { BIND_GAIN, FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
+import { BIND_GAIN, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, MODIFIER_CATEGORIES, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
+  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
 } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -86,7 +86,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
-    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind)
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), ...weaponChoices(actor, kind)
   });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
@@ -136,15 +136,21 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
 }
 
 /**
- * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog.
+ * Gear kits with Damage dice a Cast Character can attack with, as choices for the roll dialog. If only one of
+ * them is slotted, it is picked already.
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
- * @returns {{value: string, label: string}[]}
+ * @returns {{weapons?: {value: string, label: string}[], weapon?: string}}
  */
 function weaponChoices(actor, kind) {
-  if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
-  return actor.itemTypes.gearKit.filter(kit => kit.system.damage).map(kit => ({ value: kit.id,
-    label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }) }));
+  if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return {};
+  const kits = actor.itemTypes.gearKit.filter(kit => kit.system.damage);
+  const slotted = kits.filter(kit => kit.system.slotted);
+  return {
+    weapon: slotted.length === 1 ? slotted[0].id : "",
+    weapons: kits.map(kit => ({ value: kit.id,
+      label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }) }))
+  };
 }
 
 /**
@@ -174,10 +180,10 @@ export function onRenderChatMessage(message, html) {
     if ( message.whisper.length ) compareButton.remove();
     else onCardAction(compareButton, message, () => compare(message));
   }
+  if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
-    if ( !message.isOwner ) button.remove();
-    else if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message));
-    else onCardAction(button, message, () => flip(message, button.dataset.paid === "true"));
+    if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message));
+    else onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
   }
 }
 
@@ -210,21 +216,21 @@ async function compare(message) {
 }
 
 /**
- * Flips the check once and re-renders the card (ruling D-005). A paid Flip takes 2 Story Points
- * from the speaker's character and is refused if they can't pay; a Flip from an Ability is free here.
+ * Flips the check once and re-renders the card (ruling D-005). The cost is taken from the
+ * speaker's character, and the Flip is refused if they can't pay.
  * @param {ChatMessage} message
- * @param {boolean} paid
+ * @param {number} cost  One of FLIP_COSTS.
  */
-async function flip(message, paid) {
+async function flip(message, cost) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || check.flipped || check.bind || (flipRoll(check.roll) === check.roll) ) return;
-  if ( paid ) {
+  if ( !check || (cost === undefined) || !canFlip(check) ) return;
+  if ( cost ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
     if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
-    const points = changeStoryPoints(actor.system.storyPoints, -FLIP_COST);
+    const points = changeStoryPoints(actor.system.storyPoints, -cost);
     if ( points === null ) {
       return ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Check.NotEnoughStoryPoints",
-        { name: actor.name, points: actor.system.storyPoints }));
+        { name: actor.name, cost, points: actor.system.storyPoints }));
     }
     await actor.update({ "system.storyPoints": points });
   }
@@ -265,7 +271,8 @@ async function renderCard(check) {
     karmaCancelled: check.bind && (karma !== karmaEffect(check)),
     // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
     karmaPoints: check.karmaPoints ?? KARMA_GAIN,
-    canFlip: !check.flipped && !check.bind && (flipRoll(check.roll) !== check.roll),
+    flipsTo: canFlip(check) && flipRoll(check.roll),
+    flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
     canBind: check.storyPoints && success
   });
 }

@@ -167,14 +167,14 @@
         "defence": "Defence check, not linked to an attack.",
         "other": "Task check."
       },
-      "PipsHint": "One modifier from each category. Up and Down pips cancel each other out.",
+      "PipsHint": "One modifier in pips from each category. Up and Down pips cancel each other out.",
       "Preview": "Skill {skill}% · Net pips {pips}",
       "Category": {
         "difficulty": "Difficulty",
-        "circumstances": "Circumstances (pips)",
-        "gearKit": "Gear kit (pips)",
-        "ability": "Ability (pips)",
-        "conditions": "Conditions and Karma (pips)"
+        "circumstances": "Circumstances",
+        "gearKit": "Gear kit",
+        "ability": "Ability",
+        "conditions": "Conditions and Karma"
       },
       "Difficulty": {
         "veryEasy": "Very easy (+5 pips)",
@@ -192,17 +192,26 @@
         "good": "Good Karma: something good happens.",
         "bad": "Bad Karma: something bad happens."
       },
-      "Flip": "Flip (2 Story Points)",
+      "FlipTo": "Flip to {roll}:",
+      "Flip": {
+        "points": "2 SP",
+        "ability": "1 SP",
+        "free": "Free"
+      },
+      "FlipHint": {
+        "points": "Flip for 2 Story Points, without an Ability",
+        "ability": "Flip with a matching Ability for 1 Story Point",
+        "free": "Flip for free, such as from a conditional Ability, Mortal Peril or a Flips tag"
+      },
       "Heading": "{label} {skill}%",
       "Compare": "Compare with previous check",
       "KarmaStoryPoint": "+1 Story Point.",
       "KarmaAtCap": "Already at the Story Point limit.",
-      "FlipAbility": "Flip with an Ability",
-      "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}.",
+      "NotEnoughStoryPoints": "This flip costs {cost} SP and {name} has {points}.",
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "BadKarmaAttack": "Bad Karma on last attack",
-      "Bind": "Fail to put yourself in a bind (+2 Story Points)",
+      "Bind": "Fail for a bind (+2 Story Points)",
       "BindHint": "Only after the Director agrees to the trouble the failure causes.",
       "Bound": "Failed on purpose to get into a bind. Story Points: +{bind}.",
       "BoundKarma": "Failed on purpose to get into a bind, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the bind."
@@ -245,8 +254,9 @@
       "longReach": "Long Reach"
     },
     "Initiative": {
-      "Rolled": "Initiative: {label} {skill}%, rolled {roll}, initiative {initiative}.",
-      "Preset": "Initiative: preset {initiative}.",
+      "Heading": "Initiative {initiative}",
+      "Rolled": "{label} {skill}%, rolled {roll}.",
+      "Preset": "Preset value, not rolled.",
       "LongReach": "Long Reach adds 2."
     },
     "Pool": {

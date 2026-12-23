@@ -255,7 +255,7 @@ describe("task checks and chat", () => {
   });
 
   it("displays automated tags and escaped notes without changing the stored weapon", async () => {
-    const kit = { id: "sabre", name: "Sabre", system: { damage: 3, weaponTags: new Set(["cutting", "longReach"]), tags: "<rare>" } };
+    const kit = { id: "sabre", name: "Sabre", system: { damage: 3, slotted: true, weaponTags: new Set(["cutting", "longReach"]), tags: "<rare>" } };
     const actor = {
       type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [kit] }, items: new Map([[kit.id, kit]])
     };
@@ -297,7 +297,7 @@ describe("task checks and chat", () => {
     vi.stubGlobal("fromUuidSync", () => ({ actor: { isOwner: true, statuses: new Set() } }));
     const render = message => {
       const html = document.createElement("div");
-      html.innerHTML = '<div class="message-content"><button data-action="flipTaskCheck"></button></div>';
+      html.innerHTML = '<div class="message-content"><div class="tt-flip"><button></button></div></div>';
       onRenderAttackMessage(message, html);
       return html;
     };

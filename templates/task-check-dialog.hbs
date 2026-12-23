@@ -3,7 +3,7 @@
 <div class="form-group">
   <label for="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Label"}}</label>
   <select id="tt-check-weapon" name="weapon">
-    {{selectOptions weapons blank=(localize "TROUBLESHOOTERS.Check.Weapon.None")}}
+    {{selectOptions weapons selected=weapon blank=(localize "TROUBLESHOOTERS.Check.Weapon.None")}}
   </select>
 </div>
 {{/if}}

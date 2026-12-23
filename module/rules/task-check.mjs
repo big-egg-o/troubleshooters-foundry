@@ -82,6 +82,17 @@ export function flipRoll(roll) {
 }
 
 /**
+ * Whether a Flip can be offered: once, and never one that turns a success into a failure.
+ * @param {{roll: number, skill: number, pips?: number, flipped?: number|null, bind?: boolean}} check
+ * @returns {boolean}
+ */
+export function canFlip(check) {
+  if ( check.flipped || check.bind ) return false;
+  const roll = flipRoll(check.roll);
+  return (roll !== check.roll) && (evaluateTaskCheck({ ...check, roll }).success || !evaluateTaskCheck(check).success);
+}
+
+/**
  * Final outcome of a check: the flipped outcome once flipped (D-005), and a failure once the player
  * has turned a success into a failure to put the character in a bind (p. 105).
  * @param {{roll: number, skill: number, pips?: number, flipped?: number|null, bind?: boolean}} check

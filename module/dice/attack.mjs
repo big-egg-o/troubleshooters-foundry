@@ -52,7 +52,7 @@ export function onRenderAttackMessage(message, html) {
   card.classList.add("tt-combat");
   const state = attackState(attackMessage);
   if ( state.settled ) {
-    html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']").forEach(b => b.remove());
+    html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(b => b.remove());
   }
   if ( check?.attack ) {
     renderAttack(message, check, card, state);
@@ -121,25 +121,21 @@ function renderDefenceRecovery(message, attackMessage, check, card, state) {
 
 /**
  * Re-renders the linked cards when a defence is posted, either side is flipped or failed on purpose, or the
- * attack's damage is rolled or applied.
+ * attack's damage is rolled or applied. Cards can grow, so a log at the bottom is scrolled down again to keep
+ * the newest card's buttons in view.
  */
-export function onChangeChatMessage(message) {
+export async function onChangeChatMessage(message) {
   const source = appliedRoll(message);
-  if ( source ) ui.chat.updateMessage(source);
-  const poolOf = (source ?? message).getFlag(FLAGS, "pool")?.target?.attackId;
-  if ( poolOf && game.messages.has(poolOf) ) {
-    const attackMessage = game.messages.get(poolOf);
-    ui.chat.updateMessage(attackMessage);
-    const defence = defenceFor(attackMessage);
-    if ( defence ) ui.chat.updateMessage(defence);
-  }
-  const attackId = message.getFlag(FLAGS, "defenceOf");
-  if ( attackId && game.messages.has(attackId) ) ui.chat.updateMessage(game.messages.get(attackId));
+  const attack = game.messages.get((source ?? message).getFlag(FLAGS, "pool")?.target?.attackId);
+  const linked = new Set([source, attack, attack && defenceFor(attack), game.messages.get(message.getFlag(FLAGS, "defenceOf"))]);
   if ( message.getFlag(FLAGS, "check")?.attack ) {
-    const linked = game.messages.filter(m => (m.getFlag(FLAGS, "defenceOf") === message.id)
-      || (m.getFlag(FLAGS, "pool")?.target?.attackId === message.id));
-    for ( const card of linked ) ui.chat.updateMessage(card);
+    for ( const card of game.messages.filter(m => (m.getFlag(FLAGS, "defenceOf") === message.id)
+      || (m.getFlag(FLAGS, "pool")?.target?.attackId === message.id)) ) linked.add(card);
   }
+  linked.delete(undefined);
+  if ( !linked.size ) return;
+  await Promise.all(Array.from(linked, card => ui.chat.updateMessage(card)));
+  if ( ui.chat.isAtBottom ) await ui.chat.scrollBottom();
 }
 
 /**

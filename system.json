@@ -24,6 +24,7 @@
       "complication": {}
     }
   },
+  "primaryTokenAttribute": "vitality",
   "esmodules": ["module/troubleshooters.mjs"],
   "styles": [{ "src": "styles/troubleshooters.css" }],
   "languages": [

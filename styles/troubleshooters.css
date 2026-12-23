@@ -505,6 +505,21 @@
   margin-top: 0.25rem;
 }
 
+.tt-flip {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.tt-flip span {
+  font-weight: bold;
+}
+
+.tt-flip button {
+  flex: 1;
+}
+
 .tt-preview {
   display: block;
   padding: 0.5rem 0.75rem;
