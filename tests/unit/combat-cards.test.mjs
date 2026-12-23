@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { create, input, localize, messages, user } from "../helpers/foundry.mjs";
 import { rollTaskCheck } from "../../module/dice/task-check.mjs";
 import { onRenderPoolMessage } from "../../module/dice/vitality.mjs";
-import { onChangeChatMessage, onRenderAttackMessage } from "../../module/dice/attack.mjs";
+import { onChangeActiveEffect, onChangeChatMessage, onRenderAttackMessage } from "../../module/dice/attack.mjs";
 
 const warn = vi.fn();
 const refresh = vi.fn();
@@ -223,6 +223,18 @@ describe("linked combat messages", () => {
       expect(refresh).toHaveBeenCalledExactlyOnceWith(hit);
     }
     expect(render(hit).querySelector(".tt-defence")).not.toBeNull();
+  });
+
+  it("refreshes only the target's open attacks when Intoxicated is added or removed", () => {
+    const attack = { target: target.uuid, name: "Sam", defences: ["melee"] };
+    card("defended", { check: { attack } });
+    card("defence", { defenceOf: "defended" });
+    card("elsewhere", { check: { attack: { ...attack, target: "Scene.test.Token.other" } } });
+    const open = card("open", { check: { attack } });
+    onChangeActiveEffect({ parent: defender, statuses: new Set(["prone"]) });
+    expect(refresh).not.toHaveBeenCalled();
+    onChangeActiveEffect({ parent: defender, statuses: new Set(["intoxicated"]) });
+    expect(refresh).toHaveBeenCalledExactlyOnceWith(open);
   });
 
   it("scrolls down again after a linked card grows, unless the player is reading older messages", async () => {

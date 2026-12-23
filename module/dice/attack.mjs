@@ -140,6 +140,19 @@ export async function onChangeChatMessage(message) {
 }
 
 /**
+ * Re-renders the attacks waiting for a defence when their target becomes Intoxicated or stops being so, because
+ * that decides whether the card offers Defence checks (p. 100).
+ * @param {ActiveEffect} effect
+ */
+export function onChangeActiveEffect(effect) {
+  if ( !effect.statuses.has("intoxicated") ) return;
+  for ( const message of game.messages.values() ) {
+    const attack = message.getFlag(FLAGS, "check")?.attack;
+    if ( attack && (fromUuidSync(attack.target)?.actor === effect.parent) && !defenceFor(message) ) ui.chat.updateMessage(message);
+  }
+}
+
+/**
  * @param {ChatMessage} attackMessage
  * @returns {ChatMessage|undefined}
  */

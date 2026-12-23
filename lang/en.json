@@ -167,7 +167,7 @@
       },
       "Purpose": {
         "attackOn": "Attack on {name}.",
-        "attack": "Attack check with no token targeted.",
+        "attack": "Attack check, not linked to a target. Target exactly one token to link it.",
         "defenceAgainst": "Defence against the attack by {name}.",
         "defence": "Defence check, not linked to an attack.",
         "other": "Task check."

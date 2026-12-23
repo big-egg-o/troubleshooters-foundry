@@ -14,7 +14,7 @@ import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
 import { onRenderChatMessage } from "./dice/task-check.mjs";
 import { configureConditions } from "./conditions.mjs";
-import { onChangeChatMessage, onRenderAttackMessage } from "./dice/attack.mjs";
+import { onChangeActiveEffect, onChangeChatMessage, onRenderAttackMessage } from "./dice/attack.mjs";
 import { onRenderPoolMessage } from "./dice/vitality.mjs";
 import { onRenderActorDirectory } from "./apps/actor-directory.mjs";
 
@@ -46,4 +46,6 @@ Hooks.once("init", () => {
   Hooks.on("renderActorDirectory", onRenderActorDirectory);
   Hooks.on("updateChatMessage", onChangeChatMessage);
   Hooks.on("deleteChatMessage", onChangeChatMessage);
+  Hooks.on("createActiveEffect", onChangeActiveEffect);
+  Hooks.on("deleteActiveEffect", onChangeActiveEffect);
 });
