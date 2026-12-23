@@ -14,6 +14,7 @@ import { onCardAction, paragraphs } from "../chat.mjs";
 import { appliedRoll } from "./pool-links.mjs";
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
+import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { DEFENCE_SKILL_IDS } from "../rules/lists.mjs";
 import { ATTACK, KARMA, finalOutcome, karmaEffect, resolveAttack } from "../rules/task-check.mjs";
 import { damageWithTags } from "../rules/weapon-tags.mjs";
@@ -219,8 +220,9 @@ function renderOutcome(attackMessage, defence, card, state) {
   const goodKarma = karmaEffect(check) === KARMA.GOOD;
   if ( goodKarma ) renderKnockOut(attackMessage, card);
   if ( !attackMessage.isOwner || state.rolled ) return;
-  // Cutting and Precise add dice to a weapon with known Damage dice (p. 115).
-  const dice = attack.damage && damageWithTags(attack.damage, weapon?.tagIds ?? [],
+  // Attack options add dice to a weapon with known Damage dice (p. 93–94), and so do Cutting and Precise (p. 115).
+  const base = attack.damage && Math.min(attack.damage + (attack.extraDice ?? 0), POOL_MAX_DICE);
+  const dice = base && damageWithTags(base, weapon?.tagIds ?? [],
     { defenceFailed: !defenceOutcome?.success, goodKarma });
   const label = dice ? game.i18n.format("TROUBLESHOOTERS.Attack.RollKnownDamage", { dice })
     : game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage");
@@ -229,7 +231,7 @@ function renderOutcome(attackMessage, defence, card, state) {
   button.setAttribute("aria-label", game.i18n.format("TROUBLESHOOTERS.Attack.DamageAgainst", { label, name: attack.name }));
   onCardAction(button, attackMessage, () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
     dice || undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id },
-    { tags: weaponTagText(weapon?.tagIds, weapon?.tags), bonus: dice ? dice - attack.damage : 0 }));
+    { tags: weaponTagText(weapon?.tagIds, weapon?.tags), bonus: dice ? dice - base : 0 }));
   card.append(button);
 }
 

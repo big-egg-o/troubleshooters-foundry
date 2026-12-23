@@ -33,7 +33,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   On a hit, the damage button shows the dice after weapon bonuses when the amount is known.
   The target's owner can review the Vitality change and any available Conditions before
   choosing how to take the hit. If there is no choice, the result applies immediately.
-  Pick the weapon in the dialog when a Cast Character attacks.
+  Pick the weapon in the dialog when a Cast Character attacks. Extra damage dice there adds dice
+  from attack options and Abilities to the damage button.
 * **Flips** show the number the roll would become. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is not offered.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain

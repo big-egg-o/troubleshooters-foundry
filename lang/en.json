@@ -160,6 +160,11 @@
         "Used": "Weapon: {name}, Damage {dice}dX.",
         "Tags": "Weapon tags: {tags}"
       },
+      "ExtraDice": {
+        "Label": "Extra damage dice",
+        "Hint": "Such as 1 for an aimed shot, or 2 for emptying the weapon at one target. Without a known damage, add them yourself when you roll it.",
+        "Used": "Extra damage dice: {dice}dX."
+      },
       "Purpose": {
         "attackOn": "Attack on {name}.",
         "attack": "Attack check with no token targeted.",
