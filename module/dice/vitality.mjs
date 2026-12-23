@@ -4,7 +4,7 @@
  * @module dice/vitality
  */
 
-import { onCardAction, paragraphs } from "../chat.mjs";
+import { element, onCardAction, paragraphs } from "../chat.mjs";
 import { protectionDice, rollPool } from "./dice-pools.mjs";
 import { chooseDamage, currentDamageRow, damageRow } from "./damage-dialog.mjs";
 import { isApplied } from "./pool-links.mjs";
@@ -23,24 +23,13 @@ export function onRenderPoolMessage(message, html) {
   const content = html.querySelector(".message-content");
   if ( !content ) return;
   content.classList.add("tt-pool");
-  if ( pool.tags ) {
-    const tags = document.createElement("p");
-    tags.className = "hint";
-    tags.textContent = game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Tags", { tags: pool.tags });
-    content.append(tags);
-  }
-  if ( pool.bonus ) {
-    const bonus = document.createElement("p");
-    bonus.className = "hint";
-    bonus.textContent = game.i18n.format("TROUBLESHOOTERS.WeaponTag.AddedDice", { dice: pool.bonus });
-    content.append(bonus);
-  }
+  const hint = (key, data) => content.append(element("p", game.i18n.format(key, data), "hint"));
+  if ( pool.tags ) hint("TROUBLESHOOTERS.Check.Weapon.Tags", { tags: pool.tags });
+  if ( pool.bonus ) hint("TROUBLESHOOTERS.WeaponTag.AddedDice", { dice: pool.bonus });
   const applied = isApplied(message);
   const attack = game.messages.get(pool.target?.attackId)?.getFlag("troubleshooters", "check");
   if ( pool.target?.reroll && !attack?.bind && !applied && !pool.rerolled && message.isOwner ) {
-    const reroll = document.createElement("button");
-    reroll.type = "button";
-    reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");
+    const reroll = element("button", game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll"));
     onCardAction(reroll, message, async () => {
       if ( !isOpen(message) ) return;
       await message.setFlag("troubleshooters", "pool.rerolled", true);
@@ -51,14 +40,12 @@ export function onRenderPoolMessage(message, html) {
   }
   // An attack's damage card is only for those who can change its target.
   if ( pool.target && !fromUuidSync(pool.target.uuid)?.actor?.isOwner ) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = pool.target ? game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target.name })
-    : game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
-  if ( applied || pool.rerolled ) {
-    button.disabled = true;
-    button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.${applied ? "Applied" : "Rerolled"}`);
-  }
+  let label = game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
+  if ( applied ) label = game.i18n.localize("TROUBLESHOOTERS.Vitality.Applied");
+  else if ( pool.rerolled ) label = game.i18n.localize("TROUBLESHOOTERS.Vitality.Rerolled");
+  else if ( pool.target ) label = game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target.name });
+  const button = element("button", label);
+  button.disabled = applied || !!pool.rerolled;
   onCardAction(button, message, async () => {
     if ( !isOpen(message) ) return;
     const lines = await (pool.kind === "damage" ? applyDamage(message, pool) : applyRecovery(pool.points, pool.target));
