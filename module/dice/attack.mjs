@@ -10,7 +10,7 @@
  */
 
 import { weaponTagText } from "../apps/options.mjs";
-import { onCardAction, paragraphs } from "../chat.mjs";
+import { element, onCardAction, paragraphs } from "../chat.mjs";
 import { appliedRoll } from "./pool-links.mjs";
 import { rollPool } from "./dice-pools.mjs";
 import { rollTaskCheck } from "./task-check.mjs";
@@ -57,15 +57,21 @@ export function onRenderAttackMessage(message, html) {
   }
   if ( check?.attack ) {
     renderAttack(message, check, card, state);
-    if ( state.settled ) {
-      const note = element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.Settled"));
-      note.className = "hint";
-      card.append(note);
-    }
+    if ( state.settled ) card.append(element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.Settled"), "hint"));
     return;
   }
   renderOutcome(attackMessage, check ?? null, card, state);
   if ( check && message.isOwner ) renderDefenceRecovery(message, attackMessage, check, card, state);
+}
+
+/**
+ * ID of the attack a card belongs to: the attack itself, a defence against it, or its damage.
+ * @param {ChatMessage} [message]
+ * @returns {string|undefined}
+ */
+function attackIdOf(message) {
+  const { check, defenceOf, pool } = message?.flags[FLAGS] ?? {};
+  return check?.attack ? message.id : defenceOf ?? pool?.target?.attackId;
 }
 
 /**
@@ -85,7 +91,7 @@ function attackState(attack) {
       defended = true;
       if ( flags.recoveryRolled ) settled = true;
     }
-    if ( flags.appliedPool && appliedRoll(message, attack.id) ) applied = true;
+    if ( flags.appliedPool && (attackIdOf(appliedRoll(message)) === attack.id) ) applied = true;
     if ( flags.pool?.target?.attackId === attack.id ) {
       rolled = true;
       if ( flags.pool.applied ) applied = true;
@@ -127,15 +133,10 @@ function renderDefenceRecovery(message, attackMessage, check, card, state) {
  */
 export async function onChangeChatMessage(message) {
   const source = appliedRoll(message);
-  const attack = game.messages.get((source ?? message).getFlag(FLAGS, "pool")?.target?.attackId);
-  const linked = new Set([source, attack, attack && defenceFor(attack), game.messages.get(message.getFlag(FLAGS, "defenceOf"))]);
-  if ( message.getFlag(FLAGS, "check")?.attack ) {
-    for ( const card of game.messages.filter(m => (m.getFlag(FLAGS, "defenceOf") === message.id)
-      || (m.getFlag(FLAGS, "pool")?.target?.attackId === message.id)) ) linked.add(card);
-  }
-  linked.delete(undefined);
-  if ( !linked.size ) return;
-  await Promise.all(Array.from(linked, card => ui.chat.updateMessage(card)));
+  const attackId = attackIdOf(source ?? message);
+  const linked = game.messages.filter(m => (m !== message) && ((m === source) || (attackId && (attackIdOf(m) === attackId))));
+  if ( !linked.length ) return;
+  await Promise.all(linked.map(card => ui.chat.updateMessage(card)));
   if ( ui.chat.isAtBottom ) await ui.chat.scrollBottom();
 }
 
@@ -148,28 +149,8 @@ export function onChangeActiveEffect(effect) {
   if ( !effect.statuses.has("intoxicated") ) return;
   for ( const message of game.messages.values() ) {
     const attack = message.getFlag(FLAGS, "check")?.attack;
-    if ( attack && (fromUuidSync(attack.target)?.actor === effect.parent) && !defenceFor(message) ) ui.chat.updateMessage(message);
+    if ( attack && (fromUuidSync(attack.target)?.actor === effect.parent) && !attackState(message).defended ) ui.chat.updateMessage(message);
   }
-}
-
-/**
- * @param {ChatMessage} attackMessage
- * @returns {ChatMessage|undefined}
- */
-function defenceFor(attackMessage) {
-  return game.messages.find(m => m.getFlag(FLAGS, "defenceOf") === attackMessage.id);
-}
-
-/**
- * @param {string} tag
- * @param {string} text
- * @returns {HTMLElement}
- */
-function element(tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  if ( tag === "button" ) el.type = "button";
-  return el;
 }
 
 /**
@@ -185,8 +166,7 @@ function renderAttack(message, check, card, state) {
   if ( !attack.defences.length ) return renderOutcome(message, null, card, state);
   const target = fromUuidSync(attack.target)?.actor;
   if ( !target?.isOwner || state.defended ) return;
-  const group = element("fieldset", "");
-  group.className = "tt-defence";
+  const group = element("fieldset", "", "tt-defence");
   group.append(element("legend", game.i18n.format("TROUBLESHOOTERS.Attack.DefenceFor", { name: attack.name })));
   // Intoxicated characters can't make Defence checks (p. 100).
   const intoxicated = target.statuses.has("intoxicated");
@@ -194,7 +174,7 @@ function renderAttack(message, check, card, state) {
   const defences = intoxicated ? [] : attack.defences;
   // Leave the choice to the table. The situation determines which skill applies.
   if ( defences.length > 1 ) {
-    const hint = element("details", "");
+    const hint = element("details");
     hint.append(element("summary", game.i18n.localize("TROUBLESHOOTERS.Attack.WhichDefence")),
       element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.DefenceHint")));
     group.append(hint);
@@ -230,9 +210,8 @@ function renderOutcome(attackMessage, defence, card, state) {
   const defenceOutcome = defence && finalOutcome(defence);
   const outcome = resolveAttack(finalOutcome(check), defenceOutcome);
   const names = { attacker: attackMessage.speaker.alias, target: attack.name };
-  const result = element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names));
-  result.className = `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`;
-  card.append(result);
+  card.append(element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names),
+    `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`));
   if ( outcome !== ATTACK.HIT ) return;
   const goodKarma = karmaEffect(check) === KARMA.GOOD;
   if ( goodKarma ) renderKnockOut(attackMessage, card);
@@ -243,8 +222,7 @@ function renderOutcome(attackMessage, defence, card, state) {
     { defenceFailed: !defenceOutcome?.success, goodKarma });
   const label = dice ? game.i18n.format("TROUBLESHOOTERS.Attack.RollKnownDamage", { dice })
     : game.i18n.localize("TROUBLESHOOTERS.Attack.RollDamage");
-  const button = element("button", label);
-  button.className = "tt-roll-damage";
+  const button = element("button", label, "tt-roll-damage");
   button.setAttribute("aria-label", game.i18n.format("TROUBLESHOOTERS.Attack.DamageAgainst", { label, name: attack.name }));
   onCardAction(button, attackMessage, () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
     dice || undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id },

@@ -22,6 +22,21 @@ export function onCardAction(button, message, action) {
   });
 }
 
+/**
+ * An element with plain text, for the parts added to chat cards.
+ * @param {string} tag
+ * @param {string} [text]
+ * @param {string} [className]
+ * @returns {HTMLElement}
+ */
+export function element(tag, text = "", className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if ( className ) el.className = className;
+  if ( tag === "button" ) el.type = "button";
+  return el;
+}
+
 /** Turn localized plain text, including character and token names, into chat paragraphs. */
 export function paragraphs(...lines) {
   return lines.map(line => `<p>${foundry.utils.escapeHTML(line)}</p>`).join("");
