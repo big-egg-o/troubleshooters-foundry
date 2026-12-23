@@ -10,7 +10,7 @@ import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { BIND_GAINS, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
+  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, resolveOpposed
 } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -28,10 +28,9 @@ const DIFFICULTIES = [
 /** Categories entered as a number of pips; difficulty has its own select. */
 const PIP_INPUTS = MODIFIER_CATEGORIES.filter(id => id !== "difficulty");
 
-/** Both the live preview and the submitted roll use the same fields. */
+/** Net pips, for both the live preview and the submitted roll. Up and Down pips cancel pip for pip (p. 81). */
 function totalPips(data) {
-  const categories = Object.fromEntries(MODIFIER_CATEGORIES.map(id => [id, Number(data[id]) || 0]));
-  return netPips(categories) + (Math.trunc(data.conditions) || 0);
+  return [...MODIFIER_CATEGORIES, "conditions"].reduce((sum, id) => sum + (Math.trunc(data[id]) || 0), 0);
 }
 
 const signed = value => value > 0 ? `+${value}` : String(value).replace("-", "−");
@@ -107,7 +106,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
-    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), ...weaponChoices(actor, kind)
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind)
   });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
@@ -162,15 +161,13 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
  * already, because a kit does not say whether it is for Melee or Ranged Combat.
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
- * @returns {{weapons?: {value: string, label: string}[]}}
+ * @returns {{value: string, label: string}[]}
  */
 function weaponChoices(actor, kind) {
-  if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return {};
-  const kits = actor.itemTypes.gearKit.filter(kit => kit.system.damage);
-  return {
-    weapons: kits.map(kit => ({ value: kit.id,
-      label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }) }))
-  };
+  if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
+  return actor.itemTypes.gearKit.filter(kit => kit.system.damage).map(kit => ({
+    value: kit.id, label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage })
+  }));
 }
 
 /**
@@ -205,9 +202,11 @@ export function onRenderChatMessage(message, html) {
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
     .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
-  for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
-    if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message, button.dataset.reason));
-    else onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
+  for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
+    onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
+  }
+  for ( const button of html.querySelectorAll("[data-action='bindTaskCheck']") ) {
+    onCardAction(button, message, () => bind(message, button.dataset.reason));
   }
 }
 
@@ -247,7 +246,8 @@ async function compare(message) {
  */
 async function flip(message, cost) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || (cost === undefined) || !canFlip(check, game.user.isGM && !cost) ) return;
+  // Cards from earlier versions can have buttons without a known cost.
+  if ( (cost === undefined) || !canFlip(check, game.user.isGM && !cost) ) return;
   if ( cost ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
     if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
@@ -272,7 +272,7 @@ async function flip(message, cost) {
  */
 async function bind(message, reason) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || !(reason in BIND_GAINS) || check.bind || !finalOutcome(check).success ) return;
+  if ( !(reason in BIND_GAINS) || !finalOutcome(check).success ) return;
   const actor = ChatMessage.getSpeakerActor(message.speaker);
   if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
   const points = changeStoryPoints(actor.system.storyPoints, BIND_GAINS[reason]);

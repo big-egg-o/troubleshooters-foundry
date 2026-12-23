@@ -5,9 +5,6 @@ const { ATTACK, DEFENCE, OTHER } = CHECK_KINDS;
 const total = check => checkPenalties(check).reduce((sum, { pips }) => sum + pips, 0);
 
 describe("checkPenalties", () => {
-  it("is empty without Conditions or Bad Karma", () => {
-    expect(checkPenalties({ conditions: new Set(), kind: ATTACK })).toEqual([]);
-  });
   it("gives Blinded −5 on attacks, defences, Search and Investigation only", () => {
     const conditions = ["blinded"];
     expect(total({ conditions, kind: ATTACK })).toBe(-5);

@@ -17,10 +17,7 @@ export const POOL_MAX_DICE = 12;
  * @returns {string}
  */
 export function poolFormula(kind, dice) {
-  if ( !POOL_KINDS.includes(kind) ) throw new RangeError(`Unknown dice pool: ${kind}`);
-  if ( !Number.isInteger(dice) || (dice < 1) ) throw new RangeError(`Not a number of dice: ${dice}`);
-  const explode = kind === "damage" ? "x6" : "";
-  return `${dice}d6${explode}cs>=4`;
+  return `${dice}d6${kind === "damage" ? "x6" : ""}cs>=4`;
 }
 
 /**

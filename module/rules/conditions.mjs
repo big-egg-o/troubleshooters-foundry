@@ -9,7 +9,7 @@
 export const CHECK_KINDS = Object.freeze({ ATTACK: "attack", DEFENCE: "defence", OTHER: "other" });
 
 /** Pips on the next check after an Attack check with Bad Karma (p. 95). */
-export const BAD_KARMA_ATTACK_PIPS = -2;
+const BAD_KARMA_ATTACK_PIPS = -2;
 
 /** Skills that Blinded affects besides attacks and defences (p. 100). */
 const BLINDED_SKILLS = ["search", "investigation"];
