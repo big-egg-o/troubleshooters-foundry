@@ -7,6 +7,15 @@
   </select>
 </div>
 {{/if}}
+{{#if extraDiceChoices}}
+<div class="form-group">
+  <label for="tt-check-extra-dice">{{localize "TROUBLESHOOTERS.Check.ExtraDice.Label"}}</label>
+  <select id="tt-check-extra-dice" name="extraDice">
+    {{selectOptions extraDiceChoices selected="0"}}
+  </select>
+  <p class="hint">{{localize "TROUBLESHOOTERS.Check.ExtraDice.Hint"}}</p>
+</div>
+{{/if}}
 <p class="hint">{{localize "TROUBLESHOOTERS.Check.PipsHint"}}</p>
 <div class="form-group">
   <label for="tt-check-difficulty">{{localize "TROUBLESHOOTERS.Check.Category.difficulty"}}</label>

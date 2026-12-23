@@ -7,6 +7,7 @@
 import { weaponTagText } from "../apps/options.mjs";
 import { onCardAction } from "../chat.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
+import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { BIND_GAIN, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
   KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
@@ -38,6 +39,9 @@ const signed = value => value > 0 ? `+${value}` : String(value);
 /** Pips one category can give, offered as a list so no other value can be entered (p. 81). */
 const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
   .map(pips => ({ value: String(pips), label: signed(pips) }));
+
+/** Extra Damage dice for an attack, such as from an aimed shot (p. 93–94). */
+const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i), label: String(i) }));
 
 /**
  * @typedef {object} StoredCheck  What the chat message keeps in its flags.
@@ -101,6 +105,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
+    extraDiceChoices: attack && EXTRA_DICE_CHOICES,
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), ...weaponChoices(actor, kind)
   });
   const data = await foundry.applications.api.DialogV2.input({
@@ -127,6 +132,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const kit = data.weapon && actor.items.get(data.weapon);
   if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags, tagIds: [...kit.system.weaponTags] };
   if ( kit && attack ) attack = { ...attack, damage: kit.system.damage };
+  if ( attack ) attack = { ...attack, extraDice: Number(data.extraDice) || 0 };
   const pips = totalPips(data);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */

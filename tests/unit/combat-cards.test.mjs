@@ -165,6 +165,8 @@ describe("linked combat messages", () => {
     expect(render(hit).querySelector("fieldset")).toBeNull();
     const noDefence = card("defence", { defenceOf: "attack" });
     expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 4dX against Sam");
+    attack.extraDice = 2;
+    expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 6dX against Sam");
   });
 
   it("does not roll a second defence when another client resolved the attack during the dialog", async () => {
