@@ -1,0 +1,126 @@
+# Sheet design and release checks
+
+## Character sheets
+
+The old Cast sheet put 28 skills, inventory, plot hooks and free text in one scrolling form.
+On a 680 × 760 window in Foundry 14.371, the form needed 1,328 pixels of content height inside
+a 690-pixel viewing area. The last skills were below the fold. At the minimum width the current
+and maximum Vitality fields could end up on separate lines.
+
+The Cast sheet now opens on Skills. All 28 skills fit at that window size with the default
+font settings. Gear & Traits groups the three embedded item types. Details & Notes keeps the
+long text fields together. The Director sheet keeps fixed scores, skills and attacks on one
+page so the Director can run a turn without switching pages.
+
+Both sheets share `module/apps/actor-sheet.mjs` and `templates/actor-header.hbs`. Use the
+shared header for resources and dice pools. Keep type-specific actions on their own sheets.
+Foundry owns tab selection, form submission and scroll restoration. The tab buttons stay
+available to observers when Foundry disables the form. All pages stay in the same form so
+switching pages cannot drop unshown fields from the next update.
+
+The sheet width controls the layout because a small window can sit on a large desktop.
+A current and maximum value always travel together. Rollable names use a die icon, checked
+skills keep a visible checkmark, and keyboard focus has an outline. Colors follow the
+Foundry window's light or dark scheme. Scope styling to the system so other windows are
+unaffected.
+
+## Items and autosave
+
+A narrow gear window used to clip the Long Reach checkbox. Item sheets now scroll, and
+the checkbox group wraps as the window shrinks. The gear row and the attack and damage
+cards show selected tags alongside the player's notes. Only the stored tag IDs affect
+rolls. A direct damage roll has no attack outcome, so it displays the tags without
+adding conditional dice.
+
+The Ability editor shows progress for unfinished Abilities with a positive cost. The
+character sheet lists the relevant skills until the player marks the Ability as learned.
+Reaching the cost leaves that decision to the player.
+
+`module/apps/document-sheet.mjs` handles autosave for both character and item sheets.
+When a field is already at its limit, Foundry can clamp the submitted value and skip
+the document update. Refresh the form in that case so the field shows the saved value.
+
+## Rolls and chat
+
+* An experience check defaults to spending a tick when any skills are marked. Switching
+  to a free check reveals every skill and preserves all ticks. The dialog checks the
+  current mark again before rolling in case someone changed it while the window was open.
+* The roll preview and the submitted check use the same pip calculation. The Story Point
+  dialog shows the balance after the cap and lets players correct an unaffordable cost.
+  Chat reports the actual gain, including a zero gain at the cap.
+* Public comparisons skip whispers and hidden checks. Text inserted in chat paragraphs is
+  escaped so names containing markup display as text.
+* Attack cards read the linked defence and damage messages in one pass per render. An
+  applied reroll counts even when the first damage roll was discarded.
+* Actions on the same message share an in-flight guard in the current client, including
+  pop-outs. This prevents a second click while a dialog or update is pending. Separate
+  clients still coordinate through Foundry's document updates.
+* Director skills and attacks are stored by position. Deletion requires confirmation and
+  stops if another edit has replaced the row at that position.
+
+## Targeted combat
+
+The defence controls show the target and available skill scores to its owners. Expanding
+the guidance keeps the longer explanation within reach on narrow chat cards. The damage
+button uses the same dice count as the roll, including any bonus from Cutting or Precise.
+A defence dialog stops if somebody else has already answered that attack.
+
+The damage dialog previews the result for every eligible target, including characters
+who have no decision to make. A warning appears when the loss would cause Out Cold or
+death in Mortal Peril. Choosing a Condition shows the Vitality that the character keeps.
+When nobody can choose a Condition, Apply damage still resolves the hit directly.
+
+* Each automatic Soak roll records the damage message ID and actor UUID. Reopening the
+  dialog uses the previous visible roll if the Protection dice still match and its author
+  owns the actor. A result of zero counts. A new damage roll has its own Soak.
+* Before writing the first change, the dialog checks the roll, Vitality, Protection,
+  ownership and selected Conditions again. A stale choice stops the group. Foundry
+  updates each actor separately, so simultaneous submissions can still race.
+* A roll's owner records application on the original card. A defender who owns the
+  target but cannot edit the roll links the result message to the original instead.
+  The link counts while the result is visible and its author has ownership of the
+  target. Keep the linked chat messages together during play.
+* Recovery checks Out Cold at application time too. A previously rolled card cannot
+  bypass the restriction on the character sheet.
+
+## Verification
+
+Run `npm ci` and `npm run check` with Node 24.22.3 or a later Node 24 release. The tests
+exercise the pure rules, render sheet and dialog templates with small Foundry test doubles,
+check translation keys and placeholders, and open a test installer in memory.
+For a focused check of the chat controls, run `npm test -- tests/unit/combat-cards.test.mjs`.
+The tests simulate separate owners and edits made while a dialog is open.
+
+Use a development world for the checks that need Foundry itself. Link the checkout as
+`Data/systems/troubleshooters` in the development data directory. Start it with
+`npm run foundry -- --world <world-id>`. Reload the browser after module changes.
+
+| Check | Expected result |
+| --- | --- |
+| Open both character types and resize down to 416 pixels wide | Resource pairs stay together. The active page scrolls vertically and the other pages remain reachable. |
+| Switch pages, edit a field and reopen the sheet | The active page survives the edit. The saved field and values on other pages survive reopening. |
+| Open a sheet as an observer | Navigation works. Editing and rolling stay disabled. |
+| Resize a gear editor to 320 pixels and select Long Reach | All three options remain visible. Reopening the item preserves the selection. |
+| Set damage to 10, enter 15 and leave the field | Both the editor and gear row show 10. |
+| Roll an attack with a tagged kit, then roll its damage directly | Both cards show the selected tags. Only the attack outcome can grant conditional bonus dice. |
+| Mark one skill and roll a free check for it, then spend the tick | The free check keeps the mark. Spending it clears the mark and leaves only free checks available. |
+| Combine Hard difficulty with +5 gear pips and no other modifiers | The preview and roll show +3 net pips. |
+| Add 9 Story Points at 11, then try spending 6 at 1 | The first gain stops at 12 and reports 1. The second action waits for a correction. |
+| Cancel deletion of a Director attack | The row, damage and weapon tags remain unchanged. |
+| Target a single token and resolve an attack | A defence links to its attack. Settled cards lose Flip and bind controls. |
+| Reopen a cancelled hit with Protection after a reload | The same Soak result is used. No extra Soak message appears. |
+| Preview a hit at 1 Vitality and switch to Wounded | The Out Cold warning gives way to the unchanged Vitality. Confirming applies only Wounded. |
+| Apply a targeted hit as the defender on a separate client | The attacker can no longer reroll the damage. Eligible Good Karma Recovery becomes available to the defender. |
+
+## Releases
+
+Run `npm run package -- v1.2.3` with the intended tag to build locally. The script writes
+`dist/system.json` and `dist/troubleshooters.zip` and leaves the development manifest untouched.
+The ZIP contains a matching manifest at its root, the license, README and runtime files.
+Update the file patterns in `scripts/package.mjs` and the installer tests when adding a new
+runtime asset type.
+
+Pull requests and pushes to main run the checks with read-only repository access. Publishing
+a GitHub release runs those checks again at the release tag. Only the final upload job can
+write release assets. If an upload fails, rerun the workflow for that release. Check that the
+external manifest's download URL points to the tagged ZIP before announcing the update.

@@ -5,6 +5,7 @@
 # Node tooling
 node_modules/
 coverage/
+/dist/
 
 # Editor / OS
 .vscode/

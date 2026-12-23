@@ -1,26 +1,28 @@
-<div class="tt-sheet">
+<div class="tt-sheet scrollable">
   <input class="tt-name" type="text" name="name" value="{{document.name}}"
          placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
-  <div class="form-group">
-    <label for="{{rootId}}-storyPoints">{{localize "TROUBLESHOOTERS.GearKit.StoryPoints"}}</label>
-    <input id="{{rootId}}-storyPoints" type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0">
+  <div class="tt-item-stats">
+    <label>{{localize "TROUBLESHOOTERS.GearKit.StoryPoints"}}
+      <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0">
+    </label>
+    <label>{{localize "TROUBLESHOOTERS.GearKit.Slotted"}}
+      <input type="checkbox" name="system.slotted" {{checked system.slotted}}>
+    </label>
   </div>
-  <div class="form-group">
-    <label for="{{rootId}}-slotted">{{localize "TROUBLESHOOTERS.GearKit.Slotted"}}</label>
-    <input id="{{rootId}}-slotted" type="checkbox" name="system.slotted" {{checked system.slotted}}>
+  <div class="tt-section">
+    <div class="tt-section-title">
+      <label for="{{rootId}}-damage">{{localize "TROUBLESHOOTERS.GearKit.Damage"}}</label>
+      <input id="{{rootId}}-damage" type="number" name="system.damage" value="{{system.damage}}" min="0" max="{{poolMax}}">
+    </div>
+    <p class="tt-hint">{{localize "TROUBLESHOOTERS.GearKit.DamageHint"}}</p>
   </div>
-  <div class="form-group">
-    <label for="{{rootId}}-damage">{{localize "TROUBLESHOOTERS.GearKit.Damage"}}</label>
-    <input id="{{rootId}}-damage" type="number" name="system.damage" value="{{system.damage}}" min="0" max="{{poolMax}}">
-    <p class="hint">{{localize "TROUBLESHOOTERS.GearKit.DamageHint"}}</p>
-  </div>
-  <div class="form-group stacked">
+  <fieldset class="tt-section">
+    <legend>{{localize "TROUBLESHOOTERS.WeaponTag.Label"}}</legend>
+    {{formInput fields.weaponTags value=system.weaponTags options=weaponTagOptions type="checkboxes"}}
+    <p class="tt-hint">{{localize "TROUBLESHOOTERS.WeaponTag.Hint"}}</p>
+  </fieldset>
+  <div class="tt-section">
     <label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.GearKit.Tags"}}</label>
     <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
-  </div>
-  <div class="form-group stacked">
-    <label>{{localize "TROUBLESHOOTERS.WeaponTag.Label"}}</label>
-    {{formInput fields.weaponTags value=system.weaponTags options=weaponTagOptions type="checkboxes"}}
-    <p class="hint">{{localize "TROUBLESHOOTERS.WeaponTag.Hint"}}</p>
   </div>
 </div>

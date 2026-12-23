@@ -1,0 +1,72 @@
+<header class="tt-header">
+  <img class="tt-portrait" src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img">
+  <input class="tt-name" type="text" name="name" value="{{document.name}}"
+         placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+  <div class="tt-pools">
+    {{#each poolKinds}}
+    <button type="button" data-action="rollPool" data-kind="{{this}}" {{#if (and @root.outCold (eq this "recovery"))}}disabled{{/if}}>
+      <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
+    </button>
+    {{/each}}
+  </div>
+  <div class="tt-tracks">
+    {{#unless isCast}}
+    <label class="tt-track">
+      <span>{{localize "TROUBLESHOOTERS.Director.KindLabel"}}</span>
+      <select name="system.kind">
+        {{selectOptions kinds selected=system.kind localize=true blank=(localize "TROUBLESHOOTERS.Director.Kind.none")}}
+      </select>
+    </label>
+    {{/unless}}
+    <div class="tt-track">
+      <label for="{{rootId}}-vitality">{{localize "TROUBLESHOOTERS.Cast.Vitality"}}</label>
+      <div class="tt-controls">
+        <input id="{{rootId}}-vitality" type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0"
+               aria-label="{{localize 'TROUBLESHOOTERS.Cast.CurrentVitality'}}">
+        <span>/</span>
+        <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
+               aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}" data-tooltip>
+        {{#if isCast}}
+        <button type="button" class="tt-icon" data-action="workOutMaxVitality" aria-label="{{localize 'TROUBLESHOOTERS.Cast.CalculateMax'}}"
+                data-tooltip="TROUBLESHOOTERS.Cast.WorkOutMaxVitality"><i class="fa-solid fa-calculator" inert></i></button>
+        {{/if}}
+      </div>
+    </div>
+    {{#unless isCast}}
+    <div class="tt-track">
+      <label for="{{rootId}}-flips">{{localize "TROUBLESHOOTERS.Director.Flips"}}</label>
+      <div class="tt-controls">
+        <input id="{{rootId}}-flips" type="number" name="system.flips.value" value="{{system.flips.value}}" min="0">
+        <span>/</span>
+        <input type="number" name="system.flips.max" value="{{system.flips.max}}" min="0"
+               aria-label="{{localize 'TROUBLESHOOTERS.Director.FlipsMax'}}" data-tooltip>
+      </div>
+    </div>
+    {{/unless}}
+    <label class="tt-track">
+      <span>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}</span>
+      <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
+    </label>
+    {{#if isCast}}
+    <div class="tt-track">
+      <label for="{{rootId}}-points">{{localize "TROUBLESHOOTERS.Cast.StoryPoints"}}</label>
+      <div class="tt-controls">
+        <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="-1" {{disabled (eq system.storyPoints 0)}}
+                aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Minus'}}" data-tooltip><i class="fa-solid fa-minus" inert></i></button>
+        <input id="{{rootId}}-points" type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{storyPointMax}}">
+        <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="1" {{disabled (eq system.storyPoints storyPointMax)}}
+                aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Plus'}}" data-tooltip><i class="fa-solid fa-plus" inert></i></button>
+        <button type="button" class="tt-inline" data-action="storyPointReason"><i class="fa-solid fa-coins" inert></i> {{localize "TROUBLESHOOTERS.StoryPoints.GainOrSpend"}}</button>
+      </div>
+    </div>
+    {{/if}}
+  </div>
+</header>
+{{#if outCold}}<p class="tt-hint tt-warning">{{localize "TROUBLESHOOTERS.Vitality.OutColdSheet"}}</p>{{/if}}
+<nav class="tabs tt-tabs" aria-label="{{localize 'TROUBLESHOOTERS.Sheet.Sections'}}">
+  {{#each tabs}}
+  <button type="button" data-action="tab" data-group="{{group}}" data-tab="{{id}}" class="{{cssClass}}" aria-pressed="{{active}}">
+    <i class="{{icon}}" inert></i> {{localize label}}
+  </button>
+  {{/each}}
+</nav>

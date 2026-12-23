@@ -4,6 +4,7 @@
  * @module story-points
  */
 
+import { paragraphs } from "./chat.mjs";
 import { GAIN_REASONS, SPEND_REASONS, changeStoryPoints } from "./rules/story-points.mjs";
 import { STORY_POINT_MAX, STORY_POINT_START } from "./rules/lists.mjs";
 
@@ -28,50 +29,61 @@ export async function changeStoryPointsFor(actor) {
   const data = await DialogV2.input({
     window: { title: game.i18n.format("TROUBLESHOOTERS.StoryPoints.Title", { name: actor.name }) },
     content,
-    render: (_event, dialog) => {
-      const reason = dialog.element.querySelector("[name='reason']");
-      const amount = dialog.element.querySelector("[name='amount']");
-      const fill = () => amount.value = reason.selectedOptions[0].dataset.amount;
-      reason.addEventListener("change", fill);
-      fill();
-    }
+    render: (_event, dialog) => previewStoryPoints(dialog.element, actor)
   });
   if ( !data?.amount ) return null;
   const [group, id] = data.reason.split(".");
   const change = group === "spend" ? -data.amount : data.amount;
-  const points = changeStoryPoints(actor.system.storyPoints, change);
+  const current = actor.system.storyPoints;
+  const points = changeStoryPoints(current, change);
   if ( points === null ) {
     ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.StoryPoints.NotEnough",
       { name: actor.name, cost: data.amount, points: actor.system.storyPoints }));
     return null;
   }
-  await actor.update({ "system.storyPoints": points });
-  const text = game.i18n.format(`TROUBLESHOOTERS.StoryPoints.Message.${group}`, {
-    name: actor.name, amount: data.amount, points,
+  const amount = Math.abs(points - current);
+  if ( amount ) await actor.update({ "system.storyPoints": points });
+  const event = amount === 1 ? `${group}One` : group;
+  const text = game.i18n.format(`TROUBLESHOOTERS.StoryPoints.Message.${event}`, {
+    name: actor.name, amount, points,
     reason: game.i18n.localize(`TROUBLESHOOTERS.StoryPoints.${group}.${id}`)
   });
-  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${text}</p>` });
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: paragraphs(text) });
 }
 
-/**
- * Adds the Director's Start session button to the Actors sidebar.
- * @param {foundry.applications.sidebar.tabs.ActorDirectory} _app
- * @param {HTMLElement} html
- */
-export function onRenderActorDirectory(_app, html) {
-  const actions = html.querySelector(".header-actions");
-  if ( !game.user.isGM || !actions || actions.querySelector(".tt-session-start") ) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "tt-session-start";
-  button.innerHTML = `<i class="fa-solid fa-hourglass-start" inert></i> <span></span>`;
-  button.querySelector("span").textContent = game.i18n.localize("TROUBLESHOOTERS.StoryPoints.SessionStart");
-  button.addEventListener("click", startSession);
-  actions.append(button);
+/** Keep the balance visible while the player changes the reason or amount. */
+function previewStoryPoints(element, actor) {
+  const reason = element.querySelector("[name='reason']");
+  const amount = element.querySelector("[name='amount']");
+  const ok = element.querySelector("[data-action='ok']");
+  const preview = element.querySelector(".tt-preview");
+  const refresh = () => {
+    const current = actor.system.storyPoints;
+    const cost = amount.valueAsNumber;
+    const points = changeStoryPoints(current, reason.value.startsWith("spend.") ? -cost : cost);
+    const valid = amount.checkValidity();
+    ok.disabled = !valid || (points === null);
+    preview.classList.toggle("tt-warning", ok.disabled);
+    if ( !valid ) {
+      preview.textContent = game.i18n.format("TROUBLESHOOTERS.StoryPoints.EnterAmount", { max: STORY_POINT_MAX });
+    } else if ( points === null ) {
+      preview.textContent = game.i18n.format("TROUBLESHOOTERS.StoryPoints.NotEnough",
+        { name: actor.name, cost, points: current });
+    } else {
+      preview.textContent = game.i18n.format("TROUBLESHOOTERS.StoryPoints.Preview", { current, points, max: STORY_POINT_MAX });
+    }
+  };
+  const fill = () => {
+    amount.value = reason.selectedOptions[0].dataset.amount;
+    refresh();
+  };
+  reason.addEventListener("change", fill);
+  amount.addEventListener("input", refresh);
+  fill();
 }
 
 /** Sets every Cast Character's Story Points to 4, after the Director confirms. */
-async function startSession() {
+export async function startSession() {
   const ok = await DialogV2.confirm({
     window: { title: "TROUBLESHOOTERS.StoryPoints.SessionStart" },
     content: `<p>${game.i18n.format("TROUBLESHOOTERS.StoryPoints.SessionStartConfirm", { points: STORY_POINT_START })}</p>`
@@ -81,5 +93,5 @@ async function startSession() {
     .map(a => ({ _id: a.id, "system.storyPoints": STORY_POINT_START }));
   await Actor.implementation.updateDocuments(updates);
   const text = game.i18n.format("TROUBLESHOOTERS.StoryPoints.SessionStarted", { points: STORY_POINT_START });
-  return ChatMessage.create({ content: `<p>${text}</p>` });
+  return ChatMessage.create({ content: paragraphs(text) });
 }

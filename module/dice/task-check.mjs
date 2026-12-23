@@ -4,10 +4,12 @@
  * @module dice/task-check
  */
 
+import { weaponTagText } from "../apps/options.mjs";
+import { onCardAction } from "../chat.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { BIND_GAIN, FLIP_COST, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
+  KARMA, MODIFIER_CATEGORIES, OPPOSED, evaluateTaskCheck, finalOutcome, flipRoll, karmaEffect, netPips, resolveOpposed
 } from "../rules/task-check.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -23,11 +25,19 @@ const DIFFICULTIES = [
 ];
 
 /** Categories entered as a number of pips; difficulty has its own select. */
-const PIP_INPUTS = ["circumstances", "gearKit", "ability"];
+const PIP_INPUTS = MODIFIER_CATEGORIES.filter(id => id !== "difficulty");
+
+/** Both the live preview and the submitted roll use the same fields. */
+function totalPips(data) {
+  const categories = Object.fromEntries(MODIFIER_CATEGORIES.map(id => [id, Number(data[id]) || 0]));
+  return netPips(categories) + (Math.trunc(data.conditions) || 0);
+}
+
+const signed = value => value > 0 ? `+${value}` : String(value);
 
 /** Pips one category can give, offered as a list so no other value can be entered (p. 81). */
 const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
-  .map(pips => ({ value: String(pips), label: pips > 0 ? `+${pips}` : String(pips) }));
+  .map(pips => ({ value: String(pips), label: signed(pips) }));
 
 /**
  * @typedef {object} StoredCheck  What the chat message keeps in its flags.
@@ -81,15 +91,28 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
     content,
-    ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" }
+    ok: { label: "TROUBLESHOOTERS.Check.Roll", icon: "fa-solid fa-dice-d10" },
+    render: (_event, dialog) => {
+      const preview = dialog.element.querySelector(".tt-preview");
+      const refresh = () => {
+        const pips = totalPips(Object.fromEntries(new FormData(preview.form)));
+        preview.textContent = game.i18n.format("TROUBLESHOOTERS.Check.Preview", { skill, pips: signed(pips) });
+      };
+      preview.form.addEventListener("input", refresh);
+      refresh();
+    }
   });
   if ( !data ) return null;
-  const { conditions = 0, weapon: kitId, ...categories } = data;
-  const kit = kitId && actor.items.get(kitId);
+  // Another client can resolve the attack while this defence dialog is open.
+  if ( defenceOf && (!game.messages.get(defenceOf)?.isContentVisible
+    || game.messages.find(message => message.getFlag("troubleshooters", "defenceOf") === defenceOf)) ) {
+    ui.notifications.warn("TROUBLESHOOTERS.Attack.DefenceClosed", { localize: true });
+    return null;
+  }
+  const kit = data.weapon && actor.items.get(data.weapon);
   if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags, tagIds: [...kit.system.weaponTags] };
   if ( kit && attack ) attack = { ...attack, damage: kit.system.damage };
-  const pips = netPips(Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, Number(value) || 0])))
-    + (Math.trunc(conditions) || 0);
+  const pips = totalPips(data);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
@@ -98,7 +121,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   if ( check.storyPoints && karma ) {
     const points = changeStoryPoints(actor.system.storyPoints, KARMA_GAIN);
     check.karmaPoints = points - actor.system.storyPoints;
-    await actor.update({ "system.storyPoints": points });
+    if ( check.karmaPoints ) await actor.update({ "system.storyPoints": points });
   }
   const nextBadKarma = (kind === CHECK_KINDS.ATTACK) && (karma === KARMA.BAD);
   if ( nextBadKarma !== badKarma ) await actor.setFlag("troubleshooters", "badKarma", nextBadKarma);
@@ -145,11 +168,16 @@ function checkPurpose(kind, attack, attackerName) {
  * @param {HTMLElement} html
  */
 export function onRenderChatMessage(message, html) {
-  html.querySelector("[data-action='compareTaskCheck']")?.addEventListener("click", () => compare(message));
+  if ( !message.isContentVisible || !message.getFlag("troubleshooters", "check") ) return;
+  const compareButton = html.querySelector("[data-action='compareTaskCheck']");
+  if ( compareButton ) {
+    if ( message.whisper.length ) compareButton.remove();
+    else onCardAction(compareButton, message, () => compare(message));
+  }
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck'], [data-action='bindTaskCheck']") ) {
     if ( !message.isOwner ) button.remove();
-    else if ( button.dataset.action === "bindTaskCheck" ) button.addEventListener("click", () => bind(message));
-    else button.addEventListener("click", () => flip(message, button.dataset.paid === "true"));
+    else if ( button.dataset.action === "bindTaskCheck" ) onCardAction(button, message, () => bind(message));
+    else onCardAction(button, message, () => flip(message, button.dataset.paid === "true"));
   }
 }
 
@@ -159,8 +187,11 @@ export function onRenderChatMessage(message, html) {
  */
 async function compare(message) {
   const speakerOf = m => m.speaker.actor ?? m.speaker.alias;
-  const earlier = game.messages.contents.slice(0, game.messages.contents.indexOf(message)).reverse()
-    .find(m => m.getFlag("troubleshooters", "check") && (speakerOf(m) !== speakerOf(message)));
+  // A comparison is public. Never copy a whisper into it, even when the GM can see it.
+  const messages = game.messages.contents;
+  const index = messages.indexOf(message);
+  const earlier = messages.slice(0, Math.max(0, index)).findLast(m => m.isContentVisible && !m.whisper.length
+    && m.getFlag("troubleshooters", "check") && (speakerOf(m) !== speakerOf(message)));
   if ( !earlier ) return ui.notifications.warn("TROUBLESHOOTERS.Opposed.NoPrevious", { localize: true });
   const sides = [earlier, message].map(m => {
     const check = m.getFlag("troubleshooters", "check");
@@ -186,9 +217,10 @@ async function compare(message) {
  */
 async function flip(message, paid) {
   const check = message.getFlag("troubleshooters", "check");
-  if ( !check || check.flipped || check.bind ) return;
+  if ( !check || check.flipped || check.bind || (flipRoll(check.roll) === check.roll) ) return;
   if ( paid ) {
     const actor = ChatMessage.getSpeakerActor(message.speaker);
+    if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
     const points = changeStoryPoints(actor.system.storyPoints, -FLIP_COST);
     if ( points === null ) {
       return ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Check.NotEnoughStoryPoints",
@@ -210,6 +242,7 @@ async function bind(message) {
   const check = message.getFlag("troubleshooters", "check");
   if ( !check || check.bind || !finalOutcome(check).success ) return;
   const actor = ChatMessage.getSpeakerActor(message.speaker);
+  if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
   const points = changeStoryPoints(actor.system.storyPoints, BIND_GAIN);
   const bound = { ...check, bind: true, bindPoints: points - actor.system.storyPoints };
   await actor.update({ "system.storyPoints": points });
@@ -225,7 +258,8 @@ async function renderCard(check) {
   const { karma } = evaluateTaskCheck(check);
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
-    pipsLabel: check.pips > 0 ? `+${check.pips}` : String(check.pips),
+    weaponTags: weaponTagText(check.weapon?.tagIds, check.weapon?.tags),
+    pipsLabel: signed(check.pips),
     success,
     karma,
     karmaCancelled: check.bind && (karma !== karmaEffect(check)),

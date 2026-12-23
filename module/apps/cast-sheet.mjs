@@ -3,6 +3,8 @@
  * @module apps/cast-sheet
  */
 
+import { skillOptions, weaponTagText } from "./options.mjs";
+import CharacterSheet from "./actor-sheet.mjs";
 import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
@@ -11,23 +13,18 @@ import { rollExperienceCheck } from "../dice/experience.mjs";
 import { maxVitality, vitalityAfterMaxChange } from "../rules/vitality.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
-import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { COMBAT_SKILL_IDS, GEAR_KIT_SLOTS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
+import { COMBAT_SKILL_IDS, GEAR_KIT_SLOTS, PLOT_HOOK_IDS } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
 const TEXT_FIELDS = ["languages", "notes"];
 
-const { HandlebarsApplicationMixin } = foundry.applications.api;
-
-export default class CastSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
+export default class CastSheet extends CharacterSheet {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["troubleshooters", "cast-sheet"],
+    classes: ["cast-sheet"],
     position: { width: 680, height: 760 },
-    window: { resizable: true },
-    form: { submitOnChange: true },
     actions: {
-      rollSkill: CastSheet.#onRollSkill, rollPool: CastSheet.#onRollPool,
+      rollSkill: CastSheet.#onRollSkill,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
       rollExperience: CastSheet.#onRollExperience, workOutMaxVitality: CastSheet.#onWorkOutMaxVitality,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
@@ -36,37 +33,41 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
   };
 
   /** @override */
-  static PARTS = {
-    sheet: { template: "systems/troubleshooters/templates/cast-sheet.hbs", scrollable: [""] }
+  static PARTS = this.sheetParts("cast-sheet");
+
+  /** @override */
+  static TABS = {
+    sheet: {
+      initial: "skills",
+      tabs: [
+        { id: "skills", label: "TROUBLESHOOTERS.Cast.Skills", icon: "fa-solid fa-dice-d10" },
+        { id: "items", label: "TROUBLESHOOTERS.Sheet.Items", icon: "fa-solid fa-suitcase" },
+        { id: "notes", label: "TROUBLESHOOTERS.Sheet.Notes", icon: "fa-solid fa-book-open" }
+      ]
+    }
   };
 
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const system = this.document.system;
-    const skills = SKILL_IDS.map(id => ({
-      id, label: game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`), ...system.skills[id]
-    }));
-    skills.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
+    const skills = skillOptions().map(({ value: id, label }) => ({ id, label, ...context.system.skills[id] }));
+    const ticks = skills.filter(skill => skill.tick).length;
     const plotHooks = Object.fromEntries(PLOT_HOOK_IDS.map(id => [id, `TROUBLESHOOTERS.PlotHook.${id}`]));
-    const limits = { skill: SKILL_MAX, storyPoints: STORY_POINT_MAX };
-    const { gearKit: gearKits, ability: abilities, complication: complications } = this.document.itemTypes;
-    for ( const items of [gearKits, abilities, complications] ) items.sort((a, b) => a.sort - b.sort);
+    const { gearKit, ability, complication } = this.document.itemTypes;
+    const byOrder = (a, b) => a.sort - b.sort;
+    const gearKits = gearKit.toSorted(byOrder).map(({ id, name, system }) => ({
+      id, name, system, tags: weaponTagText(system.weaponTags, system.tags)
+    }));
+    const abilities = ability.toSorted(byOrder).map(({ id, name, system }) => ({
+      id, name, system,
+      learning: skills.filter(skill => system.learningSkills.has(skill.id)).map(skill => skill.label).join(", ")
+    }));
+    const complications = complication.toSorted(byOrder);
     const slots = { used: gearKits.filter(kit => kit.system.slotted).length, max: GEAR_KIT_SLOTS };
     slots.over = slots.used > slots.max;
-    return Object.assign(context, { system, skills, plotHooks, limits, textFields: TEXT_FIELDS, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
-      outCold: this.document.statuses.has("outCold"), gearKits, slots, abilities, complications });
-  }
-
-  /**
-   * A clamped value can equal the stored one, so nothing changes and the sheet would keep showing
-   * what was typed. Redraw in that case.
-   * @override
-   */
-  async _processSubmitData(event, form, submitData, options) {
-    const result = await super._processSubmitData(event, form, submitData, options);
-    if ( !result?.updated ) this.render();
-    return result;
+    return Object.assign(context, {
+      skills, ticks, plotHooks, textFields: TEXT_FIELDS, gearKits, slots, abilities, complications
+    });
   }
 
   /**
@@ -80,15 +81,6 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
     const isAttack = COMBAT_SKILL_IDS.includes(id);
     return rollTaskCheck(this.document, { label, skill: this.document.system.skills[id].value, skillId: id,
       kind: isAttack ? CHECK_KINDS.ATTACK : CHECK_KINDS.OTHER, attack: isAttack ? attackOnTarget(null) : null });
-  }
-
-  /**
-   * @this {CastSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
-  static #onRollPool(_event, target) {
-    return rollPool(this.document, target.dataset.kind);
   }
 
   /**
@@ -182,6 +174,8 @@ export default class CastSheet extends HandlebarsApplicationMixin(foundry.applic
    */
   static #onRollGearKitDamage(_event, target) {
     const kit = this.#item(target);
-    return rollPool(this.document, "damage", kit?.system.damage, undefined, { tags: kit?.system.tags });
+    if ( !kit ) return;
+    const { damage, weaponTags, tags } = kit.system;
+    return rollPool(this.document, "damage", damage, undefined, { tags: weaponTagText(weaponTags, tags) });
   }
 }

@@ -3,19 +3,9 @@
  * @module apps/item-sheet
  */
 
+import { systemSheet } from "./document-sheet.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { SKILL_IDS } from "../rules/lists.mjs";
-import { WEAPON_TAG_IDS } from "../rules/weapon-tags.mjs";
-
-/**
- * The weapon tags with an automated effect, as choices for gear kits and Director Characters' attacks.
- * @returns {{value: string, label: string}[]}
- */
-export function weaponTagOptions() {
-  return WEAPON_TAG_IDS.map(id => ({ value: id, label: game.i18n.localize(`TROUBLESHOOTERS.WeaponTag.${id}`) }));
-}
-
-const { HandlebarsApplicationMixin } = foundry.applications.api;
+import { skillOptions, weaponTagOptions } from "./options.mjs";
 
 /** Template of each item type. */
 const TEMPLATES = {
@@ -24,17 +14,16 @@ const TEMPLATES = {
   complication: "systems/troubleshooters/templates/complication-sheet.hbs"
 };
 
-export default class ItemSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2) {
+export default class ItemSheet extends systemSheet(foundry.applications.sheets.ItemSheetV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["troubleshooters", "item-sheet"],
-    position: { width: 420 },
-    form: { submitOnChange: true }
+    classes: ["item-sheet"],
+    position: { width: 420 }
   };
 
   /** @override */
   static PARTS = {
-    sheet: { template: TEMPLATES.gearKit }
+    sheet: { template: TEMPLATES.gearKit, scrollable: [""] }
   };
 
   /** @override */
@@ -47,9 +36,16 @@ export default class ItemSheet extends HandlebarsApplicationMixin(foundry.applic
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const skillOptions = SKILL_IDS.map(id => ({ value: id, label: game.i18n.localize(`TROUBLESHOOTERS.Skill.${id}`) }));
-    skillOptions.sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang));
-    return Object.assign(context, { system: this.document.system, fields: this.document.system.schema.fields,
-      poolMax: POOL_MAX_DICE, skillOptions, weaponTagOptions: weaponTagOptions() });
+    const { type, system } = this.document;
+    if ( type === "ability" ) context.skillOptions = skillOptions();
+    if ( type === "gearKit" ) context.weaponTagOptions = weaponTagOptions();
+    return Object.assign(context, { system, fields: system.schema.fields, poolMax: POOL_MAX_DICE });
+  }
+
+  /** Foundry creates the native select inside the multi-select after rendering. @override */
+  _onRender(context, options) {
+    super._onRender(context, options);
+    const select = this.element.querySelector("multi-select select");
+    if ( select ) select.setAttribute("aria-label", game.i18n.localize("TROUBLESHOOTERS.Ability.LearningSkills"));
   }
 }

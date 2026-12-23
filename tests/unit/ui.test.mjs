@@ -1,0 +1,328 @@
+// @vitest-environment happy-dom
+/* global document */
+import { describe, expect, it, vi } from "vitest";
+import { confirm, create, hbs, input, localize, messages, template, user } from "../helpers/foundry.mjs";
+import { onCardAction } from "../../module/chat.mjs";
+import { SKILL_IDS } from "../../module/rules/lists.mjs";
+
+const { default: CastSheet } = await import("../../module/apps/cast-sheet.mjs");
+const { default: ItemSheet } = await import("../../module/apps/item-sheet.mjs");
+const { default: DirectorSheet } = await import("../../module/apps/director-character-sheet.mjs");
+const { onRenderActorDirectory } = await import("../../module/apps/actor-directory.mjs");
+const { onRenderAttackMessage } = await import("../../module/dice/attack.mjs");
+const { rollExperienceCheck } = await import("../../module/dice/experience.mjs");
+const { changeStoryPointsFor } = await import("../../module/story-points.mjs");
+const { onRenderChatMessage, rollTaskCheck } = await import("../../module/dice/task-check.mjs");
+
+describe("sheet autosave", () => {
+  it.each([CastSheet, DirectorSheet, ItemSheet])("refreshes %s when a bounded edit leaves the document unchanged", async Sheet => {
+    const sheet = new Sheet();
+    sheet.render = vi.fn();
+    sheet.result = {};
+    expect(await sheet._processSubmitData()).toBe(sheet.result);
+    expect(sheet.render).toHaveBeenCalledOnce();
+    sheet.result = { updated: {} };
+    expect(await sheet._processSubmitData()).toBe(sheet.result);
+    expect(sheet.render).toHaveBeenCalledOnce();
+  });
+});
+
+describe("character sheets", () => {
+  it("shows gear tags and skills being learned without reordering embedded documents", async () => {
+    const sheet = new CastSheet();
+    const kit = { id: "sabre", name: "Sabre", sort: 2, system: { weaponTags: new Set(["longReach", "cutting"]), tags: "Rare" } };
+    const gearKit = Object.freeze([kit, { id: "bag", name: "Bag", sort: 1, system: {} }]);
+    const ability = [{ name: "Quick study", system: { learningSkills: new Set(["rangedCombat", "agility"]), ticks: 3, cost: 5 } }];
+    sheet.document = {
+      type: "cast", statuses: new Set(), itemTypes: { gearKit, ability, complication: [] },
+      system: { skills: Object.fromEntries(SKILL_IDS.map(id => [id, { value: 15 }])) }
+    };
+    const part = CastSheet.PARTS.sheet;
+    const partials = Object.fromEntries(part.templates.map(path => [path, template(path)]));
+    const form = document.createElement("form");
+    form.innerHTML = hbs.compile(template(part.template))(await sheet._prepareContext(), { partials });
+    expect(form.querySelector(".tt-kit-name").textContent).toBe("Bag");
+    expect(form.querySelector(".tt-kit-tags").textContent).toBe("Cutting, Long Reach, Rare");
+    expect(form.querySelector(".tt-learning").textContent).toBe("Agility, Ranged Combat");
+    expect(form.querySelector('[aria-label="Edit Sabre"]').dataset.action).toBe("editItem");
+    expect(form.textContent).toContain("3/5 ticks");
+  });
+
+  it.each([["cast", CastSheet], ["directorCharacter", DirectorSheet]])("renders navigable read-only pages for %s", async (type, Sheet) => {
+    const sheet = new Sheet();
+    sheet.document = {
+      type, statuses: new Set(["outCold"]), itemTypes: { gearKit: [], ability: [], complication: [] },
+      system: {
+        storyPoints: 12, skills: type === "cast" ? Object.fromEntries(SKILL_IDS.map(id => [id, { value: 15 }])) : [],
+        schema: { fields: { attacks: { element: { fields: {} } } } }
+      }
+    };
+    const part = Sheet.PARTS.sheet;
+    const partials = Object.fromEntries(part.templates.map(path => [path, template(path)]));
+    const form = sheet.element = document.createElement("form");
+    form.innerHTML = hbs.compile(template(part.template))(await sheet._prepareContext(), { partials });
+    expect(form.querySelector('[data-kind="recovery"]').disabled).toBe(true);
+    if ( type === "cast" ) {
+      expect(form.querySelectorAll('[data-action="rollSkill"]')).toHaveLength(SKILL_IDS.length);
+      expect(form.querySelector('[data-step="1"]').disabled).toBe(true);
+    }
+    sheet._toggleDisabled(true);
+    expect(form.querySelector('[name="name"]').disabled).toBe(true);
+    expect(form.querySelector('[data-kind="damage"]').disabled).toBe(true);
+    for ( const { id } of Sheet.TABS.sheet.tabs ) {
+      expect(form.querySelector(`button[data-tab="${id}"]`).disabled).toBe(false);
+      expect(form.querySelector(`.tab[data-tab="${id}"]`)).toBeTruthy();
+    }
+  });
+});
+
+describe("Director tools", () => {
+  it("adds the two directory buttons once and only for the GM", () => {
+    const html = document.createElement("div");
+    html.innerHTML = '<header class="header-actions"></header>';
+    onRenderActorDirectory(null, html);
+    expect(html.querySelectorAll("button")).toHaveLength(0);
+    user.isGM = true;
+    onRenderActorDirectory(null, html);
+    onRenderActorDirectory(null, html);
+    expect(html.querySelectorAll("button")).toHaveLength(2);
+  });
+
+  it("only deletes the confirmed row, even if another editor changes the list", async () => {
+    const warn = vi.fn();
+    vi.stubGlobal("ui", { notifications: { warn } });
+    const row = { name: "Pistol" };
+    const actor = { system: { attacks: [row] }, update: vi.fn() };
+    const remove = () => DirectorSheet.DEFAULT_OPTIONS.actions.deleteRow.call({ document: actor }, null,
+      { dataset: { list: "attacks", index: "0" } });
+    confirm.mockResolvedValueOnce(false);
+    await remove();
+    expect(actor.update).not.toHaveBeenCalled();
+    confirm.mockImplementationOnce(() => {
+      actor.system.attacks.unshift({ name: "New attack" });
+      return true;
+    });
+    await remove();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(actor.update).not.toHaveBeenCalled();
+    confirm.mockResolvedValueOnce(true);
+    await remove();
+    expect(actor.update).toHaveBeenCalledWith({ "system.attacks": [row] });
+  });
+});
+
+describe("Story Points", () => {
+  it("posts the actual gain after the cap, escaping the character's name", async () => {
+    input.mockResolvedValueOnce({ reason: "gain.captured", amount: 9 });
+    const actor = { name: "A & B", system: { storyPoints: 11 }, update: vi.fn() };
+    await changeStoryPointsFor(actor);
+    expect(actor.update).toHaveBeenCalledWith({ "system.storyPoints": 12 });
+    expect(create.mock.calls[0][0].content).toContain("A &amp; B gains 1 Story Point");
+  });
+
+  it("keeps an unaffordable cost open and lets the user correct it", async () => {
+    input.mockImplementationOnce(({ content, render }) => {
+      const element = document.createElement("form");
+      element.innerHTML = content + '<button data-action="ok"></button>';
+      render(null, { element });
+      const reason = element.querySelector("select");
+      const amount = element.querySelector("input");
+      const ok = element.querySelector("button");
+      reason.value = "spend.major";
+      reason.dispatchEvent(new Event("change"));
+      expect(ok.disabled).toBe(true);
+      amount.value = "1";
+      amount.dispatchEvent(new Event("input"));
+      expect(ok.disabled).toBe(false);
+      expect(element.querySelector("output").textContent).toContain("1 → 0");
+      return null;
+    });
+    const actor = { name: "Sam", system: { storyPoints: 1 }, update: vi.fn() };
+    await changeStoryPointsFor(actor);
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("experience checks", () => {
+  function character(tick) {
+    const skills = Object.fromEntries(SKILL_IDS.map(id => [id, { tick: id === tick, value: 15 }]));
+    return { name: "Sam", system: { skills }, update: vi.fn() };
+  }
+
+  function show({ content, render }) {
+    const element = document.createElement("form");
+    element.innerHTML = content;
+    render(null, { element });
+    const skill = element.querySelector('[name="skill"]');
+    const source = element.querySelector('[name="source"]');
+    const choose = value => {
+      source.value = value;
+      source.dispatchEvent(new Event("change"));
+    };
+    return { source, skill, choose, preview: element.querySelector("output") };
+  }
+
+  it("only offers free checks with no ticks and leaves a cancelled check alone", async () => {
+    const actor = character();
+    input.mockImplementationOnce(dialog => {
+      const { source, skill, preview } = show(dialog);
+      expect(source.options).toHaveLength(1);
+      expect(source.value).toBe("free");
+      expect(skill.options).toHaveLength(SKILL_IDS.length);
+      expect(preview.textContent).toBe(localize("TROUBLESHOOTERS.Experience.FreeHint"));
+      return null;
+    });
+    await rollExperienceCheck(actor);
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("returns to the marked skill after a free choice and consumes the tick even without a rise", async () => {
+    const actor = character("vehicles");
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 10 }; } });
+    input.mockImplementationOnce(dialog => {
+      const { source, skill, choose, preview } = show(dialog);
+      expect(skill.value).toBe("vehicles");
+      expect([...skill.options].filter(o => !o.disabled)).toHaveLength(1);
+      choose("free");
+      expect([...skill.options].every(o => !o.disabled && !o.hidden)).toBe(true);
+      skill.value = "agility";
+      choose("tick");
+      expect(skill.value).toBe("vehicles");
+      expect(preview.textContent).toBe(localize("TROUBLESHOOTERS.Experience.SpendHint"));
+      return { skill: skill.value, source: source.value };
+    });
+    await rollExperienceCheck(actor);
+    expect(actor.update).toHaveBeenCalledWith({ "system.skills.vehicles.value": 15, "system.skills.vehicles.tick": false });
+    expect(create.mock.calls[0][0].rolls).toHaveLength(1);
+  });
+
+  it("uses the current value for a free check and leaves a marked skill ticked", async () => {
+    const actor = character("agility");
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    const results = [25, 4];
+    vi.stubGlobal("Roll", class { evaluate() { return { total: results.shift() }; } });
+    input.mockImplementationOnce(() => {
+      actor.system.skills = { agility: { tick: true, value: 25 } };
+      return { skill: "agility", source: "free" };
+    });
+    await rollExperienceCheck(actor);
+    expect(actor.update).toHaveBeenCalledWith({ "system.skills.agility.value": 29 });
+    expect(create.mock.calls[0][0].content).toContain("Max Vitality");
+  });
+
+  it("stops if another editor cleared the tick while the dialog was open", async () => {
+    const actor = character("vehicles");
+    const warn = vi.fn();
+    vi.stubGlobal("ui", { notifications: { warn } });
+    input.mockImplementationOnce(() => {
+      actor.system.skills = { vehicles: { value: 15, tick: false } };
+      return { skill: "vehicles", source: "tick" };
+    });
+    await rollExperienceCheck(actor);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(actor.update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("task checks and chat", () => {
+  it("uses the previewed pips on the roll and reports Karma at the cap", async () => {
+    const actor = { type: "cast", statuses: new Set(["stunned"]), system: { storyPoints: 12 }, getFlag: vi.fn() };
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 22 }; } });
+    input.mockImplementationOnce(({ content, render }) => {
+      const element = document.createElement("form");
+      element.innerHTML = content;
+      const difficulty = element.querySelector('[name="difficulty"]');
+      expect(difficulty.querySelector("[selected]").value).toBe("0");
+      difficulty.value = "0";
+      render(null, { element });
+      const preview = element.querySelector("output");
+      expect(preview.textContent).toContain("Net pips -2");
+      difficulty.value = "5";
+      element.dispatchEvent(new Event("input"));
+      expect(preview.textContent).toContain("Net pips +3");
+      return Object.fromEntries(new FormData(element));
+    });
+    await rollTaskCheck(actor, { label: "Agility", skill: 65 });
+    const card = create.mock.calls[0][0];
+    expect(card.flags.troubleshooters.check.pips).toBe(3);
+    expect(card.content).toContain(localize("TROUBLESHOOTERS.Check.KarmaAtCap"));
+    expect(card.content).not.toContain("+1 Story Point");
+  });
+
+  it("displays automated tags and escaped notes without changing the stored weapon", async () => {
+    const kit = { id: "sabre", name: "Sabre", system: { damage: 3, weaponTags: new Set(["cutting", "longReach"]), tags: "<rare>" } };
+    const actor = {
+      type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [kit] }, items: new Map([[kit.id, kit]])
+    };
+    vi.stubGlobal("CONFIG", { sounds: {} });
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 41 }; } });
+    input.mockResolvedValueOnce({ weapon: kit.id, difficulty: "0" });
+    await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65 });
+    const card = create.mock.calls[0][0];
+    expect(card.content).toContain("Cutting, Long Reach, &lt;rare&gt;");
+    expect(card.flags.troubleshooters.check.weapon).toEqual({
+      name: kit.name, damage: 3, tags: "<rare>", tagIds: ["cutting", "longReach"]
+    });
+  });
+
+  it("skips private checks when choosing the last public opponent", async () => {
+    const check = { roll: 23, skill: 60, label: "Charm" };
+    const message = alias => ({ isContentVisible: true, speaker: { alias }, whisper: [], getFlag: () => check });
+    const current = message("Alex");
+    messages.contents = [message("Sam"), { ...message("Lee"), whisper: ["gm"] }, current];
+    const html = document.createElement("div");
+    html.innerHTML = '<button data-action="compareTaskCheck"></button>';
+    onRenderChatMessage(current, html);
+    html.querySelector("button").click();
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0].content).toContain("Sam");
+    expect(create.mock.calls[0][0].content).not.toContain("Lee");
+  });
+
+  it("settles both sides on damage and waits for the applied reroll before offering Recovery", () => {
+    const attack = { target: "token", name: "Sam", defences: ["melee"] };
+    const card = (id, flags) => ({
+      id, flags: { troubleshooters: flags }, getFlag: (_scope, key) => flags[key],
+      isContentVisible: true, isOwner: true, speaker: { alias: "Lee" }
+    });
+    const hit = card("hit", { check: { roll: 47, skill: 65, attack } });
+    const defence = card("defence", { defenceOf: "hit", check: { roll: 22, skill: 45 } });
+    messages.get.mockReturnValue(hit);
+    messages.contents = [hit, defence, card("damage", { pool: { target: { attackId: "hit" }, rerolled: true } })];
+    vi.stubGlobal("fromUuidSync", () => ({ actor: { isOwner: true, statuses: new Set() } }));
+    const render = message => {
+      const html = document.createElement("div");
+      html.innerHTML = '<div class="message-content"><button data-action="flipTaskCheck"></button></div>';
+      onRenderAttackMessage(message, html);
+      return html;
+    };
+    expect(render(hit).querySelector("button")).toBeNull();
+    expect(render(defence).querySelector("button")).toBeNull();
+    messages.contents.push(card("reroll", { pool: { target: { attackId: "hit" }, applied: true } }));
+    expect(render(defence).querySelector("button").textContent).toBe(localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
+  });
+
+  it("blocks competing clicks on one message until the action finishes", async () => {
+    const message = {};
+    const first = document.createElement("button");
+    const second = document.createElement("button");
+    const pending = Promise.withResolvers();
+    const competing = vi.fn();
+    onCardAction(first, message, () => pending.promise);
+    onCardAction(second, message, competing);
+    first.click();
+    second.click();
+    expect(first.disabled).toBe(true);
+    expect(competing).not.toHaveBeenCalled();
+    pending.resolve(null);
+    await pending.promise;
+    expect(first.disabled).toBe(false);
+    second.click();
+    expect(competing).toHaveBeenCalledOnce();
+  });
+});

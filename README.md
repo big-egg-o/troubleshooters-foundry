@@ -1,7 +1,7 @@
 # The Troubleshooters for Foundry VTT
 
 An unofficial, fan-made game system for playing The Troubleshooters in Foundry Virtual Tabletop
-**V14**. It is in early development.
+**V14**, tested on build **371**.
 
 The rules are not included: you need your own copy of The Troubleshooters core rulebook to play.
 
@@ -12,6 +12,32 @@ In Foundry's Setup screen, open Game Systems, choose Install System and paste th
 ```
 https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/system.json
 ```
+
+## At the table
+
+* **Cast Characters** open on Skills. Click a skill name to roll, edit the number to change it,
+  or tick the box to mark experience. The number beside Experience check counts marked skills.
+  Gear & Traits holds gear kits, abilities and complications. Details & Notes holds plot hooks,
+  languages and notes.
+* **Experience checks** list marked skills when spending a tick. Choose Free improvement
+  or reward to roll for any skill and keep existing ticks. With no marks, only the free
+  option is available.
+* **Gear & Traits** shows selected weapon tags and the skills used to learn each unfinished
+  Ability. Check the weapon tags that should apply automatically. Use Other tags for notes.
+* **Director Characters** open on Skills & Attacks. Click the die beside an attack to make
+  the check, or the burst icon to roll damage directly. Leave Defence blank for a character
+  who cannot defend. A blank Initiative uses the Basic Skill.
+* **Combat** links the attack, defence and damage cards when you target one token before
+  attacking. The defender can expand **Which skill applies?** before choosing a defence.
+  On a hit, the damage button shows the dice after weapon bonuses when the amount is known.
+  The target's owner can review the Vitality change and any available Conditions before
+  choosing how to take the hit. If there is no choice, the result applies immediately.
+* **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
+  or spend to preview the new balance and post the reason to chat.
+* **Directors** can start a session or post a challenge outcome from the Actors sidebar.
+  Starting a session resets Story Points for all Cast Characters after confirmation.
+
+The sheets save changes as you edit. After updating the system, reload any open game tabs.
 
 ## Fan content notice
 
@@ -32,7 +58,9 @@ permitted by the Helmgast Fan Content Policy.
 Needs Node.js 24.22.3 or newer within Node 24.
 
 ```bash
-npm install
-npm run check      # lint and unit tests
+npm ci
+npm run check      # lint, rules, sheets, chat, translations and installer tests
 npm run foundry    # start a local dev Foundry (see scripts/dev-foundry.mjs)
 ```
+
+See `docs/design.md` in the source repository for design decisions, Foundry checks and release steps.

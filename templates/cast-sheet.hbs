@@ -1,140 +1,118 @@
 <div class="tt-sheet scrollable">
-  <header class="tt-header">
-    <img class="tt-portrait" src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img">
-    <div class="tt-identity">
-      <input class="tt-name" type="text" name="name" value="{{document.name}}"
-             placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
-      <div class="tt-tracks">
-        <label>{{localize "TROUBLESHOOTERS.Cast.VitalityCurrentMax"}}
-          <input type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0">
-          <span>/</span>
-          <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
-                 aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
-          <button type="button" class="tt-inline" data-action="workOutMaxVitality"
-                  data-tooltip="TROUBLESHOOTERS.Cast.WorkOutMaxVitality"><i class="fa-solid fa-calculator" inert></i> {{localize "TROUBLESHOOTERS.Cast.CalculateMax"}}</button>
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
-          <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Cast.StoryPoints"}}
-          <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="-1"
-                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Minus'}}" data-tooltip><i class="fa-solid fa-minus" inert></i></button>
-          <input type="number" name="system.storyPoints" value="{{system.storyPoints}}" min="0" max="{{limits.storyPoints}}">
-          <button type="button" class="tt-icon" data-action="stepStoryPoints" data-step="1"
-                  aria-label="{{localize 'TROUBLESHOOTERS.StoryPoints.Plus'}}" data-tooltip><i class="fa-solid fa-plus" inert></i></button>
-          <button type="button" class="tt-inline" data-action="storyPointReason"><i class="fa-solid fa-coins" inert></i> {{localize "TROUBLESHOOTERS.StoryPoints.GainOrSpend"}}</button>
-        </label>
-      </div>
-      {{#if outCold}}<p class="tt-hint tt-warning">{{localize "TROUBLESHOOTERS.Vitality.OutColdSheet"}}</p>{{/if}}
-      <div class="tt-pools">
-        {{#each poolKinds}}
-        <button type="button" data-action="rollPool" data-kind="{{this}}" {{#if (and @root.outCold (eq this "recovery"))}}disabled{{/if}}>
-          <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
-        </button>
-        {{/each}}
-      </div>
-    </div>
-  </header>
+  {{> "systems/troubleshooters/templates/actor-header.hbs"}}
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
-    <p class="tt-hint">{{localize "TROUBLESHOOTERS.Cast.TickHint"}}</p>
-    <button type="button" class="tt-experience" data-action="rollExperience">
-      <i class="fa-solid fa-dice-d10" inert></i> {{localize "TROUBLESHOOTERS.Experience.Button"}}
-    </button>
+  <div class="tab {{tabs.skills.cssClass}}" data-group="sheet" data-tab="skills">
+    <div class="tt-section-title">
+      <p class="tt-hint">{{localize "TROUBLESHOOTERS.Cast.TickHint"}}</p>
+      <button type="button" data-action="rollExperience">
+        <i class="fa-solid fa-dice-d10" inert></i> {{localize "TROUBLESHOOTERS.Experience.Button" ticks=ticks}}
+      </button>
+    </div>
     <ul class="tt-skills">
       {{#each skills}}
       <li class="tt-skill">
         <button type="button" class="tt-skill-name" data-action="rollSkill" data-skill="{{id}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}">{{label}}</button>
-        <input type="number" name="system.skills.{{id}}.value" value="{{value}}" min="0" max="{{@root.limits.skill}}" aria-label="{{label}}">
+                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}"><i class="fa-solid fa-dice-d10" inert></i> {{label}}</button>
+        <input type="number" name="system.skills.{{id}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}" aria-label="{{label}}">
         <input type="checkbox" name="system.skills.{{id}}.tick" {{checked tick}}
                aria-label="{{localize 'TROUBLESHOOTERS.Cast.Tick' skill=label}}">
       </li>
       {{/each}}
     </ul>
-  </section>
+  </div>
 
-  <section class="tt-section tt-hooks">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.PlotHooks"}}</h3>
-    <select name="system.plotHooks.first" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHooks'}}">
-      {{selectOptions plotHooks selected=system.plotHooks.first localize=true blank=""}}
-    </select>
-    <select name="system.plotHooks.second" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHooks'}}">
-      {{selectOptions plotHooks selected=system.plotHooks.second localize=true blank=""}}
-    </select>
-  </section>
+  <div class="tab {{tabs.items.cssClass}}" data-group="sheet" data-tab="items">
+    <section class="tt-section">
+      <div class="tt-section-title">
+        <h3>{{localize "TROUBLESHOOTERS.Cast.gearKits"}}</h3>
+        <button type="button" data-action="addItem" data-type="gearKit">
+          <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.GearKit.Add"}}
+        </button>
+      </div>
+      <p class="tt-hint{{#if slots.over}} tt-warning{{/if}}">{{localize "TROUBLESHOOTERS.GearKit.SlotCount" used=slots.used max=slots.max}}</p>
+      <ol class="tt-rows">
+        {{#each gearKits}}
+        <li class="tt-row" data-item-id="{{id}}">
+          <input type="checkbox" data-action="slotGearKit" {{checked system.slotted}}
+                 aria-label="{{localize 'TROUBLESHOOTERS.GearKit.SlottedName' kit=name}}" data-tooltip>
+          <span class="tt-kit-name">{{name}}</span>
+          <span>{{localize "TROUBLESHOOTERS.GearKit.CostShort" points=system.storyPoints}}</span>
+          {{#if system.damage}}
+          <button type="button" class="tt-inline" data-action="rollGearKitDamage"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}" data-tooltip>
+            <i class="fa-solid fa-burst" inert></i> {{localize "TROUBLESHOOTERS.GearKit.DamageShort" dice=system.damage}}</button>
+          {{/if}}
+          <button type="button" class="tt-icon" data-action="editItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+          <button type="button" class="tt-icon" data-action="deleteItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+          {{#if tags}}<p class="tt-hint tt-kit-tags">{{tags}}</p>{{/if}}
+        </li>
+        {{/each}}
+      </ol>
+    </section>
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.gearKits"}}</h3>
-    <p class="tt-hint{{#if slots.over}} tt-warning{{/if}}">{{localize "TROUBLESHOOTERS.GearKit.SlotCount" used=slots.used max=slots.max}}</p>
-    <ol class="tt-rows">
-      {{#each gearKits}}
-      <li class="tt-row" data-item-id="{{id}}">
-        <input type="checkbox" data-action="slotGearKit" {{checked system.slotted}}
-               aria-label="{{localize 'TROUBLESHOOTERS.GearKit.SlottedName' kit=name}}" data-tooltip>
-        <span class="tt-kit-name">{{name}}</span>
-        <span>{{localize "TROUBLESHOOTERS.GearKit.CostShort" points=system.storyPoints}}</span>
-        {{#if system.damage}}
-        <button type="button" class="tt-inline" data-action="rollGearKitDamage"
-                aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}" data-tooltip>
-          <i class="fa-solid fa-burst" inert></i> {{localize "TROUBLESHOOTERS.GearKit.DamageShort" dice=system.damage}}</button>
-        {{/if}}
-        <button type="button" class="tt-icon" data-action="editItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.GearKit.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-        <button type="button" class="tt-icon" data-action="deleteItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
-        {{#if system.tags}}<p class="tt-hint tt-kit-tags">{{system.tags}}</p>{{/if}}
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" data-action="addItem" data-type="gearKit">
-      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.GearKit.Add"}}
-    </button>
-  </section>
+    <section class="tt-section">
+      <div class="tt-section-title">
+        <h3>{{localize "TROUBLESHOOTERS.Cast.abilities"}}</h3>
+        <button type="button" data-action="addItem" data-type="ability">
+          <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Ability.Add"}}
+        </button>
+      </div>
+      <ol class="tt-rows">
+        {{#each abilities}}
+        <li class="tt-row" data-item-id="{{id}}">
+          <span class="tt-kit-name">{{name}}</span>
+          <span>{{localize "TROUBLESHOOTERS.Ability.TierShort" tier=system.tier}}</span>
+          {{#if system.learned}}<span class="tt-learned"><i class="fa-solid fa-check" inert></i> {{localize "TROUBLESHOOTERS.Ability.Learned"}}</span>
+          {{else}}<span>{{localize "TROUBLESHOOTERS.Ability.TicksShort" ticks=system.ticks cost=system.cost}}</span>{{/if}}
+          <button type="button" class="tt-icon" data-action="editItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+          <button type="button" class="tt-icon" data-action="deleteItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+          {{#if (and learning (not system.learned))}}<p class="tt-hint tt-learning">{{learning}}</p>{{/if}}
+        </li>
+        {{/each}}
+      </ol>
+    </section>
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.abilities"}}</h3>
-    <ol class="tt-rows">
-      {{#each abilities}}
-      <li class="tt-row" data-item-id="{{id}}">
-        <span class="tt-kit-name">{{name}}</span>
-        <span>{{localize "TROUBLESHOOTERS.Ability.TierShort" tier=system.tier}}</span>
-        {{#unless system.learned}}<span>{{localize "TROUBLESHOOTERS.Ability.TicksShort" ticks=system.ticks cost=system.cost}}</span>{{/unless}}
-        <button type="button" class="tt-icon" data-action="editItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.Ability.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-        <button type="button" class="tt-icon" data-action="deleteItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" data-action="addItem" data-type="ability">
-      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Ability.Add"}}
-    </button>
-  </section>
+    <section class="tt-section">
+      <div class="tt-section-title">
+        <h3>{{localize "TROUBLESHOOTERS.Cast.complications"}}</h3>
+        <button type="button" data-action="addItem" data-type="complication">
+          <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Complication.Add"}}
+        </button>
+      </div>
+      <ol class="tt-rows">
+        {{#each complications}}
+        <li class="tt-row" data-item-id="{{id}}">
+          <span class="tt-kit-name">{{name}}</span>
+          <button type="button" class="tt-icon" data-action="editItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.EditItem' name=name}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
+          <button type="button" class="tt-icon" data-action="deleteItem"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DeleteItem' name=name}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
+        </li>
+        {{/each}}
+      </ol>
+    </section>
+  </div>
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.complications"}}</h3>
-    <ol class="tt-rows">
-      {{#each complications}}
-      <li class="tt-row" data-item-id="{{id}}">
-        <span class="tt-kit-name">{{name}}</span>
-        <button type="button" class="tt-icon" data-action="editItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.Complication.Edit'}}" data-tooltip><i class="fa-solid fa-pen" inert></i></button>
-        <button type="button" class="tt-icon" data-action="deleteItem"
-                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}" data-tooltip><i class="fa-solid fa-trash" inert></i></button>
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" data-action="addItem" data-type="complication">
-      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Complication.Add"}}
-    </button>
-  </section>
+  <div class="tab {{tabs.notes.cssClass}}" data-group="sheet" data-tab="notes">
+    <section class="tt-section tt-hooks">
+      <h3>{{localize "TROUBLESHOOTERS.Cast.PlotHooks"}}</h3>
+      <select name="system.plotHooks.first" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHook' number=1}}">
+        {{selectOptions plotHooks selected=system.plotHooks.first localize=true blank=""}}
+      </select>
+      <select name="system.plotHooks.second" aria-label="{{localize 'TROUBLESHOOTERS.Cast.PlotHook' number=2}}">
+        {{selectOptions plotHooks selected=system.plotHooks.second localize=true blank=""}}
+      </select>
+    </section>
 
-  {{#each textFields}}
-  <section class="tt-section">
-    <h3><label for="{{@root.rootId}}-{{this}}">{{localize (concat "TROUBLESHOOTERS.Cast." this)}}</label></h3>
-    <textarea id="{{@root.rootId}}-{{this}}" name="system.{{this}}" rows="4">{{lookup @root.system this}}</textarea>
-  </section>
-  {{/each}}
+    {{#each textFields}}
+    <section class="tt-section">
+      <h3><label for="{{@root.rootId}}-{{this}}">{{localize (concat "TROUBLESHOOTERS.Cast." this)}}</label></h3>
+      <textarea id="{{@root.rootId}}-{{this}}" name="system.{{this}}" rows="4">{{lookup @root.system this}}</textarea>
+    </section>
+    {{/each}}
+  </div>
 </div>

@@ -18,11 +18,11 @@ const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: S
  * @param {number} [dice]    Number of dice.
  * @param {{uuid: string, name: string, reroll?: boolean, attackId?: string}} [target]  Token the roll is for, from an
  *   attack; reroll marks damage from a hit with Good Karma, which may be rolled again once (p. 95).
- * @param {{tags?: string, bonus?: number}} [weapon]  Tags of the weapon the damage is rolled for, and the dice its
- *   tags added; both are shown on the card.
+ * @param {{tags?: string, bonus?: number, soakFor?: {roll: string, actor: string}}} [details]
+ *   Damage shows the weapon tags and bonus. Soak identifies the damage roll and actor it resolves.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollPool(actor, kind, dice, target, { tags, bonus } = {}) {
+export async function rollPool(actor, kind, dice, target, { tags, bonus, soakFor } = {}) {
   if ( !dice ) {
     const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, {
       choices: DICE_CHOICES,
@@ -39,9 +39,10 @@ export async function rollPool(actor, kind, dice, target, { tags, bonus } = {}) 
     dice = Number(data.dice);
   }
   const roll = await new Roll(poolFormula(kind, dice)).evaluate();
+  const pool = { kind, dice, points: roll.total, target, soakFor, tags: tags || undefined, bonus: bonus || undefined };
   return roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice }),
-    flags: { troubleshooters: { pool: { kind, dice, points: roll.total, target, tags: tags || undefined, bonus: bonus || undefined } } }
+    flags: { troubleshooters: { pool } }
   });
 }

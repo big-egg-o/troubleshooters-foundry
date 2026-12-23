@@ -6,6 +6,7 @@
  * @module documents/combat
  */
 
+import { paragraphs } from "../chat.mjs";
 import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import { KARMA, evaluateTaskCheck, initiativeFromCheck } from "../rules/task-check.mjs";
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
@@ -60,8 +61,11 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         // Karma on the initiative check gives a Story Point like any task check (p. 83).
         const actor = combatant.actor;
         if ( (actor.type === "cast") && karma ) {
-          await actor.update({ "system.storyPoints": changeStoryPoints(actor.system.storyPoints, KARMA_GAIN) });
-          message.flavor += ` ${game.i18n.localize("TROUBLESHOOTERS.Check.KarmaStoryPoint")}`;
+          const current = actor.system.storyPoints;
+          const points = changeStoryPoints(current, KARMA_GAIN);
+          if ( points > current ) await actor.update({ "system.storyPoints": points });
+          message.flavor += " " + game.i18n.localize(points > current
+            ? "TROUBLESHOOTERS.Check.KarmaStoryPoint" : "TROUBLESHOOTERS.Check.KarmaAtCap");
         }
       }
       else {
@@ -115,5 +119,5 @@ async function healAfterFight(actors) {
     if ( value < max ) await actor.update({ "system.vitality.value": max });
     lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.${peril ? "HealedPeril" : "Healed"}`, { name: actor.name, max }));
   }
-  if ( lines.length ) await ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
+  if ( lines.length ) await ChatMessage.create({ content: paragraphs(...lines) });
 }
