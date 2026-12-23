@@ -1,117 +1,89 @@
 <div class="tt-sheet scrollable">
-  <header class="tt-header">
-    <img class="tt-portrait" src="{{document.img}}" alt="{{document.name}}" data-action="editImage" data-edit="img">
-    <div class="tt-identity">
-      <input class="tt-name" type="text" name="name" value="{{document.name}}"
-             placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
-      <div class="tt-tracks">
-        <label>{{localize "TROUBLESHOOTERS.Director.KindLabel"}}
-          <select name="system.kind">
-            {{selectOptions kinds selected=system.kind localize=true blank=(localize "TROUBLESHOOTERS.Director.Kind.none")}}
-          </select>
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Cast.VitalityCurrentMax"}}
-          <input type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0">
-          <span>/</span>
-          <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
-                 aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}">
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Director.FlipsCurrentMax"}}
-          <input type="number" name="system.flips.value" value="{{system.flips.value}}" min="0">
-          <span>/</span>
-          <input type="number" name="system.flips.max" value="{{system.flips.max}}" min="0"
-                 aria-label="{{localize 'TROUBLESHOOTERS.Director.FlipsMax'}}">
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Vitality.Protection"}}
-          <input type="number" name="system.protection" value="{{system.protection}}" min="0" max="{{poolMax}}">
-        </label>
-      </div>
-      {{#if outCold}}<p class="tt-hint tt-warning">{{localize "TROUBLESHOOTERS.Vitality.OutColdSheet"}}</p>{{/if}}
-      <div class="tt-pools">
-        {{#each poolKinds}}
-        <button type="button" data-action="rollPool" data-kind="{{this}}" {{#if (and @root.outCold (eq this "recovery"))}}disabled{{/if}}>
-          <i class="fa-solid fa-dice-d6" inert></i> {{localize (concat "TROUBLESHOOTERS.Pool." this)}}
-        </button>
+  {{> "systems/troubleshooters/templates/actor-header.hbs"}}
+
+  <div class="tab {{tabs.scores.cssClass}}" data-group="sheet" data-tab="scores">
+    <section class="tt-section">
+      <ul class="tt-skills">
+        {{#each scores}}
+        <li class="tt-skill">
+          <button type="button" class="tt-skill-name" data-action="rollScore" data-score="{{id}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}"
+                  {{disabled (not canRoll)}}><i class="fa-solid fa-dice-d10" inert></i> {{label}}</button>
+          <input type="number" name="system.{{id}}" value="{{value}}" min="0" max="{{@root.skillMax}}" aria-label="{{label}}">
+        </li>
         {{/each}}
+        <li><label class="tt-skill">{{localize "TROUBLESHOOTERS.Director.initiative"}}
+          <input type="number" name="system.initiative" value="{{system.initiative}}" min="0">
+        </label></li>
+      </ul>
+      <p class="tt-hint">{{localize "TROUBLESHOOTERS.Director.DefenceHint"}}</p>
+      <p class="tt-hint">{{localize "TROUBLESHOOTERS.Director.InitiativeHint"}}</p>
+    </section>
+
+    <section class="tt-section">
+      <div class="tt-section-title">
+        <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
+        <button type="button" data-action="addRow" data-list="skills">
+          <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddSkill"}}
+        </button>
       </div>
-    </div>
-  </header>
+      <ol class="tt-rows">
+        {{#each system.skills}}
+        <li class="tt-row">
+          <button type="button" class="tt-icon" data-tooltip data-action="rollRow" data-list="skills" data-index="{{@index}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d10" inert></i></button>
+          <input type="text" name="system.skills.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
+          <input type="number" name="system.skills.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
+                 aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
+          <button type="button" class="tt-icon" data-tooltip data-action="deleteRow" data-list="skills" data-index="{{@index}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
+        </li>
+        {{/each}}
+      </ol>
+    </section>
 
-  <section class="tt-section">
-    <ul class="tt-skills">
-      {{#each scores}}
-      <li class="tt-skill">
-        <button type="button" class="tt-skill-name" data-action="rollScore" data-score="{{id}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=label}}"
-                {{disabled (not canRoll)}}>{{label}}</button>
-        <input type="number" name="system.{{id}}" value="{{value}}" min="0" max="{{@root.skillMax}}" aria-label="{{label}}">
-      </li>
-      {{/each}}
-    </ul>
-    <p class="tt-hint">{{localize "TROUBLESHOOTERS.Director.DefenceHint"}}</p>
-    <label class="tt-skill">{{localize "TROUBLESHOOTERS.Director.initiative"}}
-      <input type="number" name="system.initiative" value="{{system.initiative}}" min="0">
-    </label>
-    <p class="tt-hint">{{localize "TROUBLESHOOTERS.Director.InitiativeHint"}}</p>
-  </section>
+    <section class="tt-section">
+      <div class="tt-section-title">
+        <h3>{{localize "TROUBLESHOOTERS.Director.Attacks"}}</h3>
+        <button type="button" data-action="addRow" data-list="attacks">
+          <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddAttack"}}
+        </button>
+      </div>
+      <ol class="tt-rows">
+        {{#each system.attacks}}
+        <li class="tt-row tt-attack">
+          <button type="button" class="tt-icon" data-tooltip data-action="rollRow" data-list="attacks" data-index="{{@index}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d10" inert></i></button>
+          <input type="text" name="system.attacks.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
+          <label>{{localize "TROUBLESHOOTERS.Director.AttackSkill"}}
+            <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}">
+          </label>
+          <label>{{localize "TROUBLESHOOTERS.Director.Damage"}}
+            <input type="number" name="system.attacks.{{@index}}.damage" value="{{damage}}" min="1" max="{{@root.poolMax}}">
+          </label>
+          <button type="button" class="tt-icon" data-tooltip data-action="rollDamage" data-index="{{@index}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}"><i class="fa-solid fa-burst" inert></i></button>
+          <button type="button" class="tt-icon" data-tooltip data-action="deleteRow" data-list="attacks" data-index="{{@index}}"
+                  aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
+          <input type="text" name="system.attacks.{{@index}}.tags" value="{{tags}}"
+                 placeholder="{{localize 'TROUBLESHOOTERS.Director.Tags'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Tags'}}">
+          {{formInput @root.attackFields.weaponTags name=(concat "system.attacks." @index ".weaponTags") value=weaponTags
+                      options=@root.weaponTagOptions type="checkboxes" aria-label=(localize "TROUBLESHOOTERS.WeaponTag.Label")}}
+        </li>
+        {{/each}}
+      </ol>
+    </section>
+  </div>
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Cast.Skills"}}</h3>
-    <ol class="tt-rows">
-      {{#each system.skills}}
-      <li class="tt-row">
-        <button type="button" class="tt-icon" data-action="rollRow" data-list="skills" data-index="{{@index}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d20" inert></i></button>
-        <input type="text" name="system.skills.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
-        <input type="number" name="system.skills.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}"
-               aria-label="{{localize 'TROUBLESHOOTERS.Director.Value'}}">
-        <button type="button" class="tt-icon" data-action="deleteRow" data-list="skills" data-index="{{@index}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" data-action="addRow" data-list="skills">
-      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddSkill"}}
-    </button>
-  </section>
+  <div class="tab {{tabs.notes.cssClass}}" data-group="sheet" data-tab="notes">
+    <section class="tt-section">
+      <h3><label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.Director.Tags"}}</label></h3>
+      <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
+    </section>
 
-  <section class="tt-section">
-    <h3>{{localize "TROUBLESHOOTERS.Director.Attacks"}}</h3>
-    <ol class="tt-rows">
-      {{#each system.attacks}}
-      <li class="tt-row">
-        <button type="button" class="tt-icon" data-action="rollRow" data-list="attacks" data-index="{{@index}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Cast.RollSkill' skill=name}}"><i class="fa-solid fa-dice-d20" inert></i></button>
-        <input type="text" name="system.attacks.{{@index}}.name" value="{{name}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Name'}}">
-        <label>{{localize "TROUBLESHOOTERS.Director.AttackSkill"}}
-          <input type="number" name="system.attacks.{{@index}}.value" value="{{value}}" min="0" max="{{@root.skillMax}}">
-        </label>
-        <label>{{localize "TROUBLESHOOTERS.Director.Damage"}}
-          <input type="number" name="system.attacks.{{@index}}.damage" value="{{damage}}" min="1" max="{{@root.poolMax}}">
-        </label>
-        <button type="button" class="tt-icon" data-action="rollDamage" data-index="{{@index}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Pool.RollDamage' attack=name}}"><i class="fa-solid fa-burst" inert></i></button>
-        <button type="button" class="tt-icon" data-action="deleteRow" data-list="attacks" data-index="{{@index}}"
-                aria-label="{{localize 'TROUBLESHOOTERS.Director.Delete'}}"><i class="fa-solid fa-trash" inert></i></button>
-        <input type="text" name="system.attacks.{{@index}}.tags" value="{{tags}}"
-               placeholder="{{localize 'TROUBLESHOOTERS.Director.Tags'}}" aria-label="{{localize 'TROUBLESHOOTERS.Director.Tags'}}">
-        {{formInput @root.attackFields.weaponTags name=(concat "system.attacks." @index ".weaponTags") value=weaponTags
-                    options=@root.weaponTagOptions type="checkboxes" aria-label=(localize "TROUBLESHOOTERS.WeaponTag.Label")}}
-      </li>
-      {{/each}}
-    </ol>
-    <button type="button" data-action="addRow" data-list="attacks">
-      <i class="fa-solid fa-plus" inert></i> {{localize "TROUBLESHOOTERS.Director.AddAttack"}}
-    </button>
-  </section>
-
-  <section class="tt-section">
-    <h3><label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.Director.Tags"}}</label></h3>
-    <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
-  </section>
-
-  <section class="tt-section">
-    <h3><label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label></h3>
-    <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
-  </section>
+    <section class="tt-section">
+      <h3><label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label></h3>
+      <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
+    </section>
+  </div>
 </div>

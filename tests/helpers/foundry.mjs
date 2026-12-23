@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import Handlebars from "handlebars";
+import { beforeEach, vi } from "vitest";
+import en from "../../lang/en.json" with { type: "json" };
+
+const localize = key => key.split(".").reduce((o, k) => o[k], en);
+const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, field) => data[field]);
+const template = path => readFileSync(path.replace("systems/troubleshooters/", ""), "utf8");
+const hbs = Handlebars.create();
+hbs.registerHelper({
+  localize: (key, { hash }) => format(key, hash),
+  eq: (a, b) => a === b,
+  and: (a, b) => a && b,
+  not: value => !value,
+  checked: value => value ? "checked" : "",
+  disabled: value => value ? "disabled" : "",
+  concat: (...args) => args.slice(0, -1).join(""),
+  selectOptions: () => "",
+  formInput: () => ""
+});
+
+// Model the parts of Foundry's document sheet and dialogs used by these interactions.
+class ActorSheet {
+  _prepareContext() {
+    return { document: this.document, rootId: "actor", tabs: this.constructor.TABS.sheet.tabs };
+  }
+
+  _processSubmitData() {
+    return this.result;
+  }
+
+  _toggleDisabled(disabled) {
+    for ( const control of this.element.elements ) control.disabled = disabled;
+  }
+}
+
+const input = vi.fn();
+const confirm = vi.fn();
+const create = vi.fn();
+const messages = {
+  contents: [],
+  get: vi.fn(id => messages.contents.find(m => m.id === id)),
+  has: id => !!messages.get(id),
+  find: test => messages.contents.find(test),
+  filter: test => messages.contents.filter(test),
+  values: () => messages.contents.values()
+};
+const user = { isGM: false };
+vi.stubGlobal("game", { user, messages, i18n: { lang: "en", localize, format } });
+vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
+vi.stubGlobal("foundry", {
+  applications: {
+    api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm } },
+    sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },
+    fields: {},
+    handlebars: { renderTemplate: (path, data) => hbs.compile(template(path))(data) }
+  },
+  utils: { escapeHTML: Handlebars.escapeExpression }
+});
+beforeEach(() => {
+  vi.resetAllMocks();
+  user.isGM = false;
+  user.targets = new Set();
+  messages.contents = [];
+});
+
+export { confirm, create, hbs, input, localize, messages, template, user };

@@ -1,93 +1,323 @@
-.troubleshooters.cast-sheet,
-.troubleshooters.director-character-sheet {
+/* Use the window's color scheme, including when Foundry overrides the desktop theme. */
+.troubleshooters {
+  --tt-accent: light-dark(#096764, #7bded1);
+  --tt-ink: light-dark(#25323a, #f8f2e7);
+  --tt-paper: light-dark(#faf6eb, #191c26);
+  --tt-line: color-mix(in srgb, var(--tt-ink) 16%, transparent);
+  --tt-wash: color-mix(in srgb, var(--tt-accent) 10%, transparent);
+  --tt-danger: light-dark(#9a281b, #ffae99);
+}
+
+.troubleshooters.tt-character {
   min-width: 26rem;
   min-height: 20rem;
 }
 
-.troubleshooters .tt-sheet {
+.troubleshooters.sheet .window-content {
+  background: var(--tt-paper);
+  color: var(--tt-ink);
+  container-type: inline-size;
+}
+
+.troubleshooters .tt-sheet,
+.troubleshooters .tab.active {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
+.troubleshooters .tt-sheet > * {
+  flex: none;
+}
+
+.troubleshooters.tt-character .tt-sheet.scrollable {
+  scroll-padding-top: 2.75rem;
+}
+
+.troubleshooters .tt-header button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.troubleshooters .tt-sheet :is(input, select, textarea) {
+  --input-background-color: color-mix(in srgb, var(--tt-ink) 7%, transparent);
+  --input-border-color: var(--tt-line);
+  --input-text-color: var(--tt-ink);
+  --input-focus-outline-color: var(--tt-accent);
+}
+
+.troubleshooters .tt-sheet input[type="checkbox"] {
+  --checkbox-background-color: color-mix(in srgb, var(--tt-ink) 55%, var(--tt-paper));
+  --checkbox-checked-color: var(--tt-accent);
+  --checkbox-checkmark-color: var(--tt-paper);
+  --checkbox-disabled-color: var(--color-text-secondary);
+}
+
+.troubleshooters .tt-sheet input[type="checkbox"]:not(:checked) {
+  --checkbox-font-weight: 400;
+}
+
+.troubleshooters input[type="number"] {
+  width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.troubleshooters textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+
+.troubleshooters textarea[name="system.notes"] {
+  min-height: 9rem;
+}
+
+.troubleshooters .tt-sheet button {
+  --button-border-color: var(--tt-line);
+  --button-hover-background-color: var(--tt-wash);
+  --button-hover-text-color: var(--tt-accent);
+  --button-hover-border-color: var(--tt-accent);
+  --button-text-color: var(--tt-ink);
+}
+
+.troubleshooters .tt-sheet :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--tt-accent);
+  outline-offset: -2px;
+}
+
+/* Identity, rolls and resources */
 .troubleshooters .tt-header {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
 }
 
 .troubleshooters .tt-portrait {
-  width: 96px;
-  height: 96px;
+  grid-row: span 2;
+  width: 100%;
+  aspect-ratio: 1;
   object-fit: cover;
+  border-radius: 0.375rem;
+  border: 1px solid var(--tt-line);
+  background: color-mix(in srgb, var(--tt-accent) 25%, #777);
   cursor: pointer;
-}
-
-.troubleshooters .tt-identity {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
 }
 
 .troubleshooters .tt-name {
   font-size: var(--font-size-20);
+  font-weight: bold;
+  min-width: 0;
+  height: 2.25rem;
 }
 
-.troubleshooters .tt-tracks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.troubleshooters .tt-tracks label {
+.troubleshooters :is(.tt-pools, .tt-controls, .tt-row label) {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
-.troubleshooters input[type="number"] {
-  width: 3.5rem;
-  text-align: center;
+.troubleshooters .tt-pools button {
+  width: auto;
+  background: var(--tt-wash);
+  font-weight: bold;
 }
 
-.troubleshooters .tt-hint {
-  margin: 0 0 0.25rem;
+.troubleshooters .tt-pools i,
+.troubleshooters .tt-section-title i {
+  color: var(--tt-accent);
+}
+
+.troubleshooters .tt-tracks {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.troubleshooters .tt-track {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.troubleshooters .tt-track > :is(label, span) {
   font-size: var(--font-size-12);
-  opacity: 0.8;
+  font-weight: bold;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.troubleshooters .tt-track > input {
+  width: 100%;
+  min-width: 3rem;
+}
+
+.troubleshooters .tt-controls input {
+  font-weight: bold;
+  font-size: var(--font-size-16);
+}
+
+.troubleshooters .tt-icon,
+.troubleshooters .tt-inline {
+  flex: none;
+  width: auto;
+  height: 2rem;
+}
+
+.troubleshooters .tt-icon {
+  width: 1.875rem;
+  padding: 0;
+}
+
+.troubleshooters .tt-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 0;
+  border-color: var(--tt-line);
+  background: var(--tt-paper);
+}
+
+.troubleshooters .tt-tabs button[data-tab] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0.5rem 0.375rem;
+  height: auto;
+  line-height: 1.25;
+  white-space: normal;
+  font-weight: bold;
+  text-shadow: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.troubleshooters .tt-tabs button[data-tab]:is(.active, :hover) {
+  color: var(--tt-accent);
+  background: var(--tt-wash);
+  box-shadow: inset 0 -3px var(--tt-accent);
+}
+
+.troubleshooters .tt-tabs button.active:not(:focus-visible) {
+  outline: none;
+}
+
+/* Skills and lists */
+.troubleshooters .tt-hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-13);
 }
 
 .troubleshooters .tt-warning {
-  color: var(--color-level-error);
+  color: var(--tt-danger);
   font-weight: bold;
-  opacity: 1;
 }
 
-.troubleshooters .tt-skills {
+.troubleshooters :is(.tt-skills, .tt-rows) {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.troubleshooters :is(.tt-skills, .tt-rows) > li {
+  margin: 0;
+}
+
+.troubleshooters .tt-skills {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.25rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0 1.25rem;
 }
 
 .troubleshooters .tt-skill {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 0.375rem;
+  border-bottom: 1px solid var(--tt-line);
+  min-height: 2.0625rem;
+}
+
+.troubleshooters .tt-skill input[type="number"] {
+  height: 1.75rem;
 }
 
 .troubleshooters .tt-skill-name {
   flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  height: auto;
+  min-height: 1.875rem;
+  text-align: start;
+  white-space: normal;
   overflow-wrap: anywhere;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0 0.25rem;
+  font: inherit;
+}
+
+.troubleshooters .tt-skill-name i {
+  color: var(--tt-accent);
+  font-size: var(--font-size-12);
+}
+
+.troubleshooters .tt-skill-name:disabled i {
+  visibility: hidden;
+}
+
+.troubleshooters .tt-skill:has(:checked) {
+  background: var(--tt-wash);
+  font-weight: bold;
+}
+
+.troubleshooters .tt-skill-name:enabled:hover {
+  background: var(--tt-wash);
+  text-decoration: underline;
+}
+
+.troubleshooters .tt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.troubleshooters.tt-character .tt-section + .tt-section {
+  border-top: 1px solid var(--tt-line);
+  padding-top: 0.75rem;
+}
+
+.troubleshooters .tt-section-title,
+.troubleshooters .tt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.troubleshooters .tt-section-title {
+  justify-content: space-between;
+}
+
+.troubleshooters .tt-section-title button {
+  width: auto;
+}
+
+.troubleshooters .tt-section h3 {
+  margin: 0;
+  font: bold var(--font-size-16) var(--font-primary);
+  color: var(--tt-ink);
 }
 
 .troubleshooters .tt-hooks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-flow: row wrap;
 }
 
 .troubleshooters .tt-hooks h3 {
@@ -99,113 +329,300 @@
   min-width: 12rem;
 }
 
-.troubleshooters .tt-section h3 {
-  margin: 0 0 0.25rem;
-  font-size: var(--font-size-16);
+.troubleshooters .tt-row + .tt-row {
+  margin-top: 0.375rem;
 }
 
-.troubleshooters textarea {
-  width: 100%;
-  resize: vertical;
+.troubleshooters .tt-row input[type="text"],
+.troubleshooters .tt-kit-name {
+  flex: 1;
+  min-width: 8rem;
+  overflow-wrap: anywhere;
 }
 
-.troubleshooters .tt-skill-name {
-  justify-content: flex-start;
+.troubleshooters .tt-attack {
+  padding: 0.5rem;
+  background: var(--tt-wash);
+  border-inline-start: 3px solid var(--tt-accent);
+}
+
+.troubleshooters .tt-row [data-action^="delete"]:hover {
+  color: var(--tt-danger);
+  border-color: currentColor;
+}
+
+.troubleshooters .tt-kit-name {
+  font-weight: bold;
+}
+
+.troubleshooters .tt-learned {
+  color: var(--tt-accent);
+}
+
+.troubleshooters :is(.tt-kit-tags, .tt-learning) {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.troubleshooters .tt-kit-tags {
+  padding-inline-start: 2rem;
+}
+
+/* Item editors */
+.troubleshooters.item-sheet {
+  min-width: 20rem;
+}
+
+.troubleshooters.item-sheet .tt-section {
   min-width: 0;
-  height: auto;
-  text-align: start;
-  white-space: normal;
-  background: none;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+  margin: 0;
 }
 
-.troubleshooters .tt-skill-name:hover {
-  text-decoration: underline;
+.troubleshooters.item-sheet :is(legend, .tt-section > label, .tt-section-title label) {
+  font-weight: bold;
+  color: var(--tt-ink);
+}
+
+.troubleshooters.item-sheet fieldset {
+  border: 1px solid var(--tt-line);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+
+.troubleshooters .tt-item-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.5rem;
+  background: var(--tt-wash);
+  border-radius: 0.375rem;
+}
+
+.troubleshooters .tt-item-stats label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  font-weight: bold;
+}
+
+.troubleshooters .tt-item-stats input {
+  flex: none;
+}
+
+.troubleshooters :is(.tt-attack, .tt-section) multi-checkbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  flex-basis: 100%;
+}
+
+.troubleshooters multi-checkbox label.checkbox {
+  flex: none;
+  white-space: normal;
+  min-height: 1.75rem;
+}
+
+.troubleshooters multi-checkbox label:has(:checked) {
+  color: var(--tt-accent);
+  font-weight: bold;
+}
+
+.troubleshooters.item-sheet progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--tt-accent);
+}
+
+@container (width < 36rem) {
+  .troubleshooters .tt-header {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .troubleshooters .tt-tracks {
+    grid-column: 1 / -1;
+  }
+
+  .troubleshooters .tt-pools {
+    flex-wrap: wrap;
+  }
+
+  .troubleshooters .tt-pools button {
+    flex: 1;
+  }
+}
+
+@container (width < 31rem) {
+  .troubleshooters .tt-tracks {
+    justify-content: start;
+    column-gap: 1rem;
+  }
+
+  .troubleshooters .tt-tabs i {
+    display: none;
+  }
+
+  .director-character-sheet .tt-tracks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .director-character-sheet .tt-controls input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .troubleshooters .tt-attack input[type="text"] {
+    flex-basis: 70%;
+  }
+}
+
+:is(.tt-check, .tt-combat, .tt-pool) {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .tt-check p {
   margin: 0.25rem 0;
 }
 
+.tt-check .tt-check-title {
+  margin: 0;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+:is(.tt-check, .tt-combat, .tt-pool) > button {
+  width: 100%;
+  height: auto;
+  min-height: 1.875rem;
+  white-space: normal;
+  line-height: 1.25;
+  padding-block: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.tt-preview {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid currentColor;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-preview.tt-warning {
+  color: light-dark(#9a281b, #ffae99);
+}
+
+.tt-check .tt-check-roll,
 .tt-check-result {
   font-weight: bold;
 }
 
+.tt-check .tt-check-roll,
+.tt-check .tt-check-result {
+  display: inline-block;
+}
+
+.tt-check .tt-check-result {
+  margin-inline-start: 0.375rem;
+  padding: 0.125rem 0.4rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
 .tt-check-result.success {
-  color: var(--color-level-success);
+  color: light-dark(#075c47, #87efd3);
 }
 
 .tt-check-result.failure {
-  color: var(--color-level-error);
+  color: light-dark(#8b241a, #ffae99);
 }
 
-.troubleshooters .tt-rows {
-  list-style: none;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+/* Apply damage */
+.application.tt-damage-dialog {
+  min-width: 20rem;
+}
+
+.tt-damage-rows {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+
+.tt-damage-rows .tt-damage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tt-damage-row legend {
+  max-width: 100%;
+  font-size: var(--font-size-16);
+  font-weight: bold;
+}
+
+.tt-damage-row p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-damage-row select {
+  width: 100%;
+}
+
+.tt-combat .tt-defence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0.375rem 0 0;
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid currentColor;
 }
 
-.troubleshooters .tt-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
+.tt-defence legend {
+  max-width: 100%;
+  font-weight: bold;
+  color: inherit;
+  padding-inline: 0 0.5rem;
 }
 
-.troubleshooters .tt-row label {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+.tt-defence details,
+.tt-defence button:last-child {
+  grid-column: 1 / -1;
 }
 
-.troubleshooters .tt-row input[type="text"] {
-  flex: 1;
-  min-width: 8rem;
+.tt-defence summary {
+  cursor: pointer;
+  font-size: var(--font-size-13);
 }
 
-.troubleshooters .tt-icon {
-  flex: none;
-  width: 1.875rem;
-  height: 1.875rem;
-  padding: 0;
+.tt-defence button {
+  min-height: 1.875rem;
+  height: auto;
+  white-space: normal;
+  line-height: 1.25;
+  padding-block: 0.25rem;
 }
 
-.troubleshooters .tt-inline {
-  flex: none;
-  width: auto;
-  height: 1.875rem;
+.tt-combat button.tt-roll-damage {
+  background: light-dark(#096764, #7bded1);
+  color: light-dark(#fff, #191c26);
+  font-weight: bold;
 }
 
-.troubleshooters .tt-pools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-.troubleshooters .tt-pools button {
-  flex: none;
-  width: auto;
-}
-
-.troubleshooters .tt-experience {
-  width: auto;
-  margin-bottom: 0.5rem;
-}
-
-.troubleshooters .tt-kit-name {
-  flex: 1;
-  min-width: 8rem;
-}
-
-.troubleshooters .tt-kit-tags {
-  flex-basis: 100%;
-  margin: 0 0 0 2rem;
+.tt-combat button.tt-roll-damage:hover {
+  text-decoration: underline;
 }

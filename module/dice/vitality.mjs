@@ -4,10 +4,11 @@
  * @module dice/vitality
  */
 
+import { onCardAction, paragraphs } from "../chat.mjs";
 import { rollPool } from "./dice-pools.mjs";
-import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityAfterRecovery, vitalityLoss } from "../rules/vitality.mjs";
-
-const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.hbs";
+import { chooseDamage, currentDamageRow, damageRow } from "./damage-dialog.mjs";
+import { isApplied } from "./pool-links.mjs";
+import { DAMAGE_CHOICES, vitalityAfterRecovery } from "../rules/vitality.mjs";
 
 /**
  * Adds an Apply button to Damage and Recovery cards, disabled once it has been used or the damage was rolled
@@ -18,31 +19,36 @@ const DIALOG_TEMPLATE = "systems/troubleshooters/templates/apply-damage-dialog.h
  */
 export function onRenderPoolMessage(message, html) {
   const pool = message.getFlag("troubleshooters", "pool");
-  if ( !pool || !["damage", "recovery"].includes(pool.kind) ) return;
+  if ( !message.isContentVisible || !pool || !["damage", "recovery"].includes(pool.kind) ) return;
   const content = html.querySelector(".message-content");
+  if ( !content ) return;
+  content.classList.add("tt-pool");
+  const available = availabilityCheck(message, pool);
   if ( pool.tags ) {
     const tags = document.createElement("p");
     tags.className = "hint";
     tags.textContent = game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Tags", { tags: pool.tags });
-    content?.append(tags);
+    content.append(tags);
   }
   if ( pool.bonus ) {
     const bonus = document.createElement("p");
     bonus.className = "hint";
     bonus.textContent = game.i18n.format("TROUBLESHOOTERS.WeaponTag.AddedDice", { dice: pool.bonus });
-    content?.append(bonus);
+    content.append(bonus);
   }
+  const applied = isApplied(message);
   const attack = game.messages.get(pool.target?.attackId)?.getFlag("troubleshooters", "check");
-  if ( pool.target?.reroll && !attack?.bind && !pool.applied && !pool.rerolled && message.isOwner ) {
+  if ( pool.target?.reroll && !attack?.bind && !applied && !pool.rerolled && message.isOwner ) {
     const reroll = document.createElement("button");
     reroll.type = "button";
     reroll.textContent = game.i18n.localize("TROUBLESHOOTERS.Vitality.Reroll");
-    reroll.addEventListener("click", async () => {
+    onCardAction(reroll, message, async () => {
+      if ( !available() ) return;
       await message.setFlag("troubleshooters", "pool.rerolled", true);
       await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false },
         { tags: pool.tags, bonus: pool.bonus });
     });
-    content?.append(reroll);
+    content.append(reroll);
   }
   // An attack's damage card is only for those who can change its target.
   if ( pool.target && !fromUuidSync(pool.target.uuid)?.actor?.isOwner ) return;
@@ -50,15 +56,20 @@ export function onRenderPoolMessage(message, html) {
   button.type = "button";
   button.textContent = pool.target ? game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target.name })
     : game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
-  if ( pool.applied || pool.rerolled ) {
+  if ( applied || pool.rerolled ) {
     button.disabled = true;
-    button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.${pool.applied ? "Applied" : "Rerolled"}`);
+    button.textContent = game.i18n.localize(`TROUBLESHOOTERS.Vitality.${applied ? "Applied" : "Rerolled"}`);
   }
-  button.addEventListener("click", async () => {
-    const result = await (pool.kind === "damage" ? applyDamage(pool.points, pool.target) : applyRecovery(pool.points, pool.target));
-    if ( result && message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
+  onCardAction(button, message, async () => {
+    if ( !available() ) return;
+    const lines = await (pool.kind === "damage" ? applyDamage(message, pool, available) : applyRecovery(pool.points, pool.target));
+    if ( !lines?.length ) return;
+    const summary = { content: paragraphs(...lines) };
+    if ( message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
+    else if ( pool.target ) summary.flags = { troubleshooters: { appliedPool: message.id } };
+    await ChatMessage.create(summary);
   });
-  content?.append(button);
+  content.append(button);
 }
 
 /**
@@ -68,9 +79,9 @@ export function onRenderPoolMessage(message, html) {
  * @returns {Actor[]}
  */
 function targetActors(target) {
-  const tokens = game.user.targets.size ? [...game.user.targets] : canvas.tokens?.controlled ?? [];
-  const actors = target ? [fromUuidSync(target.uuid)?.actor].filter(a => a)
-    : [...new Set(tokens.map(t => t.actor).filter(a => a))];
+  const tokens = target ? [fromUuidSync(target.uuid)]
+    : game.user.targets.size ? [...game.user.targets] : canvas.tokens?.controlled ?? [];
+  const actors = [...new Set(tokens.map(token => token?.actor).filter(Boolean))];
   if ( !actors.length ) ui.notifications.warn("TROUBLESHOOTERS.Vitality.NoTargets", { localize: true });
   for ( const actor of actors.filter(a => !a.isOwner) ) {
     ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Vitality.NotOwner", { name: actor.name }));
@@ -78,55 +89,61 @@ function targetActors(target) {
   return actors.filter(a => a.isOwner);
 }
 
-/**
- * Rolls each target's Soak from its Protection, then asks how any remaining loss is taken and applies it.
- * The dialog only opens when someone can take a Condition instead of losing Vitality.
- * @param {number} points
- * @param {{uuid: string}} [target]  The attack's target, if the damage came from one.
- */
-async function applyDamage(points, target) {
+/** Recheck the live card, including clicks from a pop-out or an older dialog. */
+function availabilityCheck(message, { kind, points, target }) {
+  const uuid = target?.uuid;
+  return () => {
+    const current = game.messages.get(message.id);
+    const pool = current?.getFlag("troubleshooters", "pool");
+    return current?.isContentVisible && (pool?.kind === kind) && (pool.points === points)
+      && (pool.target?.uuid === uuid) && !pool.rerolled && !isApplied(current);
+  };
+}
+
+/** Reopening a cancelled dialog reuses the visible Soak roll for this hit and actor. */
+async function soakFor(message, actor) {
+  const dice = actor.system.protection;
+  if ( !dice ) return 0;
+  const previous = game.messages.contents.findLast(m => {
+    const pool = m.flags.troubleshooters?.pool;
+    return (pool?.kind === "soak") && (pool.soakFor?.roll === message.id) && (pool.soakFor.actor === actor.uuid)
+      && (pool.dice === dice) && m.isContentVisible && m.author && actor.testUserPermission(m.author, "OWNER");
+  });
+  const result = previous ?? await rollPool(actor, "soak", dice, undefined, { soakFor: { roll: message.id, actor: actor.uuid } });
+  return result.getFlag("troubleshooters", "pool").points;
+}
+
+/** Prepare all decisions, then validate the whole group before applying the first hit. */
+async function applyDamage(message, { points, target }, available) {
   const rows = [];
   for ( const actor of targetActors(target) ) {
-    const soak = (points && actor.system.protection) ? (await rollPool(actor, "soak", actor.system.protection))
-      .getFlag("troubleshooters", "pool").points : 0;
-    const choices = damageChoices(actor.type, actor.system.kind, actor.statuses);
-    rows.push({ actor, soak, loss: vitalityLoss(points, soak), choices });
+    const soak = points ? await soakFor(message, actor) : 0;
+    rows.push(damageRow(actor, points, soak));
   }
-  const asked = rows.filter(row => row.loss && (row.choices.length > 1));
-  if ( asked.length ) {
-    const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, { rows: asked.map(row => ({
-      name: row.actor.name,
-      net: game.i18n.format("TROUBLESHOOTERS.Vitality.Net", { damage: points, soak: row.soak, loss: row.loss }),
-      choices: row.choices.map(id => ({ value: id, label: `TROUBLESHOOTERS.Vitality.Choice.${id}` }))
-    })) });
-    const data = await foundry.applications.api.DialogV2.input({
-      window: { title: game.i18n.format("TROUBLESHOOTERS.Vitality.DialogTitle", { points }) },
-      content,
-      ok: { label: "TROUBLESHOOTERS.Vitality.Apply.damage" }
-    });
-    if ( !data ) return;
-    Object.values(foundry.utils.expandObject(data)).forEach(({ choice }, i) => asked[i].choice = choice);
+  if ( !rows.length || !await chooseDamage(rows) ) return;
+  if ( !available() || !rows.every(currentDamageRow)
+    || (target && (fromUuidSync(target.uuid)?.actor !== rows[0].actor)) ) {
+    ui.notifications.warn("TROUBLESHOOTERS.Vitality.Changed", { localize: true });
+    return;
   }
   const lines = [];
-  for ( const { actor, soak, loss, choice = DAMAGE_CHOICES.LOSS } of rows ) {
-    const { name, system: { vitality } } = actor;
+  for ( const { actor, soak, loss, choice, before, max, value, drops, dies } of rows ) {
+    const { name } = actor;
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
       await actor.toggleStatusEffect(choice, { active: true });
       lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name, damage: points, soak, loss }));
       continue;
     }
-    const value = vitalityAfterDamage(vitality.value, points, soak);
-    await actor.update({ "system.vitality.value": value });
+    if ( value !== before ) await actor.update({ "system.vitality.value": value });
     lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Lost", {
-      name, damage: points, soak, loss: vitality.value - value, value, max: vitality.max
+      name, damage: points, soak, loss: before - value, value, max
     }));
-    if ( (value > 0) || (vitality.value === 0) ) continue;
+    if ( !drops ) continue;
     // Running out of Vitality in Mortal Peril is death instead of Out Cold (p. 101).
-    const dies = actor.statuses.has(DAMAGE_CHOICES.MORTAL_PERIL);
     await actor.toggleStatusEffect(dies ? CONFIG.specialStatusEffects.DEFEATED : "outCold", { active: true });
     lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.${dies ? "Dies" : "OutCold"}`, { name }));
   }
-  if ( lines.length ) return ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
+  return lines;
 }
 
 /**
@@ -137,10 +154,14 @@ async function applyDamage(points, target) {
 async function applyRecovery(points, target) {
   const lines = [];
   for ( const actor of targetActors(target) ) {
-    const { name, system: { vitality } } = actor;
-    const value = vitalityAfterRecovery(vitality.value, points, vitality.max);
+    const { name, system: { vitality: { value: before, max } } } = actor;
+    if ( actor.statuses.has("outCold") ) {
+      ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Vitality.CannotRecover", { name }));
+      continue;
+    }
+    const value = vitalityAfterRecovery(before, points, max);
     await actor.update({ "system.vitality.value": value });
-    lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Recovered", { name, points: value - vitality.value, value, max: vitality.max }));
+    lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Recovered", { name, points: value - before, value, max }));
   }
-  if ( lines.length ) return ChatMessage.create({ content: lines.map(line => `<p>${line}</p>`).join("") });
+  return lines;
 }

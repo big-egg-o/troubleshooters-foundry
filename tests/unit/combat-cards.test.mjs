@@ -1,0 +1,211 @@
+// @vitest-environment happy-dom
+/* global document */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { create, input, localize, messages, user } from "../helpers/foundry.mjs";
+import { rollTaskCheck } from "../../module/dice/task-check.mjs";
+import { onRenderPoolMessage } from "../../module/dice/vitality.mjs";
+import { onChangeChatMessage, onRenderAttackMessage } from "../../module/dice/attack.mjs";
+
+const warn = vi.fn();
+const refresh = vi.fn();
+const owner = { id: "player" };
+const target = { uuid: "Scene.test.Token.defender", name: "Sam", attackId: "attack" };
+
+function actor(name = "Sam") {
+  return {
+    uuid: `Actor.${name}`, name, type: "cast", statuses: new Set(), isOwner: true,
+    testUserPermission: (author, permission) => (author === owner) && (permission === "OWNER"),
+    update: vi.fn(), toggleStatusEffect: vi.fn(),
+    system: { protection: 0, vitality: { value: 3, max: 5 }, skills: { melee: { value: 45 }, agility: { value: 35 } } }
+  };
+}
+
+function card(id, flags) {
+  const message = {
+    id, flags: { troubleshooters: flags }, isContentVisible: true, isOwner: true, author: owner,
+    speaker: { alias: "Lee" }, getFlag: (_scope, key) => flags[key], setFlag: vi.fn()
+  };
+  messages.contents.push(message);
+  return message;
+}
+
+function render(message) {
+  const html = document.createElement("div");
+  html.innerHTML = '<div class="message-content"><div class="tt-check-title"></div></div>';
+  onRenderPoolMessage(message, html);
+  onRenderAttackMessage(message, html);
+  return html;
+}
+
+function show({ content, render }) {
+  const element = document.createElement("form");
+  element.innerHTML = content;
+  render(null, { element });
+  return element;
+}
+
+async function apply(message) {
+  const button = render(message).querySelector("button:last-child");
+  expect(button.disabled).toBe(false);
+  button.click();
+  await vi.waitFor(() => expect(button.disabled).toBe(false), { interval: 5 });
+}
+
+let defender;
+beforeEach(() => {
+  defender = actor();
+  vi.stubGlobal("ui", { notifications: { warn }, chat: { updateMessage: refresh } });
+  vi.stubGlobal("fromUuidSync", uuid => uuid === target.uuid ? { actor: defender } : undefined);
+  vi.stubGlobal("CONFIG", { specialStatusEffects: { DEFEATED: "dead" } });
+});
+
+describe("damage decisions", () => {
+  it.each([["outCold", "Out Cold"], ["dead", "dies"]])("previews and applies %s when Vitality reaches zero", async (status, text) => {
+    if ( status === "dead" ) defender.statuses.add("mortalPeril");
+    const damage = card("damage", { pool: { kind: "damage", points: 6, target } });
+    input.mockImplementationOnce(dialog => {
+      const form = show(dialog);
+      const output = form.querySelector("output");
+      expect(output.textContent).toContain("3 → 0/5");
+      expect(output.textContent).toContain(text);
+      expect(output.classList.contains("tt-warning")).toBe(true);
+      expect(form.querySelector('option[value="mortalPeril"]') === null).toBe(status === "dead");
+      return Object.fromEntries(new FormData(form));
+    });
+    await apply(damage);
+    expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 0 });
+    expect(defender.toggleStatusEffect).toHaveBeenCalledWith(status, { active: true });
+    expect(damage.setFlag).toHaveBeenCalledWith("troubleshooters", "pool.applied", true);
+    expect(create.mock.calls[0][0].content).toContain("loses 3 Vitality");
+  });
+
+  it("keeps decisions aligned with automatic rows and updates the condition preview", async () => {
+    const mook = actor("Mook");
+    mook.type = "directorCharacter";
+    mook.system.kind = "mook";
+    user.targets = new Set([{ actor: mook }, { actor: defender }, { actor: defender }]);
+    const damage = card("damage", { pool: { kind: "damage", points: 3 } });
+    input.mockImplementationOnce(dialog => {
+      const form = show(dialog);
+      const rows = form.querySelectorAll("fieldset");
+      expect(rows).toHaveLength(2);
+      expect(rows[0].querySelector("select")).toBeNull();
+      const choice = rows[1].querySelector("select");
+      choice.value = "wounded";
+      choice.dispatchEvent(new Event("change"));
+      const output = rows[1].querySelector("output");
+      expect(output.textContent).toContain("Wounded · Vitality stays at 3/5");
+      expect(output.classList.contains("tt-warning")).toBe(false);
+      return Object.fromEntries(new FormData(form));
+    });
+    await apply(damage);
+    expect(mook.update).toHaveBeenCalledWith({ "system.vitality.value": 0 });
+    expect(defender.update).not.toHaveBeenCalled();
+    expect(defender.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("wounded", { active: true });
+  });
+
+  it.each(["condition", "vitality", "reroll", "points", "permissions", "missing choice"])("rejects a stale group before the first write (%s)", async change => {
+    const other = actor("Alex");
+    user.targets = new Set([{ actor: other }, { actor: defender }]);
+    const pool = { kind: "damage", points: 2 };
+    const damage = card("damage", { pool });
+    input.mockImplementationOnce(() => {
+      if ( change === "condition" ) defender.statuses.add("wounded");
+      if ( change === "vitality" ) defender.system.vitality.value = 1;
+      if ( change === "points" ) pool.points = 4;
+      if ( change === "reroll" ) pool.rerolled = true;
+      if ( change === "permissions" ) defender.isOwner = false;
+      return { choice0: "loss", choice1: change === "missing choice" ? undefined : "wounded" };
+    });
+    await apply(damage);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(other.update).not.toHaveBeenCalled();
+    expect(defender.toggleStatusEffect).not.toHaveBeenCalled();
+    expect(damage.setFlag).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("reuses the first Soak roll after cancellation, including when it scored zero", async () => {
+    defender.system.protection = 1;
+    const damage = card("damage", { pool: { kind: "damage", points: 2, target } });
+    const post = vi.fn(({ flags }) => card("soak", flags.troubleshooters));
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 0, toMessage: post }; } });
+    input.mockResolvedValueOnce(null).mockResolvedValueOnce({ choice0: "loss" });
+    await apply(damage);
+    expect(defender.update).not.toHaveBeenCalled();
+    expect(damage.setFlag).not.toHaveBeenCalled();
+    await apply(damage);
+    expect(post).toHaveBeenCalledOnce();
+    expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 1 });
+  });
+
+  it("does not reuse another actor's, hit's or hidden Soak result", async () => {
+    defender.system.protection = 1;
+    const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
+    const soak = { kind: "soak", dice: 1, points: 0 };
+    const prior = (id, roll, actor) => card(id, { pool: { ...soak, soakFor: { roll, actor } } });
+    prior("another", "damage", "Actor.Alex");
+    prior("earlier", "old", defender.uuid);
+    prior("private", "damage", defender.uuid).isContentVisible = false;
+    const post = vi.fn(({ flags }) => card("soak", flags.troubleshooters));
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: post }; } });
+    await apply(damage);
+    expect(post).toHaveBeenCalledOnce();
+    expect(input).not.toHaveBeenCalled();
+    expect(create.mock.calls[0][0].content).toContain("loses 0 Vitality");
+  });
+});
+
+describe("linked combat messages", () => {
+  it("offers defence scores to the defender and shows the adjusted damage pool after a hit", () => {
+    const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee", "agility"] };
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack, weapon: { tagIds: ["cutting"] } } });
+    expect(render(hit).querySelector("fieldset").textContent).toContain("Agility (35%)");
+    defender.isOwner = false;
+    expect(render(hit).querySelector("fieldset")).toBeNull();
+    const noDefence = card("defence", { defenceOf: "attack" });
+    expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 4dX against Sam");
+  });
+
+  it("does not roll a second defence when another client resolved the attack during the dialog", async () => {
+    card("attack", { check: { attack: { target: target.uuid } } });
+    defender.getFlag = vi.fn();
+    input.mockImplementationOnce(() => {
+      card("other", { defenceOf: "attack" });
+      return { difficulty: "0" };
+    });
+    const check = await rollTaskCheck(defender, { label: "Melee", skill: 45, defenceOf: "attack" });
+    expect(check).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("recognizes a defender's application without editing the attacker's roll and unlocks Recovery", async () => {
+    const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee"] };
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack } });
+    const defence = card("defence", { defenceOf: "attack", check: { roll: 22, skill: 45 } });
+    const damage = card("damage", { pool: { kind: "damage", points: 2, target } });
+    damage.isOwner = false;
+    expect(render(defence).querySelector("button")).toBeNull();
+    input.mockResolvedValueOnce({ choice0: "loss" });
+    await apply(damage);
+    expect(damage.setFlag).not.toHaveBeenCalled();
+    const summary = card("summary", create.mock.calls[0][0].flags.troubleshooters);
+    onChangeChatMessage(summary);
+    for ( const message of [damage, hit, defence] ) expect(refresh).toHaveBeenCalledWith(message);
+    expect(render(damage).querySelector("button").disabled).toBe(true);
+    expect(render(defence).querySelector("button").textContent).toBe(localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
+    summary.author = { id: "unrelated" };
+    expect(render(damage).querySelector("button").disabled).toBe(false);
+    expect(render(defence).querySelector("button")).toBeNull();
+  });
+
+  it("refuses a previously rolled Recovery if the target is now Out Cold", async () => {
+    const recovery = card("recovery", { pool: { kind: "recovery", points: 2, target } });
+    defender.statuses.add("outCold");
+    await apply(recovery);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Out Cold"));
+    expect(defender.update).not.toHaveBeenCalled();
+    expect(recovery.setFlag).not.toHaveBeenCalled();
+  });
+});

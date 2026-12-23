@@ -16,8 +16,7 @@ import { onRenderChatMessage } from "./dice/task-check.mjs";
 import { configureConditions } from "./conditions.mjs";
 import { onChangeChatMessage, onRenderAttackMessage } from "./dice/attack.mjs";
 import { onRenderPoolMessage } from "./dice/vitality.mjs";
-import { onRenderActorDirectory } from "./story-points.mjs";
-import { onRenderActorDirectoryChallenge } from "./challenge.mjs";
+import { onRenderActorDirectory } from "./apps/actor-directory.mjs";
 
 Hooks.once("init", () => {
   configureConditions();
@@ -44,6 +43,5 @@ Hooks.once("init", () => {
   Hooks.on("renderChatMessageHTML", onRenderAttackMessage);
   Hooks.on("createChatMessage", onChangeChatMessage);
   Hooks.on("renderActorDirectory", onRenderActorDirectory);
-  Hooks.on("renderActorDirectory", onRenderActorDirectoryChallenge);
   Hooks.on("updateChatMessage", onChangeChatMessage);
 });

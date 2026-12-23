@@ -14,20 +14,25 @@
     "Sheet": {
       "Cast": "Cast Character Sheet",
       "DirectorCharacter": "Director Character Sheet",
-      "Item": "Item Sheet"
+      "Item": "Item Sheet",
+      "Sections": "Character sheet sections",
+      "Items": "Gear & Traits",
+      "EditItem": "Edit {name}",
+      "DeleteItem": "Delete {name}",
+      "Scores": "Skills & Attacks",
+      "Notes": "Details & Notes"
     },
     "GearKit": {
       "StoryPoints": "Story Point cost",
       "Slotted": "Slotted",
       "SlottedName": "{kit} is slotted",
       "Damage": "Damage dX",
-      "DamageHint": "Leave at 0 if the kit is no weapon.",
-      "Tags": "Tags",
+      "DamageHint": "Use 0 for gear without a damage roll.",
+      "Tags": "Other tags",
       "SlotCount": "{used} of {max} slots used.",
       "CostShort": "{points} SP",
       "DamageShort": "{dice}dX",
       "Add": "Add gear kit",
-      "Edit": "Edit gear kit",
       "CastOnly": "Only Cast Characters carry gear kits. Give Director Characters an attack instead."
     },
     "Ability": {
@@ -40,23 +45,23 @@
       "TierShort": "Tier {tier}",
       "TicksShort": "{ticks}/{cost} ticks",
       "Add": "Add Ability",
-      "Edit": "Edit Ability",
       "CastOnly": "Only Cast Characters have Abilities."
     },
     "Complication": {
       "Add": "Add Complication",
-      "Edit": "Edit Complication",
       "CastOnly": "Only Cast Characters have Complications."
     },
     "Cast": {
       "Name": "Name",
-      "VitalityCurrentMax": "Vitality (current / Max)",
+      "Vitality": "Vitality",
+      "CurrentVitality": "Current Vitality",
       "MaxVitality": "Max Vitality",
       "StoryPoints": "Story Points",
       "Skills": "Skills",
       "TickHint": "Tick a Skill when it is used in a meaningful way.",
       "Tick": "Experience tick for {skill}",
       "PlotHooks": "Plot Hooks",
+      "PlotHook": "Plot Hook {number}",
       "languages": "Languages spoken",
       "abilities": "Abilities",
       "complications": "Complications",
@@ -88,9 +93,14 @@
       "AddSkill": "Add Skill",
       "AddAttack": "Add attack",
       "Delete": "Delete",
+      "DeleteRow": "Delete {name}?",
+      "DeleteUnnamed": "Delete this unnamed row?",
+      "DeleteSkill": "Delete Skill",
+      "DeleteAttack": "Delete attack",
+      "RowChanged": "This list changed. Check the row and try again.",
       "initiative": "Initiative",
       "InitiativeHint": "Leave Initiative empty to roll it with the Basic Skill.",
-      "FlipsCurrentMax": "Flips (left / X)",
+      "Flips": "Flips left",
       "FlipsMax": "Flips X from the tag"
     },
     "Skill": {
@@ -158,6 +168,7 @@
         "other": "Task check."
       },
       "PipsHint": "One modifier from each category. Up and Down pips cancel each other out.",
+      "Preview": "Skill {skill}% · Net pips {pips}",
       "Category": {
         "difficulty": "Difficulty",
         "circumstances": "Circumstances (pips)",
@@ -185,8 +196,10 @@
       "Heading": "{label} {skill}%",
       "Compare": "Compare with previous check",
       "KarmaStoryPoint": "+1 Story Point.",
+      "KarmaAtCap": "Already at the Story Point limit.",
       "FlipAbility": "Flip with an Ability",
       "NotEnoughStoryPoints": "{name} needs 2 Story Points to flip and has {points}.",
+      "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "BadKarmaAttack": "Bad Karma on last attack",
       "Bind": "Fail to put yourself in a bind (+2 Story Points)",
@@ -204,7 +217,10 @@
     },
     "Attack": {
       "On": "Attack on {name}.",
-      "Defend": "Defend with {skill}",
+      "DefenceFor": "Defend {name}",
+      "DefenceClosed": "This attack is no longer waiting for a defence.",
+      "WhichDefence": "Which skill applies?",
+      "Defend": "{skill} ({value}%)",
       "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you are in cover.",
       "NoDefence": "No defence",
       "NoDefenceMade": "No Defence check against the attack on {name}.",
@@ -214,13 +230,15 @@
         "stalemate": "Stalemate: {attacker} misses {target}."
       },
       "RollDamage": "Roll damage",
+      "RollKnownDamage": "Roll damage · {dice}dX",
+      "DamageAgainst": "{label} against {name}",
       "KnockOut": "Good Karma: {name} is Out Cold",
       "KarmaRecovery": "Good Karma: roll 1dP Recovery",
       "Settled": "The attack is settled: neither side can flip or fail for a bind any more."
     },
     "WeaponTag": {
       "Label": "Weapon tags with rules",
-      "Hint": "Ticked tags add Damage dice or Initiative by themselves.",
+      "Hint": "These tags apply automatically to qualifying attacks or Initiative rolls.",
       "AddedDice": "Weapon tags added {dice}dX.",
       "cutting": "Cutting",
       "precise": "Precise",
@@ -256,9 +274,13 @@
       },
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
-      "DialogTitle": "Apply {points} points of damage",
-      "Protection": "Protection dice (dP)",
-      "Net": "{damage} damage, {soak} soaked: {loss} Vitality loss.",
+      "DialogTitle": "Apply damage",
+      "Preview": "Vitality {before} → {value}/{max}",
+      "Instead": "{condition} · Vitality stays at {before}/{max}",
+      "Changed": "The roll or a target changed. Review the damage again.",
+      "CannotRecover": "{name} is Out Cold and cannot recover Vitality.",
+      "Protection": "Protection (dP)",
+      "Net": "{damage} damage − {soak} soaked = {loss} remaining",
       "TakeAs": "Take the hit as",
       "Choice": {
         "loss": "Vitality loss",
@@ -308,6 +330,8 @@
       "GainOrSpend": "Gain or spend",
       "Title": "Story Points: {name}",
       "Reason": "Reason",
+      "Preview": "Story Points {current} → {points} of {max}",
+      "EnterAmount": "Enter a whole number from 1 to {max}.",
       "Gain": "Gain",
       "Spend": "Spend",
       "gain": {
@@ -324,6 +348,8 @@
         "major": "Adding something major"
       },
       "Message": {
+        "gainOne": "{name} gains 1 Story Point for {reason}. Now {points}.",
+        "spendOne": "{name} spends 1 Story Point on {reason}. Now {points}.",
         "gain": "{name} gains {amount} Story Points: {reason}. Now {points}.",
         "spend": "{name} spends {amount} Story Points: {reason}. Now {points}."
       },
@@ -333,11 +359,15 @@
       "SessionStarted": "New session: every Cast Character starts with {points} Story Points."
     },
     "Experience": {
-      "Button": "Experience check",
+      "Button": "Experience check ({ticks})",
       "Title": "Experience check: {name}",
       "Skill": "Skill",
-      "UseTick": "Use the experience tick",
-      "UseTickHint": "Clear this to use a free improvement tick or a reward check instead; the experience tick then stays.",
+      "Source": "Check type",
+      "UseTick": "Spend an experience tick",
+      "Free": "Free improvement or reward",
+      "SpendHint": "Only marked skills are listed. Rolling clears the selected skill’s tick.",
+      "FreeHint": "Choose any skill. This check keeps all experience ticks.",
+      "MissingTick": "That skill no longer has a tick. Open the experience check again.",
       "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
       "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%.",
       "MaxVitality": "{skill} counts towards Max Vitality: work it out again on the sheet."

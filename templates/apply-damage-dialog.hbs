@@ -1,12 +1,17 @@
-{{#each rows}}
-<fieldset>
-  <legend>{{name}}</legend>
-  <p>{{net}}</p>
-  <div class="form-group">
-    <label for="tt-apply-{{@index}}-choice">{{localize "TROUBLESHOOTERS.Vitality.TakeAs"}}</label>
-    <select id="tt-apply-{{@index}}-choice" name="{{@index}}.choice">
-      {{selectOptions choices localize=true}}
+<div class="tt-damage-rows">
+  {{#each rows}}
+  <fieldset class="tt-damage-row">
+    <legend>{{name}}</legend>
+    <p>{{net}}</p>
+    {{#if ask}}
+    <label for="tt-damage-{{@index}}">{{localize "TROUBLESHOOTERS.Vitality.TakeAs"}}</label>
+    <select id="tt-damage-{{@index}}" name="choice{{@index}}">
+      {{#each options}}
+      <option value="{{id}}" data-preview="{{preview}}" {{#if warning}}data-warning="true"{{/if}}>{{label}}</option>
+      {{/each}}
     </select>
-  </div>
-</fieldset>
-{{/each}}
+    {{/if}}
+    <output class="tt-preview{{#if options.[0].warning}} tt-warning{{/if}}" aria-live="polite">{{options.[0].preview}}</output>
+  </fieldset>
+  {{/each}}
+</div>

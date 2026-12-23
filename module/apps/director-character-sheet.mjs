@@ -3,30 +3,25 @@
  * @module apps/director-character-sheet
  */
 
+import CharacterSheet from "./actor-sheet.mjs";
 import { rollPool } from "../dice/dice-pools.mjs";
-import { weaponTagOptions } from "./item-sheet.mjs";
+import { weaponTagOptions, weaponTagText } from "./options.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
-import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { DIRECTOR_KIND_IDS, SKILL_MAX } from "../rules/lists.mjs";
+import { DIRECTOR_KIND_IDS } from "../rules/lists.mjs";
 
 /** Fixed scores that can be rolled, in sheet order. */
 const SCORES = ["basic", "specialist", "defence"];
 
-const { HandlebarsApplicationMixin } = foundry.applications.api;
-
-export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
+export default class DirectorCharacterSheet extends CharacterSheet {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["troubleshooters", "director-character-sheet"],
-    position: { width: 620, height: 700 },
-    window: { resizable: true },
-    form: { submitOnChange: true },
+    classes: ["director-character-sheet"],
+    position: { width: 620, height: 620 },
     actions: {
       rollScore: DirectorCharacterSheet.#onRollScore,
       rollRow: DirectorCharacterSheet.#onRollRow,
-      rollPool: DirectorCharacterSheet.#onRollPool,
       rollDamage: DirectorCharacterSheet.#onRollDamage,
       addRow: DirectorCharacterSheet.#onAddRow,
       deleteRow: DirectorCharacterSheet.#onDeleteRow
@@ -34,33 +29,31 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
   };
 
   /** @override */
-  static PARTS = {
-    sheet: { template: "systems/troubleshooters/templates/director-character-sheet.hbs", scrollable: [""] }
+  static PARTS = this.sheetParts("director-character-sheet");
+
+  /** @override */
+  static TABS = {
+    sheet: {
+      initial: "scores",
+      tabs: [
+        { id: "scores", label: "TROUBLESHOOTERS.Sheet.Scores", icon: "fa-solid fa-dice-d10" },
+        { id: "notes", label: "TROUBLESHOOTERS.Sheet.Notes", icon: "fa-solid fa-book-open" }
+      ]
+    }
   };
 
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const system = this.document.system;
+    const { system } = context;
     const kinds = Object.fromEntries(DIRECTOR_KIND_IDS.map(id => [id, `TROUBLESHOOTERS.Director.Kind.${id}`]));
     const scores = SCORES.map(id => ({
       id, value: system[id], canRoll: Number.isInteger(system[id]),
       label: game.i18n.localize(`TROUBLESHOOTERS.Director.${id}`)
     }));
-    return Object.assign(context, { system, kinds, scores, skillMax: SKILL_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE,
-      attackFields: this.document.system.schema.fields.attacks.element.fields, weaponTagOptions: weaponTagOptions(),
-      outCold: this.document.statuses.has("outCold") });
-  }
-
-  /**
-   * A clamped value can equal the stored one, so nothing changes and the sheet would keep showing
-   * what was typed. Redraw in that case.
-   * @override
-   */
-  async _processSubmitData(event, form, submitData, options) {
-    const result = await super._processSubmitData(event, form, submitData, options);
-    if ( !result?.updated ) this.render();
-    return result;
+    return Object.assign(context, {
+      kinds, scores, attackFields: system.schema.fields.attacks.element.fields, weaponTagOptions: weaponTagOptions()
+    });
   }
 
   /**
@@ -105,8 +98,21 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onDeleteRow(_event, target) {
+  static async #onDeleteRow(_event, target) {
     const { list, index } = target.dataset;
+    const row = this.document.system[list][index];
+    if ( !row ) return;
+    const title = list === "skills" ? "TROUBLESHOOTERS.Director.DeleteSkill" : "TROUBLESHOOTERS.Director.DeleteAttack";
+    const prompt = row.name ? game.i18n.format("TROUBLESHOOTERS.Director.DeleteRow", { name: row.name })
+      : game.i18n.localize("TROUBLESHOOTERS.Director.DeleteUnnamed");
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title }, content: `<p>${foundry.utils.escapeHTML(prompt)}</p>`
+    });
+    if ( !ok ) return;
+    // A concurrent edit can move a different row into this index while the dialog is open.
+    if ( this.document.system[list][index] !== row ) {
+      return ui.notifications.warn("TROUBLESHOOTERS.Director.RowChanged", { localize: true });
+    }
     const rows = this.document.system[list].filter((_row, i) => i !== Number(index));
     return this.document.update({ [`system.${list}`]: rows });
   }
@@ -116,17 +122,8 @@ export default class DirectorCharacterSheet extends HandlebarsApplicationMixin(f
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
-  static #onRollPool(_event, target) {
-    return rollPool(this.document, target.dataset.kind);
-  }
-
-  /**
-   * @this {DirectorCharacterSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
   static #onRollDamage(_event, target) {
     const attack = this.document.system.attacks[Number(target.dataset.index)];
-    return rollPool(this.document, "damage", attack.damage);
+    return rollPool(this.document, "damage", attack.damage, undefined, { tags: weaponTagText(attack.weaponTags, attack.tags) });
   }
 }

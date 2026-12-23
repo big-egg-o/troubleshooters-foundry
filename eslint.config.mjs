@@ -15,7 +15,7 @@ const forbiddenInRules = Object.keys(foundryGlobals).map(name => ({
 }));
 
 export default [
-  { ignores: ["reference/**", "node_modules/**", "coverage/**"] },
+  { ignores: ["reference/**", "node_modules/**", "coverage/**", "dist/**"] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: "latest", sourceType: "module" },

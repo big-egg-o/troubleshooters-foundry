@@ -1,0 +1,16 @@
+<div class="form-group">
+  <label for="tt-experience-source">{{localize "TROUBLESHOOTERS.Experience.Source"}}</label>
+  <select id="tt-experience-source" name="source">
+    {{#if hasTicks}}<option value="tick">{{localize "TROUBLESHOOTERS.Experience.UseTick"}}</option>{{/if}}
+    <option value="free">{{localize "TROUBLESHOOTERS.Experience.Free"}}</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="tt-experience-skill">{{localize "TROUBLESHOOTERS.Experience.Skill"}}</label>
+  <select id="tt-experience-skill" name="skill">
+    {{#each skills}}
+    <option value="{{value}}" {{#if tick}}data-ticked{{/if}}>{{label}} ({{score}}%)</option>
+    {{/each}}
+  </select>
+</div>
+<output class="tt-preview" aria-live="polite"></output>

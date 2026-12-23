@@ -1,14 +1,15 @@
 <div class="tt-check">
   <h4 class="tt-check-title">{{localize "TROUBLESHOOTERS.Check.Heading" label=label skill=skill}}</h4>
   {{#if weapon.name}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
-  {{#if weapon.tags}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weapon.tags}}</p>{{/if}}
+  {{#if weaponTags}}<p class="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
   {{#if pips}}<p class="tt-check-pips">{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
     {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
   </p>
   <p class="tt-check-result {{#if success}}success{{else}}failure{{/if}}">
-    {{#if success}}{{localize "TROUBLESHOOTERS.Check.Success"}}{{else}}{{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
+    {{#if success}}<i class="fa-solid fa-check" inert></i> {{localize "TROUBLESHOOTERS.Check.Success"}}
+    {{else}}<i class="fa-solid fa-xmark" inert></i> {{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
   {{#if karmaCancelled}}
   <p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.BoundKarma" karma=karmaPoints bind=bindPoints}}</p>
@@ -16,7 +17,10 @@
   <p class="tt-check-bind">{{localize "TROUBLESHOOTERS.Check.Bound" bind=bindPoints}}</p>
   {{else if karma}}
   <p class="tt-check-karma">{{localize (concat "TROUBLESHOOTERS.Check.Karma." karma)}}
-    {{#if storyPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}{{/if}}</p>
+    {{#if storyPoints}}
+      {{#if karmaPoints}}{{localize "TROUBLESHOOTERS.Check.KarmaStoryPoint"}}
+      {{else}}{{localize "TROUBLESHOOTERS.Check.KarmaAtCap"}}{{/if}}
+    {{/if}}</p>
   {{/if}}
   {{#if canFlip}}
   {{#if storyPoints}}
