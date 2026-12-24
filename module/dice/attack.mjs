@@ -153,7 +153,7 @@ export function onChangeActiveEffect(effect) {
 }
 
 /**
- * The target line, and either the Defend buttons or, for a target that can't defend, the outcome.
+ * The target line, a Director Character's tags for the Director, and either the Defend buttons or, for a target that can't defend, the outcome.
  * @param {ChatMessage} message
  * @param {object} check
  * @param {HTMLElement} card
@@ -162,8 +162,13 @@ export function onChangeActiveEffect(effect) {
 function renderAttack(message, check, card, state) {
   const { attack } = check;
   card.querySelector(".tt-check-title")?.after(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.On", { name: attack.name })));
-  if ( !attack.defences.length ) return renderOutcome(message, null, card, state);
   const target = fromUuidSync(attack.target)?.actor;
+  if ( game.user.isGM && (target?.type === "directorCharacter") && target.system.tags ) {
+    const tags = element("p", game.i18n.format("TROUBLESHOOTERS.Attack.TargetTags", { name: attack.name, tags: target.system.tags }), "hint");
+    tags.dataset.tooltip = "TROUBLESHOOTERS.Attack.TargetTagsHint";
+    card.querySelector(".tt-check-title")?.nextElementSibling.after(tags);
+  }
+  if ( !attack.defences.length ) return renderOutcome(message, null, card, state);
   if ( !target?.isOwner || state.defended ) return;
   const group = element("fieldset", "", "tt-defence");
   group.append(element("legend", game.i18n.format("TROUBLESHOOTERS.Attack.DefenceFor", { name: attack.name })));

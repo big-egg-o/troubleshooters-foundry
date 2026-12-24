@@ -3,6 +3,11 @@
 
   <div class="tab {{tabs.scores.cssClass}}" data-group="sheet" data-tab="scores">
     <section class="tt-section">
+      <h3><label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.Director.Tags"}}</label></h3>
+      <textarea id="{{rootId}}-tags" name="system.tags" rows="2">{{system.tags}}</textarea>
+    </section>
+
+    <section class="tt-section">
       <ul class="tt-skills">
         {{#each scores}}
         <li class="tt-skill">
@@ -76,11 +81,6 @@
   </div>
 
   <div class="tab {{tabs.notes.cssClass}}" data-group="sheet" data-tab="notes">
-    <section class="tt-section">
-      <h3><label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.Director.Tags"}}</label></h3>
-      <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
-    </section>
-
     <section class="tt-section">
       <h3><label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label></h3>
       <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
