@@ -26,7 +26,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   Ability. Check the weapon tags that should apply automatically. Gear kits, Abilities and
   Complications have a Notes field for what they do, in your own words.
 * **Max Vitality** of a Cast Character follows Agility and the Combat Skills. The Exhausted
-  Condition halves it, and Exhausted (second) halves it again.
+  Condition halves it, rounding down, and Exhausted (second) halves it again. A third one puts
+  the character Out Cold: set that Condition by hand.
 * **Director Characters** open on Skills & Attacks. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
   who cannot defend. A blank Initiative rolls Alertness if it is in the Skills list, otherwise
