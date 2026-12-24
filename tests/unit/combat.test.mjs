@@ -86,6 +86,19 @@ describe("Initiative changed during a round", () => {
     await change("C", 1);
     expect(order()).toBe("ABDC");
   });
+  it("lets everyone raised above the current character act right after them, highest first", async () => {
+    await change("C", 15);
+    await change("D", 20);
+    expect(order()).toBe("ABDC");
+    combat.round = 2;
+    expect(order()).toBe("DCAB");
+  });
+  it("puts someone back in order when a raised number drops again", async () => {
+    await change("D", 15);
+    expect(order()).toBe("ABDC");
+    await change("D", 1);
+    expect(order()).toBe("ABCD");
+  });
   it("forgets a kept place when Initiative is rolled again before the fight starts", async () => {
     await change("A", 1);
     Object.assign(combat, { started: false, round: 0, turn: null });

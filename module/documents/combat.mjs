@@ -1,7 +1,8 @@
 /**
  * Combat with the game's initiative (p. 90): an Alertness check, or a preset number for some Director Characters,
  * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill.
- * Someone who has started their turn keeps their place until the round ends when their initiative changes.
+ * Everyone gets one turn per round when an initiative changes: someone who has started their turn keeps their place
+ * until the round ends, and someone who hasn't can't move ahead of the current character (RQ-026).
  * Pips from Conditions and from Bad Karma on the last attack apply (p. 95, p. 100–101). Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99), and
  * Director Characters their Flips (p. 206).
@@ -69,8 +70,8 @@ async function rollInitiativeCheck(actor, label, skill) {
 }
 
 /**
- * The initiative that decides a combatant's place in a round. A number changed after their turn started counts from
- * the next round, so nobody is skipped or gets a second turn (p. 90).
+ * The initiative that decides a combatant's place in a round. A number that would skip them or give them a second
+ * turn counts from the next round (p. 90).
  * @param {Combatant} combatant
  * @param {number} round
  * @returns {number|null}
@@ -90,11 +91,19 @@ export class TroubleshootersCombatant extends foundry.documents.Combatant {
   /** @override */
   async _preUpdate(changed, options, user) {
     if ( (await super._preUpdate(changed, options, user)) === false ) return false;
+    if ( !("initiative" in changed) ) return;
     const { started, round, turn, turns } = this.parent;
-    const acted = started && (turn !== null) && (turns.indexOf(this) <= turn);
-    if ( !("initiative" in changed) || (started && !acted) ) return;
-    // Rolling again before the fight starts clears a place kept from an earlier start.
-    const place = started ? { round, initiative: placeIn(this, round) } : null;
+    // Setting the number again clears a place kept from before, also from an earlier start of the fight.
+    let place = null;
+    if ( started && (turn !== null) ) {
+      const current = placeIn(turns[turn], round);
+      const acted = turns.indexOf(this) <= turn;
+      if ( acted ) place = { round, initiative: placeIn(this, round) };
+      // Right after the current character; the fraction puts the highest first if there are several.
+      else if ( (current !== null) && (changed.initiative !== null) && (changed.initiative >= current) ) {
+        place = { round, initiative: current - 0.01 + (changed.initiative / 1e5) };
+      }
+    }
     foundry.utils.setProperty(changed, "flags.troubleshooters.place", place);
   }
 }
