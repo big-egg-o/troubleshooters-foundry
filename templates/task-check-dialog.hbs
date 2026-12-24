@@ -1,4 +1,5 @@
 <p><strong>{{purpose}}</strong></p>
+{{#if proneTarget}}<p class="hint">{{localize "TROUBLESHOOTERS.Check.ProneTarget" name=proneTarget}}</p>{{/if}}
 {{#if weapons.length}}
 <div class="form-group">
   <label for="tt-check-weapon">{{localize "TROUBLESHOOTERS.Check.Weapon.Label"}}</label>

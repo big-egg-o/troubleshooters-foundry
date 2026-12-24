@@ -129,6 +129,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
+    proneTarget: ranged && attack && fromUuidSync(attack.target)?.actor?.statuses.has("prone") && attack.name,
     ranged, cannotAim: combatant?.initiative === 0,
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0),

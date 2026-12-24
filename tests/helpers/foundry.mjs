@@ -53,11 +53,13 @@ const user = { isGM: false };
 const settings = {};
 vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } });
 vi.stubGlobal("game", { user, messages, settings: { get: (_scope, key) => settings[key] }, i18n: { lang: "en", localize, format } });
+vi.stubGlobal("fromUuidSync", () => null);
 vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
 vi.stubGlobal("foundry", {
   documents: {
     Combat: class {
       _sortCombatants(a, b) { return (b.initiative - a.initiative) || (a.id > b.id ? 1 : -1); }
+      async _onEndTurn() {}
     },
     Combatant: class {
       get isDefeated() { return !!this.defeated; }

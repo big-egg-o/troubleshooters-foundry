@@ -44,6 +44,14 @@ it("adds Long Reach for a slotted gear kit only", async () => {
   expect(await initiativeOf(actor)).toBe(5);
 });
 
+it("ends Surprised with the character's own turn, but not when that turn is skipped", async () => {
+  const actor = { statuses: new Set(["surprised"]), toggleStatusEffect: vi.fn() };
+  await new TroubleshootersCombat()._onEndTurn({ actor }, { skipped: true });
+  expect(actor.toggleStatusEffect).not.toHaveBeenCalled();
+  await new TroubleshootersCombat()._onEndTurn({ actor }, { skipped: false });
+  expect(actor.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("surprised", { active: false });
+});
+
 describe("Initiative changed during a round", () => {
   let combat;
   const order = () => combat.turns.toSorted(combat._sortCombatants).map(c => c.id).join("");

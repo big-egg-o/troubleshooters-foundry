@@ -5,7 +5,7 @@
  * Pips from Conditions and from Bad Karma on the last attack apply (p. 95, p. 100–101). Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99), and
  * Director Characters their Flips (p. 206).
- * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
+ * Surprised ends with the character's turn (p. 101). Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
  * @module documents/combat
  */
 
@@ -159,6 +159,17 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
     // Foundry only sorts again when a combatant changes.
     if ( "round" in changed ) this.turns.sort(this._sortCombatants).forEach((combatant, i) => combatant.turnNumber = i);
     super._onUpdate(changed, options, userId);
+  }
+
+  /**
+   * Foundry only runs this going forward, so stepping back a turn changes nothing.
+   * @override
+   */
+  async _onEndTurn(combatant, context) {
+    await super._onEndTurn(combatant, context);
+    if ( !context.skipped && combatant.actor?.statuses.has("surprised") ) {
+      await combatant.actor.toggleStatusEffect("surprised", { active: false });
+    }
   }
 
   /** @override */

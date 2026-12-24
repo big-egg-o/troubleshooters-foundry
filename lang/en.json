@@ -256,6 +256,7 @@
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "TerrifiedHint": "Terrified gives −5 in all, not −2, on attacks against what terrifies you. Lower the number by 3 for those.",
+      "ProneTarget": "{name} is Prone: use −2 pips under Circumstances if this is a ranged attack from another zone.",
       "BadKarmaAttack": "Bad Karma on last attack",
       "Bind": {
         "bind": "Fail for a bind (+2 Story Points)",
@@ -409,7 +410,7 @@
       },
       "NotEnough": "{name} needs {cost} Story Points and has {points}.",
       "SessionStart": "Start session",
-      "SessionStartConfirm": "Set the Story Points of every Cast Character to {points}?",
+      "SessionStartConfirm": "Set the Story Points of every Cast Character to {points}? Skip this if you let them keep their points after a cliffhanger. Add the 2 extra points for Socialise or Travel afterwards.",
       "SessionStarted": "New session: every Cast Character starts with {points} Story Points."
     },
     "Experience": {
