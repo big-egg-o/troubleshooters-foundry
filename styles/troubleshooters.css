@@ -145,7 +145,7 @@
   grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  gap: 0.25rem 1rem;
 }
 
 .troubleshooters .tt-conditions output {
