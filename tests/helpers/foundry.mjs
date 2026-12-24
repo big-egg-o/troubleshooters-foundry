@@ -53,14 +53,25 @@ vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } });
 vi.stubGlobal("game", { user, messages, settings: { get: (_scope, key) => settings[key] }, i18n: { lang: "en", localize, format } });
 vi.stubGlobal("ChatMessage", { create, getSpeaker: () => ({}) });
 vi.stubGlobal("foundry", {
-  documents: { Combat: class {}, Combatant: class { get isDefeated() { return !!this.defeated; } } },
+  documents: {
+    Combat: class {
+      _sortCombatants(a, b) { return (b.initiative - a.initiative) || (a.id > b.id ? 1 : -1); }
+    },
+    Combatant: class {
+      get isDefeated() { return !!this.defeated; }
+      async _preUpdate() {}
+      getFlag(_scope, key) { return this.flags?.troubleshooters?.[key]; }
+    }
+  },
   applications: {
     api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm } },
     sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },
     fields: {},
     handlebars: { renderTemplate: (path, data) => hbs.compile(template(path))(data) }
   },
-  utils: { escapeHTML: Handlebars.escapeExpression, equals: isDeepStrictEqual }
+  utils: { escapeHTML: Handlebars.escapeExpression, equals: isDeepStrictEqual,
+    // Enough for a flag of this system.
+    setProperty: (object, path, value) => { object.flags = { troubleshooters: { [path.split(".").at(-1)]: value } }; } }
 });
 beforeEach(() => {
   vi.resetAllMocks();

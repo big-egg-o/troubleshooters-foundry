@@ -44,6 +44,49 @@ it("adds Long Reach for a slotted gear kit only", async () => {
   expect(await initiativeOf(actor)).toBe(5);
 });
 
+describe("Initiative changed during a round", () => {
+  let combat;
+  const order = () => combat.turns.toSorted(combat._sortCombatants).map(c => c.id).join("");
+
+  /** Changes a number the way Foundry does: first _preUpdate, then the stored values. */
+  async function change(id, initiative) {
+    const combatant = combat.turns.find(c => c.id === id);
+    const changed = { initiative };
+    await combatant._preUpdate(changed, {}, {});
+    Object.assign(combatant, changed);
+  }
+
+  beforeEach(() => {
+    combat = Object.assign(new TroubleshootersCombat(), { started: true, round: 1, turn: 1 });
+    combat.turns = Object.entries({ A: 12, B: 9, C: 6, D: 3 }).map(([id, initiative]) =>
+      Object.assign(new TroubleshootersCombatant(), { id, initiative, parent: combat }));
+  });
+
+  it.each([["A", 4, "BCAD"], ["B", 1, "ACDB"], ["B", 15, "BACD"]])("keeps the place of %s until the next round when it becomes %i", async (id, value, next) => {
+    await change(id, value);
+    expect(combat.turns.find(c => c.id === id).initiative).toBe(value);
+    expect(order()).toBe("ABCD");
+    combat.round = 2;
+    expect(order()).toBe(next);
+  });
+  it("keeps the first place when the number changes twice", async () => {
+    await change("B", 2);
+    await change("B", 1);
+    expect(order()).toBe("ABCD");
+  });
+  it("moves someone who has not started their turn at once", async () => {
+    await change("C", 1);
+    expect(order()).toBe("ABDC");
+  });
+  it("forgets a kept place when Initiative is rolled again before the fight starts", async () => {
+    await change("A", 1);
+    Object.assign(combat, { started: false, round: 0, turn: null });
+    await change("A", 7);
+    combat.round = 1;
+    expect(order()).toBe("BACD");
+  });
+});
+
 describe("Director Character initiative", () => {
   it("rolls Alertness when it is listed, and the Basic Skill otherwise", async () => {
     total = 58;
