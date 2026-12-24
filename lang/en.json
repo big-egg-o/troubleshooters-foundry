@@ -273,6 +273,8 @@
     },
     "Attack": {
       "On": "Attack on {name}.",
+      "TargetTags": "Tags of {name}: {tags}",
+      "TargetTagsHint": "Only the Director sees this.",
       "DefenceFor": "Defend {name}",
       "DefenceClosed": "This attack is no longer waiting for a defence.",
       "WhichDefence": "Which skill applies?",

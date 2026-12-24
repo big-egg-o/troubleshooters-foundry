@@ -195,6 +195,15 @@ describe("linked combat messages", () => {
     expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 6dX against Sam");
   });
 
+  it("shows a Director Character's tags to the Director only", () => {
+    Object.assign(defender, { type: "directorCharacter" });
+    defender.system.tags = "Counter-attack <2>";
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack: { target: target.uuid, name: "Sam", defences: [] } } });
+    expect(render(hit).textContent).not.toContain("Counter-attack");
+    user.isGM = true;
+    expect(render(hit).textContent).toContain("Tags of Sam: Counter-attack <2>");
+  });
+
   it("does not roll a second defence when another client resolved the attack during the dialog", async () => {
     card("attack", { check: { attack: { target: target.uuid } } });
     defender.getFlag = vi.fn();
