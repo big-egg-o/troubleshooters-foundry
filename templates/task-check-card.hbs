@@ -11,6 +11,7 @@
   {{#if weaponTags}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
   {{#if attack.extraDice}}<p>{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
   {{#if (and pips (not initiative))}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
+  {{#if rerolled}}<p>{{localize "TROUBLESHOOTERS.Check.Rerolled" roll=rerolled}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
     {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
@@ -46,8 +47,16 @@
             aria-label="{{localize 'TROUBLESHOOTERS.Check.FlipHint.unlucky'}}">{{localize "TROUBLESHOOTERS.Check.Flip.unlucky"}}</button>
   </div>
   {{/if}}
+  {{#if rerolls.length}}
+  <div class="tt-flip">
+    <span>{{localize "TROUBLESHOOTERS.Check.RerollHeading"}}</span>
+    {{#each rerolls}}
+    <button type="button" data-action="rerollTaskCheck" data-reroll="{{this}}" data-tooltip
+            aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.RerollHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Reroll." this)}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
   {{#each bindReasons}}
   <button type="button" data-action="bindTaskCheck" data-reason="{{this}}" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize (concat "TROUBLESHOOTERS.Check.Bind." this)}}</button>
   {{/each}}
-  {{#unless initiative}}<button type="button" data-action="compareTaskCheck">{{localize "TROUBLESHOOTERS.Check.Compare"}}</button>{{/unless}}
 </div>

@@ -122,7 +122,7 @@ describe("flipping Initiative", () => {
     const message = await rollCard();
     const html = render(message);
     expect(html.textContent).toContain("Flip to 27 (Initiative 11):");
-    expect(html.querySelectorAll("[data-action='bindTaskCheck'], [data-action='compareTaskCheck']")).toHaveLength(0);
+    expect(html.querySelectorAll("[data-action='bindTaskCheck'], [data-action='rerollTaskCheck']")).toHaveLength(0);
     await press(html);
     expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 2 });
     expect(combatant.update).toHaveBeenCalledExactlyOnceWith({ initiative: 11 });
