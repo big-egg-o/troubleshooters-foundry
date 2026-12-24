@@ -49,6 +49,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   When Initiative changes during a round, the tracker shows the new number at once. Anyone who has started their
   turn keeps their place until the round ends, so everyone gets one turn per round.
   **Aimed shot** adds 2 pips and 1 damage die to a ranged attack and lowers Initiative by 2 in the tracker.
+  Surprised ends by itself at the end of the character's turn.
   Without a target, Melee asks whether the check is an attack or a defence.
 * **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is only offered to the Director, for
@@ -60,7 +61,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
   or spend to preview the new balance and post the reason to chat.
 * **Directors** can start a session or post a challenge outcome from the Actors sidebar.
-  Starting a session resets Story Points for all Cast Characters after confirmation.
+  Starting a session resets Story Points for all Cast Characters after confirmation. Skip it after a cliffhanger, and add
+  the extra points for Socialise or Travel afterwards.
 
 The sheets save changes as you edit. After updating the system, reload any open game tabs.
 

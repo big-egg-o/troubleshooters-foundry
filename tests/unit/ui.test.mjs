@@ -326,6 +326,16 @@ describe("task checks and chat", () => {
     expect(input.mock.calls[2][0].content).toContain("Dagger (3dX), Sword (3dX), Axe (3dX)");
   });
 
+  it("reminds of a Prone target on attacks that can be ranged", async () => {
+    vi.stubGlobal("fromUuidSync", () => ({ actor: { statuses: new Set(["prone"]) } }));
+    const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn() };
+    for ( const skillId of ["rangedCombat", "melee"] ) {
+      await rollTaskCheck(actor, { kind: "attack", label: "Attack", skill: 65, skillId, attack: { target: "Token.x", name: "Sam" } });
+    }
+    const [ranged, melee] = input.mock.calls.map(([{ content }]) => content.includes("Sam is Prone"));
+    expect([ranged, melee]).toEqual([true, false]);
+  });
+
   describe("aimed shot", () => {
     const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn() };
     const attack = { target: "Token.x", name: "Sam", defences: [] };
