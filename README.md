@@ -47,7 +47,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   from attack options and Abilities to the damage button.
   A Recovery roll goes to the character who rolled it, whoever is targeted.
   When Initiative changes during a round, the tracker shows the new number at once. Anyone who has started their
-  turn keeps their place until the round ends, so everyone gets one turn per round.
+  turn keeps their place until the round ends, and anyone raised above the current character before their turn acts
+  right after them, so everyone gets one turn per round.
   **Aimed shot** adds 2 pips and 1 damage die to a ranged attack and lowers Initiative by 2 in the tracker.
   Surprised ends by itself at the end of the character's turn.
   Without a target, Melee asks whether the check is an attack or a defence.
