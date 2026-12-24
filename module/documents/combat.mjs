@@ -1,6 +1,7 @@
 /**
  * Combat with the game's initiative (p. 90): an Alertness check, or a preset number for some Director Characters,
  * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill.
+ * Someone who has started their turn keeps their place until the round ends when their initiative changes.
  * Pips from Conditions and from Bad Karma on the last attack apply (p. 95, p. 100–101). Long Reach adds 2 (p. 115).
  * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99).
  * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
@@ -66,11 +67,34 @@ async function rollInitiativeCheck(actor, label, skill) {
   return { check, roll };
 }
 
+/**
+ * The initiative that decides a combatant's place in a round. A number changed after their turn started counts from
+ * the next round, so nobody is skipped or gets a second turn (p. 90).
+ * @param {Combatant} combatant
+ * @param {number} round
+ * @returns {number|null}
+ */
+function placeIn(combatant, round) {
+  const kept = combatant.getFlag("troubleshooters", "place");
+  return kept?.round === round ? kept.initiative : combatant.initiative;
+}
+
 /** Out Cold characters are out of the fight (p. 99), so the tracker shows them as defeated and can skip them. */
 export class TroubleshootersCombatant extends foundry.documents.Combatant {
   /** @override */
   get isDefeated() {
     return super.isDefeated || !!this.actor?.statuses.has("outCold");
+  }
+
+  /** @override */
+  async _preUpdate(changed, options, user) {
+    if ( (await super._preUpdate(changed, options, user)) === false ) return false;
+    const { started, round, turn, turns } = this.parent;
+    const acted = started && (turn !== null) && (turns.indexOf(this) <= turn);
+    if ( !("initiative" in changed) || (started && !acted) ) return;
+    // Rolling again before the fight starts clears a place kept from an earlier start.
+    const place = started ? { round, initiative: placeIn(this, round) } : null;
+    foundry.utils.setProperty(changed, "flags.troubleshooters.place", place);
   }
 }
 
@@ -120,17 +144,37 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
     return this;
   }
 
+  /**
+   * Foundry picks the first turn from the order of the old round, which matters when it skips defeated combatants.
+   * @override
+   */
+  async nextRound() {
+    this.turns.sort((a, b) => this._sortCombatants(a, b, this.round + 1));
+    return super.nextRound();
+  }
+
+  /** @override */
+  _onUpdate(changed, options, userId) {
+    // Foundry only sorts again when a combatant changes.
+    if ( "round" in changed ) this.turns.sort(this._sortCombatants).forEach((combatant, i) => combatant.turnNumber = i);
+    super._onUpdate(changed, options, userId);
+  }
+
   /** @override */
   _onDelete(options, userId) {
     super._onDelete(options, userId);
     if ( userId === game.user.id ) healAfterFight(this.combatants.map(c => c.actor));
   }
 
-  /** @override */
-  _sortCombatants(a, b) {
+  /**
+   * Foundry calls this without the combat as `this`.
+   * @override
+   */
+  _sortCombatants(a, b, round = a.parent.round) {
     const isCast = c => c.actor?.type === "cast";
-    if ( (a.initiative === b.initiative) && (isCast(a) !== isCast(b)) ) return isCast(a) ? -1 : 1;
-    return super._sortCombatants(a, b);
+    const [first, second] = [a, b].map(c => ({ id: c.id, initiative: placeIn(c, round) }));
+    if ( (first.initiative === second.initiative) && (isCast(a) !== isCast(b)) ) return isCast(a) ? -1 : 1;
+    return super._sortCombatants(first, second);
   }
 }
 
