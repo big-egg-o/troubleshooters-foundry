@@ -47,9 +47,9 @@ export async function chooseDamage(rows) {
     { rows: rows.map(previewRow) });
   const data = await foundry.applications.api.DialogV2.input({
     classes: ["tt-damage-dialog"],
-    window: { title: "TROUBLESHOOTERS.Vitality.Apply.damage" },
+    window: { title: "TROUBLESHOOTERS.Vitality.ApplyDamage" },
     content,
-    ok: { label: "TROUBLESHOOTERS.Vitality.Apply.damage" },
+    ok: { label: "TROUBLESHOOTERS.Vitality.ApplyDamage" },
     render: (_event, { element }) => {
       for ( const select of element.querySelectorAll(".tt-damage-row select") ) {
         const output = select.closest("fieldset").querySelector("output");

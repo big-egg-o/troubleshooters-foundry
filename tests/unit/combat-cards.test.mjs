@@ -266,6 +266,19 @@ describe("linked combat messages", () => {
     expect(chat.scrollBottom).toHaveBeenCalledOnce();
   });
 
+  it("gives a Recovery roll to whoever rolled, even while they target an enemy", async () => {
+    const enemy = { ...actor("Mook"), isOwner: false };
+    user.targets = new Set([{ actor: enemy }]);
+    vi.stubGlobal("ChatMessage", { create, getSpeakerActor: () => defender });
+    const recovery = card("recovery", { pool: { kind: "recovery", points: 1 } });
+    await apply(recovery);
+    expect(defender.update).toHaveBeenCalledExactlyOnceWith({ "system.vitality.value": 4 });
+    expect(enemy.update).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    defender.isOwner = false;
+    expect(render(recovery).querySelector("button")).toBeNull();
+  });
+
   it("refuses a previously rolled Recovery if the target is now Out Cold", async () => {
     const recovery = card("recovery", { pool: { kind: "recovery", points: 2, target } });
     defender.statuses.add("outCold");
