@@ -23,7 +23,10 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   or reward to roll for any skill and keep existing ticks. With no marks, only the free
   option is available.
 * **Gear & Traits** shows selected weapon tags and the skills used to learn each unfinished
-  Ability. Check the weapon tags that should apply automatically. Use Other tags for notes.
+  Ability. Check the weapon tags that should apply automatically. Gear kits, Abilities and
+  Complications have a Notes field for what they do, in your own words.
+* **Max Vitality** of a Cast Character follows Agility and the Combat Skills. The Exhausted
+  Condition halves it, and Exhausted (second) halves it again.
 * **Director Characters** open on Skills & Attacks. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
   who cannot defend. A blank Initiative rolls Alertness if it is in the Skills list, otherwise
@@ -33,8 +36,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   On a hit, the damage button shows the dice after weapon bonuses when the amount is known.
   The target's owner can review the Vitality change and any available Conditions before
   choosing how to take the hit. If there is no choice, the result applies immediately.
-  Pick the weapon in the dialog when a Cast Character attacks. Only slotted gear kits are listed,
-  and only slotted ones give the Long Reach bonus to Initiative. Extra damage dice there adds dice
+  Pick the weapon in the dialog when a Cast Character attacks. Only slotted gear kits for that
+  Combat Skill are listed, and only slotted ones give the Long Reach bonus to Initiative. Extra damage dice there adds dice
   from attack options and Abilities to the damage button.
   Without a target, Melee asks whether the check is an attack or a defence.
 * **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or

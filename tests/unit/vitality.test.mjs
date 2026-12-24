@@ -60,6 +60,10 @@ describe("maxVitality", () => {
     expect(maxVitality(30, 65, 70)).toBe(6);
     expect(maxVitality(68, 15, 84)).toBe(7);
   });
+
+  it("is halved by each Exhausted Condition, rounding up (D-009)", () => {
+    expect([0, 1, 2].map(exhausted => maxVitality(45, 15, 15, exhausted))).toEqual([5, 3, 2]);
+  });
 });
 
 describe("vitalityAfterMaxChange", () => {

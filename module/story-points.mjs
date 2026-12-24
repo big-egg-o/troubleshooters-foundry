@@ -63,7 +63,8 @@ function previewStoryPoints(element, actor) {
     const points = changeStoryPoints(current, reason.value.startsWith("spend.") ? -cost : cost);
     const valid = reason.checkValidity() && amount.checkValidity();
     ok.disabled = !valid || (points === null);
-    preview.classList.toggle("tt-warning", ok.disabled);
+    // Nothing is wrong yet while no reason is chosen.
+    preview.classList.toggle("tt-warning", ok.disabled && !!reason.value);
     if ( !valid ) {
       preview.textContent = game.i18n.format("TROUBLESHOOTERS.StoryPoints.EnterAmount", { max: STORY_POINT_MAX });
     } else if ( points === null ) {

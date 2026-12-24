@@ -35,11 +35,14 @@ export const GEAR_KIT_SLOTS = 5;
 /** Kinds of Director character, from their adversary tags (p. 206). Blank means unimportant. */
 export const DIRECTOR_KIND_IDS = Object.freeze(["mook", "underling", "lieutenant", "boss"]);
 
-/** The Conditions (p. 100–101). */
+/** The Conditions (p. 100–101). Exhausted stacks, but a status is only on or off, so a second one has its own ID. */
 export const CONDITION_IDS = Object.freeze([
-  "blinded", "deaf", "exhausted", "frightened", "intoxicated", "mortalPeril", "onFire", "outCold",
+  "blinded", "deaf", "exhausted", "exhausted2", "frightened", "intoxicated", "mortalPeril", "onFire", "outCold",
   "overburdened", "paralysed", "prone", "restrained", "stunned", "surprised", "terrified", "wounded"
 ]);
+
+/** The Conditions that halve Max Vitality (D-009). */
+export const EXHAUSTED_IDS = Object.freeze(["exhausted", "exhausted2"]);
 
 /** Combat Skills a Cast Character attacks with (p. 92). */
 export const COMBAT_SKILL_IDS = Object.freeze(["melee", "rangedCombat"]);

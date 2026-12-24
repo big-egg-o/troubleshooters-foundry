@@ -1,7 +1,7 @@
 /**
  * Data model of an Ability (p. 60–61): its tier, its prerequisites as text, the Skills that can put
  * ticks towards learning it, the ticks it costs, and whether the character has learned it yet.
- * Effects are left to the players. Only Cast Characters have Abilities.
+ * Effects are left to the players, who can write them in the notes. Only Cast Characters have Abilities.
  * @module data/ability
  */
 
@@ -23,7 +23,8 @@ export default class AbilityData extends foundry.abstract.TypeDataModel {
       learningSkills: new SetField(new StringField({ choices: SKILL_IDS })),
       cost: count(5),
       learned: new BooleanField({ initial: true }),
-      ticks: count(0)
+      ticks: count(0),
+      notes: new StringField({ required: true, blank: true })
     };
   }
 }

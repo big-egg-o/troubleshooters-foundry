@@ -24,11 +24,11 @@
         <input id="{{rootId}}-vitality" type="number" name="system.vitality.value" value="{{system.vitality.value}}" min="0"
                aria-label="{{localize 'TROUBLESHOOTERS.Cast.CurrentVitality'}}">
         <span>/</span>
+        {{#if isCast}}
+        <span class="tt-max" data-tooltip="TROUBLESHOOTERS.Cast.MaxVitalityHint">{{system.vitality.max}}</span>
+        {{else}}
         <input type="number" name="system.vitality.max" value="{{system.vitality.max}}" min="0"
                aria-label="{{localize 'TROUBLESHOOTERS.Cast.MaxVitality'}}" data-tooltip>
-        {{#if isCast}}
-        <button type="button" class="tt-icon" data-action="workOutMaxVitality" aria-label="{{localize 'TROUBLESHOOTERS.Cast.CalculateMax'}}"
-                data-tooltip="TROUBLESHOOTERS.Cast.WorkOutMaxVitality"><i class="fa-solid fa-calculator" inert></i></button>
         {{/if}}
       </div>
     </div>

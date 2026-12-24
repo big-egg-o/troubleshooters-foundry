@@ -8,6 +8,9 @@
     <label>{{localize "TROUBLESHOOTERS.GearKit.Slotted"}}
       <input type="checkbox" name="system.slotted" {{checked system.slotted}}>
     </label>
+    <label>{{localize "TROUBLESHOOTERS.GearKit.Signature"}}
+      <input type="checkbox" name="system.signature" {{checked system.signature}}>
+    </label>
   </div>
   <div class="tt-section">
     <div class="tt-section-title">
@@ -15,6 +18,12 @@
       <input id="{{rootId}}-damage" type="number" name="system.damage" value="{{system.damage}}" min="0" max="{{poolMax}}">
     </div>
     <p class="tt-hint">{{localize "TROUBLESHOOTERS.GearKit.DamageHint"}}</p>
+    <div class="tt-section-title">
+      <label for="{{rootId}}-weaponSkill">{{localize "TROUBLESHOOTERS.GearKit.WeaponSkill"}}</label>
+      <select id="{{rootId}}-weaponSkill" name="system.weaponSkill">
+        {{selectOptions weaponSkills selected=system.weaponSkill localize=true blank=(localize "TROUBLESHOOTERS.GearKit.EitherSkill")}}
+      </select>
+    </div>
   </div>
   <fieldset class="tt-section">
     <legend>{{localize "TROUBLESHOOTERS.WeaponTag.Label"}}</legend>
@@ -24,5 +33,9 @@
   <div class="tt-section">
     <label for="{{rootId}}-tags">{{localize "TROUBLESHOOTERS.GearKit.Tags"}}</label>
     <textarea id="{{rootId}}-tags" name="system.tags" rows="3">{{system.tags}}</textarea>
+  </div>
+  <div class="tt-section">
+    <label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label>
+    <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
   </div>
 </div>
