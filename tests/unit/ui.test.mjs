@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /* global ChatMessage, document, game */
-import { describe, expect, it, vi } from "vitest";
-import { confirm, create, input, localize, messages, renderSheet, rollTotals, settings, user } from "../helpers/foundry.mjs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { confirm, create, input, localize, renderSheet, rollTotals, settings, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
 import { SKILL_IDS } from "../../module/rules/lists.mjs";
 
@@ -11,7 +11,7 @@ const { default: DirectorSheet } = await import("../../module/apps/director-char
 const { onRenderActorDirectory } = await import("../../module/apps/actor-directory.mjs");
 const { rollExperienceCheck } = await import("../../module/dice/experience.mjs");
 const { changeStoryPointsFor } = await import("../../module/story-points.mjs");
-const { onRenderChatMessage, rollTaskCheck } = await import("../../module/dice/task-check.mjs");
+const { onRenderChatMessage, renderCard, rollTaskCheck } = await import("../../module/dice/task-check.mjs");
 
 describe("sheet autosave", () => {
   it.each([CastSheet, DirectorSheet, ItemSheet])("refreshes %s when a bounded edit leaves the document unchanged", async Sheet => {
@@ -360,18 +360,75 @@ describe("task checks and chat", () => {
     }
   });
 
-  it("skips private checks when choosing the last public opponent", async () => {
-    const check = { roll: 23, skill: 60, label: "Charm" };
-    const message = alias => ({ isContentVisible: true, speaker: { alias }, whisper: [], getFlag: () => check });
-    const current = message("Alex");
-    messages.contents = [message("Sam"), { ...message("Lee"), whisper: ["gm"] }, current];
-    const html = document.createElement("div");
-    html.innerHTML = '<button data-action="compareTaskCheck"></button>';
-    onRenderChatMessage(current, html);
-    html.querySelector("button").click();
-    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
-    expect(create.mock.calls[0][0].content).toContain("Sam");
-    expect(create.mock.calls[0][0].content).not.toContain("Lee");
+  describe("reroll", () => {
+    const warn = vi.fn();
+    let actor;
+
+    /** Presses a reroll button on the card of a check, and returns the card's update. */
+    async function reroll(check, id, total) {
+      rollTotals(total);
+      vi.stubGlobal("ui", { notifications: { warn } });
+      vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => actor });
+      const message = { isContentVisible: true, isOwner: true, getFlag: () => check, update: vi.fn() };
+      const html = document.createElement("div");
+      html.innerHTML = await renderCard(check);
+      onRenderChatMessage(message, html);
+      const button = html.querySelector(`[data-reroll='${id}']`);
+      button.click();
+      await vi.waitFor(() => expect(button.disabled).toBe(false), { interval: 5 });
+      return message.update.mock.calls[0]?.[0];
+    }
+
+    beforeEach(() => {
+      actor = { name: "Sam", isOwner: true, update: vi.fn(), getFlag: vi.fn(), setFlag: vi.fn(), toggleStatusEffect: vi.fn(),
+        system: { storyPoints: 4, skills: { willpower: { value: 55 } } } };
+    });
+
+    it("replaces a flipped roll, keeps the pips and offers a Flip but no second reroll", async () => {
+      const update = await reroll({ label: "Charm", skill: 45, pips: 2, roll: 97, flipped: 79, storyPoints: true }, "points", 53);
+      expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 2 });
+      expect(update["flags.troubleshooters.check"]).toMatchObject({ roll: 53, flipped: null, rerolled: 79, pips: 2 });
+      expect(update.content).toContain("The first result was 79.");
+      expect(update.content).toContain("Flip to 35 (Success)");
+      expect(update.content).not.toContain("rerollTaskCheck");
+    });
+
+    it("rolls Willpower at +2 pips plus the Condition pips for Focused", async () => {
+      const update = await reroll({ label: "Charm", skill: 45, pips: -5, conditionPips: -2, roll: 97, flipped: null, storyPoints: true }, "focused", 53);
+      expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 3 });
+      expect(update["flags.troubleshooters.check"]).toMatchObject({ label: "Willpower", skill: 55, pips: 0 });
+    });
+
+    it("gives a Story Point for Karma on the new roll after paying the cost", async () => {
+      actor.system.storyPoints = 12;
+      await reroll({ label: "Charm", skill: 45, pips: 0, roll: 97, flipped: null, storyPoints: true }, "points", 33);
+      expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 11 });
+    });
+
+    it("changes nothing without enough Story Points", async () => {
+      actor.system.storyPoints = 1;
+      expect(await reroll({ label: "Charm", skill: 45, pips: 0, roll: 97, flipped: null, storyPoints: true }, "points", 33)).toBeUndefined();
+      expect(actor.update).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledOnce();
+    });
+
+    it("stands the defender up only if the replaced Bad Karma knocked them down", async () => {
+      const check = { label: "Agility", kind: "defence", skill: 45, pips: 0, roll: 77, flipped: null, storyPoints: true };
+      await reroll({ ...check, knockedProne: false }, "free", 23);
+      expect(actor.toggleStatusEffect).not.toHaveBeenCalled();
+      await reroll({ ...check, knockedProne: true }, "free", 23);
+      expect(actor.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("prone", { active: false });
+    });
+
+    it("moves the penalty for Bad Karma on an attack to the new roll", async () => {
+      const check = { label: "Melee", kind: "attack", skill: 45, pips: 0, flipped: null, storyPoints: true };
+      actor.getFlag.mockReturnValue(true);
+      await reroll({ ...check, roll: 77 }, "free", 23);
+      expect(actor.setFlag).toHaveBeenLastCalledWith("troubleshooters", "badKarma", false);
+      actor.getFlag.mockReturnValue(false);
+      await reroll({ ...check, roll: 78 }, "free", 88);
+      expect(actor.setFlag).toHaveBeenLastCalledWith("troubleshooters", "badKarma", true);
+    });
   });
 
   it("blocks competing clicks on one message until the action finishes", async () => {

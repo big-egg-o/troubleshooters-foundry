@@ -228,12 +228,23 @@
         "free": "Flip for free, such as from a conditional Ability, Mortal Peril or a Flips tag",
         "unlucky": "Only the Director sees this. Flip the success into a failure because the character is Unlucky, then give them 3 Story Points on their sheet."
       },
+      "Rerolled": "Rerolled. The first result was {roll}.",
+      "RerollHeading": "Reroll:",
+      "Reroll": {
+        "points": "2 SP",
+        "focused": "1 SP (Focused)",
+        "free": "Free"
+      },
+      "RerollHint": {
+        "points": "Reroll with a matching Ability for 2 Story Points and keep the new roll",
+        "focused": "With the Focused Ability, reroll the failed check for 1 Story Point with Willpower at +2 pips instead",
+        "free": "Reroll without paying, such as when another character's Ability pays for it"
+      },
       "Unlucky": "Unlucky",
       "Heading": "{label} {skill}%",
-      "Compare": "Compare with previous check",
       "KarmaStoryPoint": "+1 Story Point.",
       "KarmaAtCap": "Already at the Story Point limit.",
-      "NotEnoughStoryPoints": "This flip costs {cost} SP and {name} has {points}.",
+      "NotEnoughStoryPoints": "This costs {cost} SP and {name} has {points}.",
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "TerrifiedHint": "Terrified gives −5 in all, not −2, on attacks against what terrifies you. Lower the number by 3 for those.",
@@ -251,14 +262,6 @@
         "bind": "Failed on purpose to get into a bind, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the bind.",
         "complication": "Failed because of a Complication, so the Good Karma has no effect. Story Points: +{karma} for the Karma, +{bind} for the Complication."
       }
-    },
-    "Opposed": {
-      "Heading": "Opposed check",
-      "Side": "{name}: {label}, rolled {roll}, {result}",
-      "Winner": "{name} wins.",
-      "Stalemate": "Stalemate: neither side wins.",
-      "AttackNote": "In an attack, the attacker hits only if the attacker wins.",
-      "NoPrevious": "There is no earlier task check from another character to compare with."
     },
     "Attack": {
       "On": "Attack on {name}.",
@@ -280,7 +283,7 @@
       "DamageAgainst": "{label} against {name}",
       "KnockOut": "Good Karma: {name} is Out Cold",
       "KarmaRecovery": "Good Karma: roll 1dP Recovery",
-      "Settled": "The attack is settled: neither side can flip or fail for a bind any more."
+      "Settled": "The attack is settled: neither side can flip, reroll or fail for a bind any more."
     },
     "WeaponTag": {
       "Label": "Weapon tags with rules",

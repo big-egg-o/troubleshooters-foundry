@@ -544,7 +544,7 @@
 }
 
 .tt-flip button {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .tt-preview {

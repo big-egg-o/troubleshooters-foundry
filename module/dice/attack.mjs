@@ -5,7 +5,7 @@
  * Karma in combat (p. 95) adds buttons: Knock out and a damage reroll for an attack, Recovery for a defence.
  * A check failed on purpose for a bind loses these (RQ-010).
  * Once the damage is rolled, the knock-out used or the Recovery rolled, the outcome is settled: neither side
- * can flip or fail on purpose any more (D-017).
+ * can flip, reroll or fail on purpose any more (D-017).
  * @module dice/attack
  */
 
@@ -47,8 +47,6 @@ export function onRenderAttackMessage(message, html) {
   const attackId = message.getFlag(FLAGS, "defenceOf");
   const card = html.querySelector(".message-content");
   if ( !message.isContentVisible || !card || (!check?.attack && !attackId) ) return;
-  // An attack settles its own opposed check, so the general Compare button would only add noise.
-  html.querySelector("[data-action='compareTaskCheck']")?.remove();
   const attackMessage = check?.attack ? message : game.messages.get(attackId);
   if ( !attackMessage?.isContentVisible ) return;
   card.classList.add("tt-combat");
@@ -128,7 +126,7 @@ function renderDefenceRecovery(message, attackMessage, check, card, state) {
 }
 
 /**
- * Re-renders the linked cards when a defence is posted, either side is flipped or failed on purpose, or the
+ * Re-renders the linked cards when a defence is posted, either side is flipped, rerolled or failed on purpose, or the
  * attack's damage is rolled or applied, or one of these cards is deleted. Cards can grow, so a log at the bottom
  * is scrolled down again to keep the newest card's buttons in view.
  */

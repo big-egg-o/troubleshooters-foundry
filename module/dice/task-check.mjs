@@ -1,5 +1,5 @@
 /**
- * Task check flow in Foundry: pips dialog, d% roll, chat card and Flip (p. 80–83).
+ * Task check flow in Foundry: pips dialog, d% roll, chat card, Flip and reroll (p. 80–83).
  * The outcome is decided by the pure rules in rules/task-check.mjs.
  * @module dice/task-check
  */
@@ -9,10 +9,9 @@ import { onCardAction } from "../chat.mjs";
 import { conditionCount } from "../conditions.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { BIND_GAINS, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
+import { BIND_GAINS, FLIP_COSTS, FOCUSED_PIPS, KARMA_GAIN, REROLL_COSTS, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, MODIFIER_CATEGORIES, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
-  resolveOpposed
+  KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect
 } from "../rules/task-check.mjs";
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
@@ -20,7 +19,6 @@ const { renderTemplate } = foundry.applications.handlebars;
 
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/task-check-dialog.hbs";
 const CARD_TEMPLATE = "systems/troubleshooters/templates/task-check-card.hbs";
-const OPPOSED_TEMPLATE = "systems/troubleshooters/templates/opposed-check-card.hbs";
 
 /** Difficulty levels and their pips (p. 81). */
 const DIFFICULTIES = [
@@ -52,8 +50,12 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {number} pips     Net pips.
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
+ * @property {number} [rerolled]  Outcome that a reroll replaced.
+ * @property {string} [kind]   One of CHECK_KINDS.
+ * @property {number} [conditionPips]  The part of the pips that comes from Conditions and Karma.
+ * @property {boolean} [knockedProne]  Whether Bad Karma on this defence knocked the character Prone.
  * @property {boolean} [bind]  Turned into a failure to put the character in a bind (p. 105).
- * @property {number} [karmaPoints]  Story Points gained from Karma, after the cap.
+ * @property {number|null} [karmaPoints]  Story Points gained from Karma, after the cap.
  * @property {string} [bindReason]   One of BIND_GAINS, once bind is set.
  * @property {number} [bindPoints]   Story Points gained from the bind, after the cap.
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
@@ -100,8 +102,7 @@ export function actorPenalties(actor, kind, skillId) {
 
 /**
  * Asks for pips, rolls d% and posts the chat card. Pips from the roller's Conditions and from Bad Karma
- * on their last attack are filled in and can be changed (p. 95, p. 100–101). Bad Karma on a defence
- * knocks the defender Prone (p. 95).
+ * on their last attack are filled in and can be changed (p. 95, p. 100–101).
  * @param {Actor} actor
  * @param {object} check
  * @param {string} check.label
@@ -115,7 +116,6 @@ export function actorPenalties(actor, kind, skillId) {
  */
 export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf, weapon = null }) {
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
-  const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
   const penalties = actorPenalties(actor, kind, skillId);
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
@@ -152,17 +152,10 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const pips = totalPips(data);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
-  const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack };
+  const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack,
+    kind, conditionPips: Math.trunc(data.conditions) || 0 };
   if ( weapon ) check.weapon = weapon;
-  const { karma } = evaluateTaskCheck(check);
-  if ( check.storyPoints && karma ) {
-    const points = changeStoryPoints(actor.system.storyPoints, KARMA_GAIN);
-    check.karmaPoints = points - actor.system.storyPoints;
-    if ( check.karmaPoints ) await actor.update({ "system.storyPoints": points });
-  }
-  const nextBadKarma = (kind === CHECK_KINDS.ATTACK) && (karma === KARMA.BAD);
-  if ( nextBadKarma !== badKarma ) await actor.setFlag("troubleshooters", "badKarma", nextBadKarma);
-  if ( (kind === CHECK_KINDS.DEFENCE) && (karma === KARMA.BAD) ) await actor.toggleStatusEffect("prone", { active: true });
+  await applyKarma(actor, check);
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: [roll],
@@ -170,6 +163,40 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     content: await renderCard(check),
     flags: { troubleshooters: { check, defenceOf } }
   }, { messageMode: game.settings.get("core", "messageMode") });
+}
+
+/**
+ * Pays for a reroll and applies the Karma of a new roll: the Story Point (p. 83), the penalty on the next check
+ * after Bad Karma on an attack, and Prone after Bad Karma on a defence (p. 95). A reroll takes back the last two
+ * if the replaced roll caused them, but not its Story Point.
+ * @param {Actor} actor
+ * @param {StoredCheck} check  Gets karmaPoints and knockedProne.
+ * @param {number} [cost=0]    Story Points for a reroll, which the actor can pay.
+ */
+async function applyKarma(actor, check, cost = 0) {
+  const { karma } = evaluateTaskCheck(check);
+  const bad = karma === KARMA.BAD;
+  check.karmaPoints = null;
+  if ( check.storyPoints && (karma || cost) ) {
+    const left = actor.system.storyPoints - cost;
+    const points = karma ? changeStoryPoints(left, KARMA_GAIN) : left;
+    if ( karma ) check.karmaPoints = points - left;
+    if ( points !== actor.system.storyPoints ) await actor.update({ "system.storyPoints": points });
+  }
+  const attack = check.kind === CHECK_KINDS.ATTACK;
+  // Any new check uses the penalty up. Rerolling something else than an attack leaves a later attack's penalty alone.
+  if ( (attack || !check.rerolled) && (!!actor.getFlag("troubleshooters", "badKarma") !== (attack && bad)) ) {
+    await actor.setFlag("troubleshooters", "badKarma", attack && bad);
+  }
+  if ( check.kind !== CHECK_KINDS.DEFENCE ) return;
+  if ( bad ) {
+    // Foundry returns true if the character was Prone already.
+    const added = (await actor.toggleStatusEffect("prone", { active: true })) !== true;
+    check.knockedProne = added || !!check.knockedProne;
+  } else if ( check.knockedProne ) {
+    await actor.toggleStatusEffect("prone", { active: false });
+    check.knockedProne = false;
+  }
 }
 
 /**
@@ -203,18 +230,12 @@ function checkPurpose(kind, attack, attackerName) {
 }
 
 /**
- * Wires the buttons of a task check card. Only the message's owner may flip or fail on purpose;
- * anyone may compare.
+ * Wires the buttons of a task check card. Only the message's owner may flip, reroll or fail on purpose.
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
 export function onRenderChatMessage(message, html) {
   if ( !message.isContentVisible || !message.getFlag("troubleshooters", "check") ) return;
-  const compareButton = html.querySelector("[data-action='compareTaskCheck']");
-  if ( compareButton ) {
-    if ( message.whisper.length ) compareButton.remove();
-    else onCardAction(compareButton, message, () => compare(message));
-  }
   // Complications are typed in by name, so Unlucky is recognised by its name in the current language.
   const unlucky = game.i18n.localize("TROUBLESHOOTERS.Check.Unlucky").toLowerCase();
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
@@ -224,37 +245,12 @@ export function onRenderChatMessage(message, html) {
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
     onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
   }
+  for ( const button of html.querySelectorAll("[data-action='rerollTaskCheck']") ) {
+    onCardAction(button, message, () => reroll(message, button.dataset.reroll));
+  }
   for ( const button of html.querySelectorAll("[data-action='bindTaskCheck']") ) {
     onCardAction(button, message, () => bind(message, button.dataset.reason));
   }
-}
-
-/**
- * Compares a check with the latest earlier check of another speaker and posts who wins (p. 82).
- * @param {ChatMessage} message
- */
-async function compare(message) {
-  const speakerOf = m => m.speaker.actor ?? m.speaker.alias;
-  // A comparison is public. Never copy a whisper into it, even when the GM can see it.
-  const messages = game.messages.contents;
-  const index = messages.indexOf(message);
-  const earlier = messages.slice(0, Math.max(0, index)).findLast(m => m.isContentVisible && !m.whisper.length
-    && m.getFlag("troubleshooters", "check") && !m.getFlag("troubleshooters", "check").initiative && (speakerOf(m) !== speakerOf(message)));
-  if ( !earlier ) return ui.notifications.warn("TROUBLESHOOTERS.Opposed.NoPrevious", { localize: true });
-  const sides = [earlier, message].map(m => {
-    const check = m.getFlag("troubleshooters", "check");
-    const { roll, success } = finalOutcome(check);
-    const result = game.i18n.localize(success ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure");
-    return { name: m.speaker.alias, label: check.label, roll, success, result };
-  });
-  const outcome = resolveOpposed(...sides);
-  const winner = { [OPPOSED.FIRST]: sides[0], [OPPOSED.SECOND]: sides[1] }[outcome];
-  const content = await renderTemplate(OPPOSED_TEMPLATE, {
-    sides,
-    outcome: winner ? game.i18n.format("TROUBLESHOOTERS.Opposed.Winner", { name: winner.name })
-      : game.i18n.localize("TROUBLESHOOTERS.Opposed.Stalemate")
-  });
-  return ChatMessage.create({ content });
 }
 
 /**
@@ -284,6 +280,24 @@ function flippableCombatant(message) {
 }
 
 /**
+ * The speaker's character, if the user can pay a cost from its Story Points. Otherwise warns and returns null.
+ * @param {ChatMessage} message
+ * @param {number} cost
+ * @returns {Actor|null}
+ */
+function payingActor(message, cost) {
+  const actor = ChatMessage.getSpeakerActor(message.speaker);
+  if ( !actor?.isOwner || !message.getFlag("troubleshooters", "check").storyPoints ) {
+    ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
+    return null;
+  }
+  if ( changeStoryPoints(actor.system.storyPoints, -cost) !== null ) return actor;
+  ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Check.NotEnoughStoryPoints",
+    { name: actor.name, cost, points: actor.system.storyPoints }));
+  return null;
+}
+
+/**
  * Flips the check once and re-renders the card (ruling D-005). The cost is taken from the
  * speaker's character, and the Flip is refused if they can't pay. An initiative check also changes the tracker.
  * @param {ChatMessage} message
@@ -296,18 +310,36 @@ async function flip(message, cost) {
   const combatant = check.initiative && flippableCombatant(message);
   if ( check.initiative && !combatant ) return ui.notifications.warn("TROUBLESHOOTERS.Initiative.FlipClosed", { localize: true });
   if ( cost ) {
-    const actor = ChatMessage.getSpeakerActor(message.speaker);
-    if ( !actor?.isOwner || !check.storyPoints ) return ui.notifications.warn("TROUBLESHOOTERS.Check.NoActor", { localize: true });
-    const points = changeStoryPoints(actor.system.storyPoints, -cost);
-    if ( points === null ) {
-      return ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Check.NotEnoughStoryPoints",
-        { name: actor.name, cost, points: actor.system.storyPoints }));
-    }
-    await actor.update({ "system.storyPoints": points });
+    const actor = payingActor(message, cost);
+    if ( !actor ) return;
+    await actor.update({ "system.storyPoints": actor.system.storyPoints - cost });
   }
   const flipped = { ...check, flipped: flipRoll(check.roll) };
   if ( combatant ) await combatant.update({ initiative: initiativeOf(flipped) });
   await message.update({ content: await renderCard(flipped), "flags.troubleshooters.check": flipped });
+}
+
+/**
+ * Rolls the check again, once, and keeps the new roll, which can be flipped. The pips stay the same, except that
+ * Focused rolls Willpower at +2 pips instead, plus the pips from Conditions and Karma (p. 66, D-011).
+ * @param {ChatMessage} message
+ * @param {string} id  One of REROLL_COSTS.
+ */
+async function reroll(message, id) {
+  const check = message.getFlag("troubleshooters", "check");
+  if ( !(id in REROLL_COSTS) || !canReroll(check, id) ) return;
+  const cost = REROLL_COSTS[id];
+  const actor = payingActor(message, cost);
+  if ( !actor ) return;
+  const roll = await new Roll("1d100").evaluate();
+  const rerolled = { ...check, roll: roll.total, flipped: null, rerolled: finalOutcome(check).roll };
+  if ( id === "focused" ) {
+    rerolled.label = game.i18n.localize("TROUBLESHOOTERS.Skill.willpower");
+    rerolled.skill = actor.system.skills.willpower.value;
+    rerolled.pips = FOCUSED_PIPS + (check.conditionPips ?? 0);
+  }
+  await applyKarma(actor, rerolled, cost);
+  await message.update({ content: await renderCard(rerolled), rolls: [roll], "flags.troubleshooters.check": rerolled });
 }
 
 /**
@@ -355,6 +387,7 @@ export async function renderCard(check) {
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),
     flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
+    rerolls: check.storyPoints ? Object.keys(REROLL_COSTS).filter(id => canReroll(check, id)) : [],
     bindReasons: (check.storyPoints && success && !check.initiative) ? Object.keys(BIND_GAINS) : []
   });
 }

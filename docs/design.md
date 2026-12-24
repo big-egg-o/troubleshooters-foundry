@@ -46,14 +46,16 @@ the document update. Refresh the form in that case so the field shows the saved 
   on the card of a Cast Character with the Unlucky Complication, and gives the 3 Story Points from
   the sheet. A failure that would stay a
   failure can still be flipped, because some tags look at the ones digit.
+* A reroll takes back the combat effects of the replaced roll's Bad Karma, but not its Story Point.
+  Prone is only removed if this defence caused it. Initiative cards have no reroll, because the
+  Director can roll it again in the tracker.
 * An initiative check uses the task check card. Its Flip is open while the tracker still shows the card's
   number, in the turn it was rolled in. After that, a higher number could move the character past
   the current turn and cost them their own. When the Director rolls for a character whose player is
   connected, that player becomes the message's author, because Foundry only lets the author change it.
 * Linked cards change height when they render again. The chat log then scrolls back to the
   bottom, unless the player has scrolled up to read.
-* Public comparisons skip whispers and hidden checks. Text inserted in chat paragraphs is
-  escaped so names containing markup display as text.
+* Text inserted in chat paragraphs is escaped so names containing markup display as text.
 * `attackIdOf` in `module/dice/attack.mjs` tells which attack a defence or damage card belongs
   to. An applied reroll counts even when the first damage roll was discarded.
 * Actions on the same message share an in-flight guard in the current client, including
@@ -111,7 +113,7 @@ Use a development world for the checks that need Foundry itself. Link the checko
 | Combine Hard difficulty with +5 gear pips and no other modifiers | The preview and roll show +3 net pips. |
 | Add 9 Story Points at 11, then try spending 6 at 1 | The first gain stops at 12 and reports 1. The second action waits for a correction. |
 | Cancel deletion of a Director attack | The row, damage and weapon tags remain unchanged. |
-| Target a single token and resolve an attack | A defence links to its attack. Settled cards lose Flip and bind controls. |
+| Target a single token and resolve an attack | A defence links to its attack. Settled cards lose Flip, reroll and bind controls. |
 | Reopen a cancelled hit with Protection after a reload | The same Soak result is used. No extra Soak message appears. |
 | Preview a hit at 1 Vitality and switch to Wounded | The Out Cold warning gives way to the unchanged Vitality. Confirming applies only Wounded. |
 | Apply a targeted hit as the defender on a separate client | The attacker can no longer reroll the damage. Eligible Good Karma Recovery becomes available to the defender. |

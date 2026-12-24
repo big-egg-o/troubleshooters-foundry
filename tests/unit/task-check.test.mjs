@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, canFlip, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
+  ATTACK, KARMA, OPPOSED, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
   resolveAttack, resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
@@ -87,6 +87,23 @@ describe("canFlip", () => {
     expect(canFlip({ roll: 77, skill: 45 })).toBe(false);
     expect(canFlip({ roll: 100, skill: 45 })).toBe(false);
     expect(canFlip({ roll: 34, skill: 65, bind: true })).toBe(false);
+  });
+});
+
+describe("canReroll", () => {
+  const failed = { roll: 73, skill: 45, flipped: null };
+
+  it("allows one reroll, also after a Flip, and Focused only for a failure", () => {
+    expect(canReroll(failed, "points")).toBe(true);
+    expect(canReroll({ ...failed, flipped: 37 }, "points")).toBe(true);
+    expect(canReroll({ ...failed, rerolled: 90 }, "free")).toBe(false);
+    expect(canReroll(failed, "focused")).toBe(true);
+    expect(canReroll({ ...failed, flipped: 37 }, "focused")).toBe(false);
+  });
+
+  it("refuses checks failed on purpose and Initiative", () => {
+    expect(canReroll({ ...failed, roll: 23, bind: true }, "points")).toBe(false);
+    expect(canReroll({ ...failed, initiative: {} }, "points")).toBe(false);
   });
 });
 
