@@ -4,7 +4,7 @@
  * @module conditions
  */
 
-import { CONDITION_IDS, CONDITION_STACK_MAX } from "./rules/lists.mjs";
+import { CONDITION_IDS, CONDITION_STACK_MAX, STACKING_CONDITION_IDS } from "./rules/lists.mjs";
 
 const ICONS = {
   blinded: "blind", deaf: "deaf", exhausted: "sleep", frightened: "terror", intoxicated: "tankard",
@@ -47,25 +47,25 @@ export async function stepCondition(actor, id, step) {
   if ( (count < 0) || (count > CONDITION_STACK_MAX) ) return;
   if ( !old || !count ) return actor.toggleStatusEffect(id, { active: !!count });
   await actor.effects.find(effect => effect.statuses.has(id)).setFlag("troubleshooters", "count", count);
-  if ( (id === "exhausted") && (step < 0) ) return restoreVitality(actor);
 }
 
 /**
- * Exhausted is dropped after a good night's sleep (p. 100), so outside a fight Vitality is then full again.
+ * A good night's sleep drops one Exhausted and one Intoxicated (p. 100) and restores Vitality (D-023).
  * @param {Actor} actor  A Cast Character.
  */
-function restoreVitality(actor) {
-  if ( actor.inCombat ) return;
-  return actor.update({ "system.vitality.value": actor.system.vitality.max });
+export async function sleepWell(actor) {
+  for ( const id of STACKING_CONDITION_IDS ) await stepCondition(actor, id, -1);
+  await actor.update({ "system.vitality.value": actor.system.vitality.max });
 }
 
 /**
- * Covers the last Exhausted, whether it is removed on the sheet or on the token.
+ * Exhausted lowers current Vitality to the lower Max (p. 100). Saving that keeps it there when Max rises again.
+ * Runs when an Exhausted is added on the sheet or on the token.
  * @param {ActiveEffect} effect
- * @param {object} _options
- * @param {string} userId
+ * @param {...*} args  The hook's other arguments, ending with the ID of the acting user.
  */
-export function onDeleteActiveEffect(effect, _options, userId) {
+export function onChangeExhausted(effect, ...args) {
   const actor = effect.parent;
-  if ( (userId === game.user.id) && (actor?.type === "cast") && effect.statuses.has("exhausted") ) restoreVitality(actor);
+  if ( (args.at(-1) !== game.user.id) || (actor?.type !== "cast") || !effect.statuses.has("exhausted") ) return;
+  actor.update({ "system.vitality.value": actor.system.vitality.value });
 }

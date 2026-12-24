@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { conditionCount, stepCondition } from "../../module/conditions.mjs";
+import { conditionCount, onChangeExhausted, sleepWell, stepCondition } from "../../module/conditions.mjs";
 
 describe("condition counters", () => {
   let actor;
@@ -13,7 +13,7 @@ describe("condition counters", () => {
   };
 
   beforeEach(() => {
-    actor = { statuses: new Set(), effects: [], inCombat: false, system: { vitality: { max: 3 } },
+    actor = { statuses: new Set(), effects: [], system: { vitality: { max: 3 } },
       toggleStatusEffect: vi.fn(), update: vi.fn() };
   });
 
@@ -40,17 +40,29 @@ describe("condition counters", () => {
     expect(full.setFlag).not.toHaveBeenCalled();
   });
 
-  it("restores Vitality when an Exhausted is dropped outside a fight only", async () => {
-    give("exhausted", 1);
-    await stepCondition(actor, "exhausted", 1);
-    give("intoxicated", 2);
-    await stepCondition(actor, "intoxicated", -1);
+  it("doesn't restore Vitality when an Exhausted is dropped", async () => {
     give("exhausted", 2);
-    actor.inCombat = true;
     await stepCondition(actor, "exhausted", -1);
     expect(actor.update).not.toHaveBeenCalled();
-    actor.inCombat = false;
-    await stepCondition(actor, "exhausted", -1);
-    expect(actor.update).toHaveBeenCalledWith({ "system.vitality.value": 3 });
+  });
+
+  it("drops one of each and restores Vitality after a good night's sleep", async () => {
+    const effect = give("exhausted", 3);
+    await sleepWell(actor);
+    expect(effect.setFlag).toHaveBeenCalledWith("troubleshooters", "count", 2);
+    expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.vitality.value": 3 });
+  });
+
+  it("saves the Vitality an Exhausted lowered, once and for Cast Characters only", () => {
+    vi.stubGlobal("game", { user: { id: "me" } });
+    actor.system.vitality.value = 2;
+    const exhausted = { parent: actor, statuses: new Set(["exhausted"]) };
+    onChangeExhausted(exhausted, {}, "someone else");
+    onChangeExhausted({ ...exhausted, statuses: new Set(["intoxicated"]) }, {}, "me");
+    onChangeExhausted(exhausted, {}, "me");
+    expect(actor.update).not.toHaveBeenCalled();
+    actor.type = "cast";
+    onChangeExhausted(exhausted, {}, {}, "me");
+    expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.vitality.value": 2 });
   });
 });

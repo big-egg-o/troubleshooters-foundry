@@ -12,7 +12,7 @@ import { rollTaskCheck } from "../dice/task-check.mjs";
 import { rollExperienceCheck } from "../dice/experience.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
-import { conditionCount, stepCondition } from "../conditions.mjs";
+import { conditionCount, sleepWell, stepCondition } from "../conditions.mjs";
 import { COMBAT_SKILL_IDS, CONDITION_STACK_MAX, GEAR_KIT_SLOTS, PLOT_HOOK_IDS, STACKING_CONDITION_IDS } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
@@ -26,7 +26,7 @@ export default class CastSheet extends CharacterSheet {
     actions: {
       rollSkill: CastSheet.#onRollSkill,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
-      stepCondition: CastSheet.#onStepCondition,
+      stepCondition: CastSheet.#onStepCondition, sleepWell: CastSheet.#onSleepWell,
       rollExperience: CastSheet.#onRollExperience,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
       slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
@@ -112,6 +112,14 @@ export default class CastSheet extends CharacterSheet {
   static #onStepCondition(_event, target) {
     target.disabled = true;
     return stepCondition(this.document, target.dataset.condition, Number(target.dataset.step));
+  }
+
+  /**
+   * The second click of a double click doesn't count as another night.
+   * @this {CastSheet}
+   */
+  static #onSleepWell(event) {
+    if ( event.detail < 2 ) return sleepWell(this.document);
   }
 
   /** @this {CastSheet} */
