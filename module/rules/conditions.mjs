@@ -23,14 +23,15 @@ const BLINDED_SKILLS = ["search", "investigation"];
  * @param {string} kind      One of CHECK_KINDS.
  * @param {string} [skillId] Skill ID of the check, if it is a Skill.
  * @param {boolean} freshWound  Whether the fight that caused Wounded is still going on.
+ * @param {number} intoxicated  How many Intoxicated the character has.
  * @returns {number}
  */
-function pipsFor(id, kind, skillId, freshWound) {
+function pipsFor(id, kind, skillId, freshWound, intoxicated) {
   const { ATTACK, DEFENCE } = CHECK_KINDS;
   switch ( id ) {
     case "blinded": return ((kind === ATTACK) || (kind === DEFENCE) || BLINDED_SKILLS.includes(skillId)) ? -5 : 0;
     case "frightened": return kind === ATTACK ? -2 : 0;
-    case "intoxicated": return -2;
+    case "intoxicated": return -2 * intoxicated;
     case "overburdened": return kind === ATTACK ? -2 : 0;
     // Agility only defends against ranged attacks from another zone (p. 94), which Prone doesn't make harder (p. 101).
     case "prone": return ((kind === DEFENCE) && (skillId !== "agility")) ? -2 : 0;
@@ -48,11 +49,12 @@ function pipsFor(id, kind, skillId, freshWound) {
  * @param {string} check.kind                  One of CHECK_KINDS.
  * @param {string} [check.skillId]             Skill ID of the check, if it is a Skill.
  * @param {boolean} [check.freshWound=false]   Whether the fight that caused Wounded is still going on (it counts after that).
+ * @param {number} [check.intoxicated=1]       How many Intoxicated the character has, if any.
  * @param {boolean} [check.badKarma=false]     Whether the character's last attack had Bad Karma.
  * @returns {{id: string, pips: number}[]}  Condition IDs, and "badKarma" for the Karma penalty.
  */
-export function checkPenalties({ conditions, kind, skillId, freshWound = false, badKarma = false }) {
-  const penalties = [...conditions].map(id => ({ id, pips: pipsFor(id, kind, skillId, freshWound) }))
+export function checkPenalties({ conditions, kind, skillId, freshWound = false, intoxicated = 1, badKarma = false }) {
+  const penalties = [...conditions].map(id => ({ id, pips: pipsFor(id, kind, skillId, freshWound, intoxicated) }))
     .filter(({ pips }) => pips);
   if ( badKarma ) penalties.push({ id: "badKarma", pips: BAD_KARMA_ATTACK_PIPS });
   return penalties;

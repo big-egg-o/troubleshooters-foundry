@@ -6,6 +6,7 @@
 
 import { weaponTagText } from "../apps/options.mjs";
 import { onCardAction } from "../chat.mjs";
+import { conditionCount } from "../conditions.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { BIND_GAINS, FLIP_COSTS, KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
@@ -91,7 +92,8 @@ export function actorPenalties(actor, kind, skillId) {
   const wound = actor.statuses.has("wounded") && actor.effects.find(effect => effect.statuses.has("wounded"));
   const freshWound = !!wound?.start?.combat && (wound.start.combat === game.combat);
   const badKarma = !!actor.getFlag("troubleshooters", "badKarma");
-  return checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma })
+  return checkPenalties({ conditions: actor.statuses, kind, skillId, freshWound, badKarma,
+    intoxicated: conditionCount(actor, "intoxicated") })
     .map(({ id, pips }) => ({ pips, label: signed(pips), name: game.i18n.localize(id === "badKarma" ? "TROUBLESHOOTERS.Check.BadKarmaAttack"
       : `TROUBLESHOOTERS.Condition.${id}`) }));
 }

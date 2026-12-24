@@ -26,6 +26,9 @@ describe("checkPenalties", () => {
     expect(total({ conditions: ["wounded"], kind: OTHER, freshWound: true })).toBe(0);
     expect(total({ conditions: ["wounded"], kind: OTHER })).toBe(-2);
   });
+  it("adds up Intoxicated", () => {
+    expect(total({ conditions: ["intoxicated"], intoxicated: 3, kind: OTHER })).toBe(-6);
+  });
   it("adds Conditions together with Bad Karma from the last attack, by ID", () => {
     expect(checkPenalties({ conditions: new Set(["intoxicated", "terrified", "deaf"]), kind: OTHER, badKarma: true }))
       .toEqual([{ id: "intoxicated", pips: -2 }, { id: "terrified", pips: -2 }, { id: "badKarma", pips: -2 }]);

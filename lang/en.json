@@ -74,7 +74,13 @@
       "gearKits": "Gear Kits",
       "notes": "Notes",
       "RollSkill": "Roll {skill}",
-      "MaxVitalityHint": "Max Vitality comes from Agility and the better Combat Skill. Exhausted halves it."
+      "MaxVitalityHint": "Max Vitality comes from Agility and the better Combat Skill. Each Exhausted halves it.",
+      "AddCondition": "Add 1 {condition}",
+      "RemoveCondition": "Remove 1 {condition}",
+      "ConditionFull": {
+        "exhausted": "The third Exhausted puts the character Out Cold. Set Out Cold on the token.",
+        "intoxicated": "One more Intoxicated puts the character Out Cold instead. Set Out Cold on the token when that happens."
+      }
     },
     "Director": {
       "KindLabel": "Kind",
@@ -349,7 +355,6 @@
       "blinded": "Blinded",
       "deaf": "Deaf",
       "exhausted": "Exhausted",
-      "exhausted2": "Exhausted (second)",
       "frightened": "Frightened",
       "intoxicated": "Intoxicated",
       "mortalPeril": "Mortal Peril",

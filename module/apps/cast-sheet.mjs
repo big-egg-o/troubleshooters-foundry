@@ -12,7 +12,8 @@ import { rollTaskCheck } from "../dice/task-check.mjs";
 import { rollExperienceCheck } from "../dice/experience.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
-import { COMBAT_SKILL_IDS, GEAR_KIT_SLOTS, PLOT_HOOK_IDS } from "../rules/lists.mjs";
+import { conditionCount, stepCondition } from "../conditions.mjs";
+import { COMBAT_SKILL_IDS, CONDITION_STACK_MAX, GEAR_KIT_SLOTS, PLOT_HOOK_IDS, STACKING_CONDITION_IDS } from "../rules/lists.mjs";
 
 /** Free-text fields shown as text areas, in sheet order. */
 const TEXT_FIELDS = ["languages", "notes"];
@@ -25,6 +26,7 @@ export default class CastSheet extends CharacterSheet {
     actions: {
       rollSkill: CastSheet.#onRollSkill,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
+      stepCondition: CastSheet.#onStepCondition,
       rollExperience: CastSheet.#onRollExperience,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
       slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
@@ -64,7 +66,12 @@ export default class CastSheet extends CharacterSheet {
     const complications = complication.toSorted(byOrder);
     const slots = { used: gearKits.filter(kit => kit.system.slotted).length, max: GEAR_KIT_SLOTS };
     slots.over = slots.used > slots.max;
+    const conditions = STACKING_CONDITION_IDS.map(id => {
+      const count = conditionCount(this.document, id);
+      return { id, count, label: game.i18n.localize(`TROUBLESHOOTERS.Condition.${id}`), full: count === CONDITION_STACK_MAX };
+    });
     return Object.assign(context, {
+      conditions,
       skills, ticks, plotHooks, textFields: TEXT_FIELDS, gearKits, slots, abilities, complications
     });
   }
@@ -96,6 +103,15 @@ export default class CastSheet extends CharacterSheet {
   static #onStepStoryPoints(_event, target) {
     const points = changeStoryPoints(this.document.system.storyPoints, Number(target.dataset.step));
     if ( points !== null ) return this.document.update({ "system.storyPoints": points });
+  }
+
+  /**
+   * The button stays off until the sheet is drawn again, so a double click can't add the Condition twice.
+   * @this {CastSheet}
+   */
+  static #onStepCondition(_event, target) {
+    target.disabled = true;
+    return stepCondition(this.document, target.dataset.condition, Number(target.dataset.step));
   }
 
   /** @this {CastSheet} */
