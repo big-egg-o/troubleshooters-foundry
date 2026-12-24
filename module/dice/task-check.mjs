@@ -260,6 +260,9 @@ export function onRenderChatMessage(message, html) {
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
     .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
   if ( message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message) ) html.querySelector(".tt-flip")?.remove();
+  const flips = countedFlips(message);
+  const free = html.querySelector(".tt-flip [data-flip='free']");
+  if ( flips && free ) free.textContent = game.i18n.format("TROUBLESHOOTERS.Check.FlipsLeft", { flips: flips.value });
   if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
     onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
@@ -317,8 +320,35 @@ function payingActor(message, cost) {
 }
 
 /**
+ * The Flips a Director Character has for a fight (p. 206), if flipping this card uses one up. Attacks in Mortal
+ * Peril are flipped at will (p. 95).
+ * @param {ChatMessage} message
+ * @returns {{value: number, max: number}|null}
+ */
+function countedFlips(message) {
+  const actor = ChatMessage.getSpeakerActor(message.speaker);
+  if ( (actor?.type !== "directorCharacter") || !actor.system.flips.max ) return null;
+  const atWill = (message.getFlag("troubleshooters", "check").kind === CHECK_KINDS.ATTACK) && actor.statuses.has("mortalPeril");
+  return atWill ? null : actor.system.flips;
+}
+
+/**
+ * Re-renders the cards that show how many Flips a Director Character has left.
+ * @param {Actor} actor
+ * @param {object} changed
+ */
+export function onUpdateActor(actor, changed) {
+  if ( !game.user.isGM || !changed.system?.flips ) return;
+  for ( const message of game.messages.values() ) {
+    const check = message.getFlag("troubleshooters", "check");
+    if ( check && canFlip(check) && (ChatMessage.getSpeakerActor(message.speaker) === actor) ) ui.chat.updateMessage(message);
+  }
+}
+
+/**
  * Flips the check once and re-renders the card (ruling D-005). The cost is taken from the
- * speaker's character, and the Flip is refused if they can't pay. An initiative check also changes the tracker.
+ * speaker's character, and the Flip is refused if they can't pay. A Director Character uses up one of its Flips, and
+ * the Director can go on at 0. An initiative check also changes the tracker.
  * @param {ChatMessage} message
  * @param {number} cost  One of FLIP_COSTS.
  */
@@ -333,6 +363,8 @@ async function flip(message, cost) {
     if ( !actor ) return;
     await actor.update({ "system.storyPoints": actor.system.storyPoints - cost });
   }
+  const flips = countedFlips(message);
+  if ( flips?.value ) await ChatMessage.getSpeakerActor(message.speaker).update({ "system.flips.value": flips.value - 1 });
   const flipped = { ...check, flipped: flipRoll(check.roll) };
   if ( combatant ) await combatant.update({ initiative: initiativeOf(flipped) });
   await message.update({ content: await renderCard(flipped), "flags.troubleshooters.check": flipped });

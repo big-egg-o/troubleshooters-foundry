@@ -13,7 +13,7 @@ import ItemSheet from "./apps/item-sheet.mjs";
 import TroubleshootersCombat, { TroubleshootersCombatant } from "./documents/combat.mjs";
 import DirectorCharacterData from "./data/director-character.mjs";
 import DirectorCharacterSheet from "./apps/director-character-sheet.mjs";
-import { onRenderChatMessage } from "./dice/task-check.mjs";
+import { onRenderChatMessage, onUpdateActor } from "./dice/task-check.mjs";
 import { configureConditions, onChangeExhausted } from "./conditions.mjs";
 import { onChangeActiveEffect, onChangeChatMessage, onRenderAttackMessage } from "./dice/attack.mjs";
 import { onRenderPoolMessage } from "./dice/vitality.mjs";
@@ -48,6 +48,7 @@ Hooks.once("init", () => {
   Hooks.on("renderActorDirectory", onRenderActorDirectory);
   Hooks.on("updateChatMessage", onChangeChatMessage);
   Hooks.on("deleteChatMessage", onChangeChatMessage);
+  Hooks.on("updateActor", onUpdateActor);
   Hooks.on("createActiveEffect", onChangeActiveEffect);
   Hooks.on("deleteActiveEffect", onChangeActiveEffect);
   Hooks.on("createActiveEffect", onChangeExhausted);
