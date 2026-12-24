@@ -28,11 +28,11 @@ export function protectionDice(actor) {
  * @param {number} [dice]    Number of dice.
  * @param {{uuid: string, name: string, reroll?: boolean, attackId?: string}} [target]  Token the roll is for, from an
  *   attack; reroll marks damage from a hit with Good Karma, which may be rolled again once (p. 95).
- * @param {{tags?: string, bonus?: number, soakFor?: {roll: string, actor: string}}} [details]
- *   Damage shows the weapon tags and bonus. Soak identifies the damage roll and actor it resolves.
+ * @param {{tags?: string, tagIds?: string[], bonus?: number, soakFor?: {roll: string, actor: string}}} [details]
+ *   Damage shows the weapon tags and bonus. Tag IDs limit how the hit can be taken. Soak identifies the damage roll and actor it resolves.
  * @returns {Promise<ChatMessage|null>}  null if the dialog was dismissed.
  */
-export async function rollPool(actor, kind, dice, target, { tags, bonus, soakFor } = {}) {
+export async function rollPool(actor, kind, dice, target, { tags, tagIds, bonus, soakFor } = {}) {
   if ( !dice ) {
     const content = await foundry.applications.handlebars.renderTemplate(DIALOG_TEMPLATE, {
       choices: DICE_CHOICES,
@@ -49,7 +49,7 @@ export async function rollPool(actor, kind, dice, target, { tags, bonus, soakFor
     dice = Number(data.dice);
   }
   const roll = await new Roll(poolFormula(kind, dice)).evaluate();
-  const pool = { kind, dice, points: roll.total, target, soakFor, tags: tags || undefined, bonus: bonus || undefined };
+  const pool = { kind, dice, points: roll.total, target, soakFor, tags: tags || undefined, tagIds, bonus: bonus || undefined };
   return roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: game.i18n.format(`TROUBLESHOOTERS.Pool.Flavor.${kind}`, { dice }),

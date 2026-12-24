@@ -106,7 +106,7 @@ Use a development world for the checks that need Foundry itself. Link the checko
 | Open both character types and resize down to 416 pixels wide | Resource pairs stay together. The active page scrolls vertically and the other pages remain reachable. |
 | Switch pages, edit a field and reopen the sheet | The active page survives the edit. The saved field and values on other pages survive reopening. |
 | Open a sheet as an observer | Navigation works. Editing and rolling stay disabled. |
-| Resize a gear editor to 320 pixels and select Long Reach | All three options remain visible. Reopening the item preserves the selection. |
+| Resize a gear editor to 320 pixels and select Long Reach | All six options remain visible. Reopening the item preserves the selection. |
 | Set damage to 12, enter 15 and leave the field | Both the editor and gear row show 12. |
 | Roll an attack with a tagged kit, then roll its damage directly | Both cards show the selected tags. Only the attack outcome can grant conditional bonus dice. |
 | Mark one skill and roll a free check for it, then spend the tick | The free check keeps the mark. Spending it clears the mark and leaves only free checks available. |

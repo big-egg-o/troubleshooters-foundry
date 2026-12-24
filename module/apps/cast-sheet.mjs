@@ -183,6 +183,6 @@ export default class CastSheet extends CharacterSheet {
     const kit = this.#item(target);
     if ( !kit ) return;
     const { damage, weaponTags, tags } = kit.system;
-    return rollPool(this.document, "damage", damage, undefined, { tags: weaponTagText(weaponTags, tags) });
+    return rollPool(this.document, "damage", damage, undefined, { tags: weaponTagText(weaponTags, tags), tagIds: [...weaponTags] });
   }
 }

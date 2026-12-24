@@ -23,7 +23,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   or reward to roll for any skill and keep existing ticks. With no marks, only the free
   option is available.
 * **Gear & Traits** shows selected weapon tags and the skills used to learn each unfinished
-  Ability. Check the weapon tags that should apply automatically. Gear kits, Abilities and
+  Ability. Check the weapon tags that should apply automatically. Non-lethal, Paralytic and Snaring
+  change the choices for taking a hit. Gear kits, Abilities and
   Complications have a Notes field for what they do, in your own words.
 * **Max Vitality** of a Cast Character follows Agility and the Combat Skills. Each
   Exhausted halves it, rounding down.

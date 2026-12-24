@@ -111,6 +111,7 @@ export default class DirectorCharacterSheet extends CharacterSheet {
   /** @this {DirectorCharacterSheet} */
   static #onRollDamage(_event, target) {
     const attack = this.document.system.attacks[Number(target.dataset.index)];
-    return rollPool(this.document, "damage", attack.damage, undefined, { tags: weaponTagText(attack.weaponTags, attack.tags) });
+    return rollPool(this.document, "damage", attack.damage, undefined,
+      { tags: weaponTagText(attack.weaponTags, attack.tags), tagIds: [...attack.weaponTags] });
   }
 }

@@ -3,7 +3,7 @@ import {
   DAMAGE_CHOICES, damageChoices, maxVitality, vitalityAfterDamage, vitalityAfterMaxChange, vitalityAfterRecovery, vitalityLoss
 } from "../../module/rules/vitality.mjs";
 
-const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
+const { LOSS, WOUNDED, MORTAL_PERIL, STUNNED, PARALYSED, RESTRAINED } = DAMAGE_CHOICES;
 
 describe("vitalityLoss", () => {
   it("is damage minus Soak, never below 0", () => {
@@ -46,6 +46,23 @@ describe("damageChoices", () => {
   it("doesn't offer a Condition the character already has", () => {
     expect(damageChoices("cast", undefined, new Set(["wounded"]))).toEqual([LOSS, MORTAL_PERIL]);
     expect(damageChoices("directorCharacter", "boss", new Set(["wounded", "mortalPeril"]))).toEqual([LOSS]);
+  });
+});
+
+describe("damageChoices with weapon tags", () => {
+  it.each([
+    [["nonLethal"], [LOSS, WOUNDED], [LOSS, WOUNDED]],
+    [["paralytic"], [LOSS, STUNNED, PARALYSED], [LOSS, STUNNED]],
+    [["snaring"], [LOSS, RESTRAINED], [LOSS, RESTRAINED]],
+    [["paralytic", "nonLethal"], [LOSS, STUNNED, PARALYSED], [LOSS, STUNNED]]
+  ])("limits %j for a Cast Character and a Lieutenant, and gives a Mook no choice", (tags, cast, lieutenant) => {
+    expect(damageChoices("cast", undefined, new Set(), tags)).toEqual(cast);
+    expect(damageChoices("directorCharacter", "lieutenant", new Set(), tags)).toEqual(lieutenant);
+    expect(damageChoices("directorCharacter", "mook", new Set(), tags)).toEqual([LOSS]);
+  });
+  it("lets someone Wounded take Stunned, but not someone Stunned", () => {
+    expect(damageChoices("cast", undefined, new Set(["wounded"]), ["paralytic"])).toEqual([LOSS, STUNNED, PARALYSED]);
+    expect(damageChoices("cast", undefined, new Set(["stunned"]), ["paralytic"])).toEqual([LOSS, PARALYSED]);
   });
 });
 

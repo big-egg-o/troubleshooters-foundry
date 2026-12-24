@@ -1,7 +1,8 @@
 /**
  * Applies Damage cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95), and Recovery
  * cards to whoever rolled (p. 92).
- * Soak is rolled from each target's Protection dice. The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
+ * Soak is rolled from each target's Protection dice. The numbers come from rules/vitality.mjs. Out Cold and the
+ * Conditions taken instead of Vitality loss are set on the character.
  * @module dice/vitality
  */
 
@@ -35,7 +36,7 @@ export function onRenderPoolMessage(message, html) {
       if ( !isOpen(message) ) return;
       await message.setFlag("troubleshooters", "pool.rerolled", true);
       await rollPool(ChatMessage.getSpeakerActor(message.speaker), "damage", pool.dice, { ...pool.target, reroll: false },
-        { tags: pool.tags, bonus: pool.bonus });
+        { tags: pool.tags, tagIds: pool.tagIds, bonus: pool.bonus });
     });
     content.append(reroll);
   }
@@ -108,11 +109,11 @@ async function soakFor(message, actor) {
 }
 
 /** Prepare all decisions, then validate the whole group before applying the first hit. */
-async function applyDamage(message, { points, target }) {
+async function applyDamage(message, { points, target, tagIds }) {
   const rows = [];
   for ( const actor of targetActors(target) ) {
     const soak = points ? await soakFor(message, actor) : 0;
-    rows.push(damageRow(actor, points, soak));
+    rows.push(damageRow(actor, points, soak, tagIds));
   }
   if ( !rows.length || !await chooseDamage(rows) ) return;
   if ( !isOpen(message) || !rows.every(currentDamageRow)
@@ -125,7 +126,8 @@ async function applyDamage(message, { points, target }) {
     const { name } = actor;
     if ( choice !== DAMAGE_CHOICES.LOSS ) {
       await actor.toggleStatusEffect(choice, { active: true });
-      lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.Took.${choice}`, { name, damage: points, soak, loss }));
+      const condition = game.i18n.localize(`TROUBLESHOOTERS.Condition.${choice}`);
+      lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.TookCondition", { name, damage: points, soak, loss, condition }));
       continue;
     }
     if ( value !== before ) await actor.update({ "system.vitality.value": value });

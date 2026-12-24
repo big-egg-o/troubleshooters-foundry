@@ -2,24 +2,24 @@
 import { protectionDice } from "./dice-pools.mjs";
 import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityLoss } from "../rules/vitality.mjs";
 
-/** Capture values used for both the preview and the update. */
-export function damageRow(actor, damage, soak) {
+/** Capture values used for both the preview and the update. The weapon's tag IDs limit the choices. */
+export function damageRow(actor, damage, soak, tagIds) {
   const { vitality, kind } = actor.system;
   const protection = protectionDice(actor);
   const { value: before, max } = vitality;
   const value = vitalityAfterDamage(before, damage, soak);
   const loss = vitalityLoss(damage, soak);
-  const choices = damageChoices(actor.type, kind, actor.statuses);
+  const choices = damageChoices(actor.type, kind, actor.statuses, tagIds);
   const drops = (before > 0) && (value === 0);
   const dies = drops && actor.statuses.has(DAMAGE_CHOICES.MORTAL_PERIL);
-  return { actor, before, max, protection, value, damage, soak, loss, drops, dies,
+  return { actor, before, max, protection, value, damage, soak, tagIds, loss, drops, dies,
     choices, ask: !!loss && (choices.length > 1), choice: DAMAGE_CHOICES.LOSS };
 }
 
 /** A stale preview must never overwrite a later edit or take a Condition twice. */
 export function currentDamageRow(row) {
   const { actor, choice, before, max, protection } = row;
-  const current = damageRow(actor, row.damage, row.soak);
+  const current = damageRow(actor, row.damage, row.soak, row.tagIds);
   return actor.isOwner && (before === current.before) && (max === current.max) && (protection === current.protection)
     && (row.dies === current.dies) && current.choices.includes(choice) && (row.ask === current.ask);
 }
@@ -28,7 +28,7 @@ function previewRow(row) {
   const { actor: { name }, before, max, value, ask, drops, dies } = row;
   const net = game.i18n.format("TROUBLESHOOTERS.Vitality.Net", { damage: row.damage, soak: row.soak, loss: row.loss });
   const options = row.choices.map(id => {
-    const label = game.i18n.localize(`TROUBLESHOOTERS.Vitality.Choice.${id}`);
+    const label = game.i18n.localize(id === DAMAGE_CHOICES.LOSS ? "TROUBLESHOOTERS.Vitality.TakeLoss" : `TROUBLESHOOTERS.Condition.${id}`);
     if ( id !== DAMAGE_CHOICES.LOSS ) {
       const preview = game.i18n.format("TROUBLESHOOTERS.Vitality.Instead", { condition: label, before, max });
       return { id, label, preview };
