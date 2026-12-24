@@ -58,7 +58,7 @@ export function damageChoices(actorType, kind, conditions = new Set()) {
 /**
  * Max Vitality of a Cast Character from Agility and the better Combat Skill (p. 34, p. 129; D-008):
  * 4, 5 if either is 45+, 6 if either is 65+, 7 if both are 65+. Each Exhausted Condition halves it, rounding
- * up (p. 100; D-009).
+ * down (p. 100; D-009).
  * @param {number} agility
  * @param {number} melee
  * @param {number} rangedCombat
@@ -71,7 +71,7 @@ export function maxVitality(agility, melee, rangedCombat, exhausted = 0) {
   let max = best >= 45 ? 5 : 4;
   if ( best >= 65 ) max = 6;
   if ( Math.min(agility, combat) >= 65 ) max = 7;
-  for ( let i = 0; i < exhausted; i++ ) max = Math.ceil(max / 2);
+  for ( let i = 0; i < exhausted; i++ ) max = Math.floor(max / 2);
   return max;
 }
 
