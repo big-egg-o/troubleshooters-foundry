@@ -1,5 +1,6 @@
 /**
- * Applies Damage and Recovery cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95).
+ * Applies Damage cards to an attack's target, or to the targeted (or selected) tokens (p. 94–95), and Recovery
+ * cards to whoever rolled (p. 92).
  * Soak is rolled from each target's Protection dice. The numbers come from rules/vitality.mjs; Wounded, Mortal Peril and Out Cold are set as Conditions.
  * @module dice/vitality
  */
@@ -38,17 +39,20 @@ export function onRenderPoolMessage(message, html) {
     });
     content.append(reroll);
   }
-  // An attack's damage card is only for those who can change its target.
-  if ( pool.target && !fromUuidSync(pool.target.uuid)?.actor?.isOwner ) return;
-  let label = game.i18n.localize(`TROUBLESHOOTERS.Vitality.Apply.${pool.kind}`);
+  // Damage without a target goes to the targeted tokens. Any other card is only for those who can change its character.
+  const isRecovery = pool.kind === "recovery";
+  if ( (pool.target || isRecovery) && !recipient(message, pool)?.isOwner ) return;
+  let label = game.i18n.localize("TROUBLESHOOTERS.Vitality.ApplyDamage");
   if ( applied ) label = game.i18n.localize("TROUBLESHOOTERS.Vitality.Applied");
   else if ( pool.rerolled ) label = game.i18n.localize("TROUBLESHOOTERS.Vitality.Rerolled");
-  else if ( pool.target ) label = game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target.name });
+  else if ( pool.target || isRecovery ) {
+    label = game.i18n.format(`TROUBLESHOOTERS.Vitality.ApplyTo.${pool.kind}`, { name: pool.target?.name ?? message.speaker.alias });
+  }
   const button = element("button", label);
   button.disabled = applied || !!pool.rerolled;
   onCardAction(button, message, async () => {
     if ( !isOpen(message) ) return;
-    const lines = await (pool.kind === "damage" ? applyDamage(message, pool) : applyRecovery(pool.points, pool.target));
+    const lines = await (isRecovery ? applyRecovery(recipient(message, pool), pool.points) : applyDamage(message, pool));
     if ( !lines?.length ) return;
     const summary = { content: paragraphs(...lines) };
     if ( message.isOwner ) await message.setFlag("troubleshooters", "pool.applied", true);
@@ -59,7 +63,17 @@ export function onRenderPoolMessage(message, html) {
 }
 
 /**
- * Actors to apply a card to: the attack's target if the card has one, otherwise the targeted tokens,
+ * The character a card is for: an attack's target, or whoever rolled.
+ * @param {ChatMessage} message
+ * @param {{target?: {uuid: string}}} pool
+ * @returns {Actor|undefined}
+ */
+function recipient(message, { target }) {
+  return target ? fromUuidSync(target.uuid)?.actor : ChatMessage.getSpeakerActor(message.speaker);
+}
+
+/**
+ * Actors to apply damage to: the attack's target if the card has one, otherwise the targeted tokens,
  * or the selected ones if nothing is targeted. Warns about actors the user can't change.
  * @param {{uuid: string}} [target]
  * @returns {Actor[]}
@@ -127,21 +141,18 @@ async function applyDamage(message, { points, target }) {
 }
 
 /**
- * Adds Recovery points to each target, up to Max Vitality.
+ * Adds Recovery points to a character, up to Max Vitality.
+ * @param {Actor} [actor]
  * @param {number} points
- * @param {{uuid: string}} [target]  The defender, for Recovery from a defence with Good Karma.
  */
-async function applyRecovery(points, target) {
-  const lines = [];
-  for ( const actor of targetActors(target) ) {
-    const { name, system: { vitality: { value: before, max } } } = actor;
-    if ( actor.statuses.has("outCold") ) {
-      ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Vitality.CannotRecover", { name }));
-      continue;
-    }
-    const value = vitalityAfterRecovery(before, points, max);
-    await actor.update({ "system.vitality.value": value });
-    lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.Recovered", { name, points: value - before, value, max }));
+async function applyRecovery(actor, points) {
+  if ( !actor?.isOwner ) return;
+  const { name, system: { vitality: { value: before, max } } } = actor;
+  if ( actor.statuses.has("outCold") ) {
+    ui.notifications.warn(game.i18n.format("TROUBLESHOOTERS.Vitality.CannotRecover", { name }));
+    return;
   }
-  return lines;
+  const value = vitalityAfterRecovery(before, points, max);
+  await actor.update({ "system.vitality.value": value });
+  return [game.i18n.format("TROUBLESHOOTERS.Vitality.Recovered", { name, points: value - before, value, max })];
 }

@@ -319,10 +319,7 @@
       "TitleAgainst": "Damage roll: {name} against {target}"
     },
     "Vitality": {
-      "Apply": {
-        "damage": "Apply damage",
-        "recovery": "Apply recovery"
-      },
+      "ApplyDamage": "Apply damage",
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
       "Preview": "Vitality {before} → {value}/{max}",

@@ -43,6 +43,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   Pick the weapon in the dialog when a Cast Character attacks. Only slotted gear kits for that
   Combat Skill are listed, and only slotted ones give the Long Reach bonus to Initiative. Extra damage dice there adds dice
   from attack options and Abilities to the damage button.
+  A Recovery roll goes to the character who rolled it, whoever is targeted.
   When Initiative changes during a round, the tracker shows the new number at once. Anyone who has started their
   turn keeps their place until the round ends, so everyone gets one turn per round.
   Without a target, Melee asks whether the check is an attack or a defence.
