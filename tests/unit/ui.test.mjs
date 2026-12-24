@@ -317,10 +317,13 @@ describe("task checks and chat", () => {
     await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65, skillId: "melee" });
     await rollTaskCheck(actor, { kind: "defence", label: "Melee", skill: 65 });
     const [attack, defence] = input.mock.calls.map(([dialog]) => dialog.content);
-    expect(attack).toContain("Dagger (3dX), Sword (3dX)");
+    expect(attack).toContain("Dagger (3dX), [Sword (3dX)]");
     expect(attack).not.toMatch(/Spear|Pistol/);
     expect(attack).toContain(hint);
     expect(defence).not.toContain(hint);
+    actor.itemTypes.gearKit.push(kit("Axe", true, "melee"));
+    await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65, skillId: "melee" });
+    expect(input.mock.calls[2][0].content).toContain("Dagger (3dX), Sword (3dX), Axe (3dX)");
   });
 
   it.each([[true, "unlucky ", 1], [true, "Crude", 0], [false, "Unlucky", 0]])("offers the Flip into a failure to the Director of an Unlucky character only (GM %s, %s)", async (isGM, name, buttons) => {

@@ -117,12 +117,16 @@ export function actorPenalties(actor, kind, skillId) {
 export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK_KINDS.OTHER, attack = null, defenceOf, weapon = null }) {
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
   const penalties = actorPenalties(actor, kind, skillId);
+  const weapons = weaponChoices(actor, kind, skillId);
+  const ownSkill = weapons.filter(choice => choice.ownSkill);
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
-    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind, skillId)
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0),
+    // Only a weapon made for this Combat Skill is certain enough to pick in advance.
+    weapons, weaponSelected: ownSkill.length === 1 ? ownSkill[0].value : ""
   });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
@@ -205,13 +209,14 @@ async function applyKarma(actor, check, cost = 0) {
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
  * @param {string} skillId
- * @returns {{value: string, label: string}[]}
+ * @returns {{value: string, label: string, ownSkill: boolean}[]}  ownSkill leaves out kits for either Combat Skill.
  */
 function weaponChoices(actor, kind, skillId) {
   if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
   return actor.itemTypes.gearKit.filter(({ system }) => system.slotted && system.damage
     && [skillId, ""].includes(system.weaponSkill)).map(kit => ({
-    value: kit.id, label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage })
+    value: kit.id, label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage }),
+    ownSkill: kit.system.weaponSkill === skillId
   }));
 }
 
