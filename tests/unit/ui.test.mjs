@@ -50,7 +50,8 @@ describe("character sheets", () => {
   it.each([["cast", CastSheet], ["directorCharacter", DirectorSheet]])("renders navigable read-only pages for %s", async (type, Sheet) => {
     const sheet = new Sheet();
     sheet.document = {
-      type, statuses: new Set(["outCold"]), itemTypes: { gearKit: [], ability: [], complication: [] },
+      type, statuses: new Set(["outCold", "intoxicated"]), itemTypes: { gearKit: [], ability: [], complication: [] },
+      effects: [{ statuses: new Set(["intoxicated"]), getFlag: () => 3 }],
       system: {
         storyPoints: 12, skills: type === "cast" ? Object.fromEntries(SKILL_IDS.map(id => [id, { value: 15 }])) : [],
         schema: { fields: { attacks: { element: { fields: {} } } } }
@@ -61,6 +62,10 @@ describe("character sheets", () => {
     if ( type === "cast" ) {
       expect(form.querySelectorAll('[data-action="rollSkill"]')).toHaveLength(SKILL_IDS.length);
       expect(form.querySelector('[data-step="1"]').disabled).toBe(true);
+      expect(Array.from(form.querySelectorAll("output"), output => output.textContent)).toEqual(["0", "3"]);
+      const step = (id, by) => form.querySelector(`[data-condition="${id}"][data-step="${by}"]`).disabled;
+      expect([step("exhausted", -1), step("exhausted", 1), step("intoxicated", -1), step("intoxicated", 1)])
+        .toEqual([true, false, false, true]);
     }
     sheet._toggleDisabled(true);
     expect(form.querySelector('[name="name"]').disabled).toBe(true);

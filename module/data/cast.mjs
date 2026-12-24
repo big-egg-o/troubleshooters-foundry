@@ -3,10 +3,9 @@
  * @module data/cast
  */
 
+import { conditionCount } from "../conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import {
-  EXHAUSTED_IDS, PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, SKILL_MIN, STORY_POINT_MAX, STORY_POINT_START
-} from "../rules/lists.mjs";
+import { PLOT_HOOK_IDS, SKILL_IDS, SKILL_MAX, SKILL_MIN, STORY_POINT_MAX, STORY_POINT_START } from "../rules/lists.mjs";
 import { maxVitality, vitalityAfterMaxChange } from "../rules/vitality.mjs";
 
 const { BooleanField, NumberField, SchemaField, StringField } = foundry.data.fields;
@@ -81,6 +80,6 @@ export default class CastData extends foundry.abstract.TypeDataModel {
   #maxVitality(changes) {
     const [agility, melee, rangedCombat] = ["agility", "melee", "rangedCombat"]
       .map(id => changes?.[id]?.value ?? this.skills[id].value);
-    return maxVitality(agility, melee, rangedCombat, EXHAUSTED_IDS.filter(id => this.parent.statuses.has(id)).length);
+    return maxVitality(agility, melee, rangedCombat, conditionCount(this.parent, "exhausted"));
   }
 }

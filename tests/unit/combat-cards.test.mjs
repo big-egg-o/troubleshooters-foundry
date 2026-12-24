@@ -138,13 +138,14 @@ describe("damage decisions", () => {
     expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 1 });
   });
 
-  it("soaks with 1 more die while Intoxicated", async () => {
+  it("soaks with 1 more die for each Intoxicated", async () => {
     defender.statuses.add("intoxicated");
+    defender.effects = [{ statuses: new Set(["intoxicated"]), getFlag: () => 2 }];
     const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
     const post = vi.fn(({ flags }) => card("soak", flags.troubleshooters));
     vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: post }; } });
     await apply(damage);
-    expect(post.mock.calls[0][0].flags.troubleshooters.pool.dice).toBe(1);
+    expect(post.mock.calls[0][0].flags.troubleshooters.pool.dice).toBe(2);
   });
 
   it("does not reuse another actor's, hit's or hidden Soak result", async () => {

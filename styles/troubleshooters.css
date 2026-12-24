@@ -141,12 +141,24 @@
   gap: 0.5rem;
 }
 
+.troubleshooters .tt-conditions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.troubleshooters .tt-conditions output {
+  min-width: 1.25rem;
+  text-align: center;
+}
+
 .troubleshooters .tt-track {
   display: grid;
   gap: 0.25rem;
 }
 
-.troubleshooters .tt-track > :is(label, span) {
+.troubleshooters :is(.tt-track > :is(label, span), .tt-conditions span) {
   font-size: var(--font-size-12);
   font-weight: bold;
   letter-spacing: 0.045em;
@@ -159,7 +171,7 @@
   min-width: 3rem;
 }
 
-.troubleshooters :is(.tt-controls input, .tt-max) {
+.troubleshooters :is(.tt-controls :is(input, output), .tt-max) {
   font-weight: bold;
   font-size: var(--font-size-16);
 }
@@ -449,7 +461,7 @@
     gap: 0.5rem;
   }
 
-  .troubleshooters .tt-tracks {
+  .troubleshooters :is(.tt-tracks, .tt-conditions) {
     grid-column: 1 / -1;
   }
 

@@ -4,6 +4,7 @@
  * @module dice/dice-pools
  */
 
+import { conditionCount } from "../conditions.mjs";
 import { POOL_MAX_DICE, poolFormula } from "../rules/dice-pools.mjs";
 
 const DIALOG_TEMPLATE = "systems/troubleshooters/templates/dice-pool-dialog.hbs";
@@ -11,12 +12,12 @@ const DIALOG_TEMPLATE = "systems/troubleshooters/templates/dice-pool-dialog.hbs"
 const DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
 
 /**
- * Protection dice an actor soaks with: 1 more while Intoxicated (p. 100).
+ * Protection dice an actor soaks with: 1 more for each Intoxicated (p. 100).
  * @param {Actor} actor
  * @returns {number}
  */
 export function protectionDice(actor) {
-  return Math.min(actor.system.protection + (actor.statuses.has("intoxicated") ? 1 : 0), POOL_MAX_DICE);
+  return Math.min(actor.system.protection + conditionCount(actor, "intoxicated"), POOL_MAX_DICE);
 }
 
 /**

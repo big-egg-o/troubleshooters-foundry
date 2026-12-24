@@ -25,9 +25,11 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
 * **Gear & Traits** shows selected weapon tags and the skills used to learn each unfinished
   Ability. Check the weapon tags that should apply automatically. Gear kits, Abilities and
   Complications have a Notes field for what they do, in your own words.
-* **Max Vitality** of a Cast Character follows Agility and the Combat Skills. The Exhausted
-  Condition halves it, rounding down, and Exhausted (second) halves it again. A third one puts
-  the character Out Cold: set that Condition by hand.
+* **Max Vitality** of a Cast Character follows Agility and the Combat Skills. Each
+  Exhausted halves it, rounding down.
+* **Exhausted and Intoxicated** have counters on the Cast Character sheet, up to 3. The token shows
+  one icon for each. Clicking that icon adds the first one or removes them all. Set Out Cold by hand
+  when the sheet says so.
 * **Director Characters** open on Skills & Attacks. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
   who cannot defend. A blank Initiative rolls Alertness if it is in the Skills list, otherwise
