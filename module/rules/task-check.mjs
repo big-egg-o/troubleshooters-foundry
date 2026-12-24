@@ -138,6 +138,18 @@ export function initiativeFromCheck(check) {
   return Math.min(tens, Math.floor(check.skill / 10)) + ones + bonus;
 }
 
+/** What an aimed shot adds to an attack's pips and Damage dice (p. 93). The pips add to all other modifiers. */
+export const AIMED_SHOT = Object.freeze({ pips: 2, dice: 1 });
+
+/**
+ * Initiative after an aimed shot (p. 93), never below 0.
+ * @param {number} initiative
+ * @returns {number}
+ */
+export function initiativeAfterAimedShot(initiative) {
+  return Math.max(initiative - 2, 0);
+}
+
 /** Outcomes of an attack (p. 94). */
 export const ATTACK = Object.freeze({ HIT: "hit", MISS: "miss", STALEMATE: "stalemate" });
 
