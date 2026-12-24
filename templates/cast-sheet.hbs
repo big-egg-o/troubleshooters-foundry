@@ -42,6 +42,7 @@
           <input type="checkbox" data-action="slotGearKit" {{checked system.slotted}}
                  aria-label="{{localize 'TROUBLESHOOTERS.GearKit.SlottedName' kit=name}}" data-tooltip>
           <span class="tt-kit-name">{{name}}</span>
+          {{#if system.signature}}<span class="tt-learned"><i class="fa-solid fa-star" inert></i> {{localize "TROUBLESHOOTERS.GearKit.Signature"}}</span>{{/if}}
           <span>{{localize "TROUBLESHOOTERS.GearKit.CostShort" points=system.storyPoints}}</span>
           {{#if system.damage}}
           <button type="button" class="tt-inline" data-action="rollGearKitDamage"
@@ -50,6 +51,7 @@
           {{/if}}
           {{> itemButtons}}
           {{#if tags}}<p class="tt-hint tt-kit-tags">{{tags}}</p>{{/if}}
+          {{#if system.notes}}<p class="tt-hint tt-kit-tags tt-item-notes">{{system.notes}}</p>{{/if}}
         </li>
         {{/each}}
       </ol>
@@ -71,6 +73,7 @@
           {{else}}<span>{{localize "TROUBLESHOOTERS.Ability.TicksShort" ticks=system.ticks cost=system.cost}}</span>{{/if}}
           {{> itemButtons}}
           {{#if (and learning (not system.learned))}}<p class="tt-hint tt-learning">{{learning}}</p>{{/if}}
+          {{#if system.notes}}<p class="tt-hint tt-item-notes">{{system.notes}}</p>{{/if}}
         </li>
         {{/each}}
       </ol>
@@ -88,6 +91,7 @@
         <li class="tt-row" data-item-id="{{id}}">
           <span class="tt-kit-name">{{name}}</span>
           {{> itemButtons}}
+          {{#if system.notes}}<p class="tt-hint tt-item-notes">{{system.notes}}</p>{{/if}}
         </li>
         {{/each}}
       </ol>

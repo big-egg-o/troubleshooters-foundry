@@ -10,7 +10,6 @@ import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
 import { rollExperienceCheck } from "../dice/experience.mjs";
-import { maxVitality, vitalityAfterMaxChange } from "../rules/vitality.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
 import { COMBAT_SKILL_IDS, GEAR_KIT_SLOTS, PLOT_HOOK_IDS } from "../rules/lists.mjs";
@@ -26,7 +25,7 @@ export default class CastSheet extends CharacterSheet {
     actions: {
       rollSkill: CastSheet.#onRollSkill,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
-      rollExperience: CastSheet.#onRollExperience, workOutMaxVitality: CastSheet.#onWorkOutMaxVitality,
+      rollExperience: CastSheet.#onRollExperience,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
       slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
     }
@@ -110,17 +109,6 @@ export default class CastSheet extends CharacterSheet {
   }
 
   /**
-   * Sets Max Vitality from Agility and the Combat Skills (D-008). Current Vitality follows (RQ-011).
-   * @this {CastSheet}
-   */
-  static #onWorkOutMaxVitality() {
-    const { skills, vitality } = this.document.system;
-    const max = maxVitality(skills.agility.value, skills.melee.value, skills.rangedCombat.value);
-    const value = vitalityAfterMaxChange(vitality.value, vitality.max, max);
-    return this.document.update({ "system.vitality.max": max, "system.vitality.value": value });
-  }
-
-  /**
    * The item on the row of the clicked control.
    * @param {HTMLElement} target
    * @returns {Item|undefined}
@@ -130,18 +118,30 @@ export default class CastSheet extends CharacterSheet {
   }
 
   /**
+   * Opens an item's sheet on the side of this window with more room, so it covers as little of it as possible.
+   * @param {Item} [item]
+   */
+  #openItem(item) {
+    if ( !item ) return;
+    const { left, top, width } = this.position;
+    const right = left + width;
+    const position = { left: window.innerWidth - right >= left ? right : left - item.sheet.position.width, top };
+    return item.sheet.render({ force: true, ...(!item.sheet.rendered && { position }) });
+  }
+
+  /**
    * Creates an item of the button's type and opens its sheet.
    * @this {CastSheet}
    */
   static async #onAddItem(_event, target) {
     const { type } = target.dataset;
     const [item] = await this.document.createEmbeddedDocuments("Item", [{ type, name: game.i18n.localize(`TYPES.Item.${type}`) }]);
-    return item?.sheet.render({ force: true });
+    return this.#openItem(item);
   }
 
   /** @this {CastSheet} */
   static #onEditItem(_event, target) {
-    return this.#item(target)?.sheet.render({ force: true });
+    return this.#openItem(this.#item(target));
   }
 
   /** @this {CastSheet} */

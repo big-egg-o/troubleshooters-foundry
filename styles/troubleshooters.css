@@ -72,7 +72,7 @@
   font: inherit;
 }
 
-.troubleshooters textarea[name="system.notes"] {
+.troubleshooters.tt-character textarea[name="system.notes"] {
   min-height: 9rem;
 }
 
@@ -159,7 +159,7 @@
   min-width: 3rem;
 }
 
-.troubleshooters .tt-controls input {
+.troubleshooters :is(.tt-controls input, .tt-max) {
   font-weight: bold;
   font-size: var(--font-size-16);
 }
@@ -362,13 +362,17 @@
   color: var(--tt-accent);
 }
 
-.troubleshooters :is(.tt-kit-tags, .tt-learning) {
+.troubleshooters :is(.tt-kit-tags, .tt-learning, .tt-item-notes) {
   flex-basis: 100%;
   overflow-wrap: anywhere;
 }
 
 .troubleshooters .tt-kit-tags {
   padding-inline-start: 2rem;
+}
+
+.troubleshooters .tt-item-notes {
+  white-space: pre-line;
 }
 
 /* Item editors */

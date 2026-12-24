@@ -30,4 +30,8 @@
   <progress value="{{system.ticks}}" max="{{system.cost}}"
             aria-label="{{localize 'TROUBLESHOOTERS.Ability.TicksShort' ticks=system.ticks cost=system.cost}}"></progress>
   {{/if}}
+  <div class="tt-section">
+    <label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label>
+    <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
+  </div>
 </div>

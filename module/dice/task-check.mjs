@@ -120,7 +120,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
-    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind)
+    penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0), weapons: weaponChoices(actor, kind, skillId)
   });
   const data = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.format(`TROUBLESHOOTERS.Check.Title.${kind}`, { label }) },
@@ -172,14 +172,16 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
 
 /**
  * Slotted gear kits (p. 109) with Damage dice a Cast Character can attack with, as choices for the roll dialog.
- * None is picked already, because a kit does not say whether it is for Melee or Ranged Combat.
+ * A kit for the other Combat Skill is left out.
  * @param {Actor} actor
  * @param {string} kind  One of CHECK_KINDS.
+ * @param {string} skillId
  * @returns {{value: string, label: string}[]}
  */
-function weaponChoices(actor, kind) {
+function weaponChoices(actor, kind, skillId) {
   if ( (kind !== CHECK_KINDS.ATTACK) || (actor.type !== "cast") ) return [];
-  return actor.itemTypes.gearKit.filter(kit => kit.system.slotted && kit.system.damage).map(kit => ({
+  return actor.itemTypes.gearKit.filter(({ system }) => system.slotted && system.damage
+    && [skillId, ""].includes(system.weaponSkill)).map(kit => ({
     value: kit.id, label: game.i18n.format("TROUBLESHOOTERS.Check.Weapon.Option", { name: kit.name, dice: kit.system.damage })
   }));
 }

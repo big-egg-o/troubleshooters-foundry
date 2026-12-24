@@ -29,7 +29,7 @@ describe("sheet autosave", () => {
 describe("character sheets", () => {
   it("shows gear tags and skills being learned without reordering embedded documents", async () => {
     const sheet = new CastSheet();
-    const kit = { id: "sabre", name: "Sabre", sort: 2, system: { weaponTags: new Set(["longReach", "cutting"]), tags: "Rare" } };
+    const kit = { id: "sabre", name: "Sabre", sort: 2, system: { weaponTags: new Set(["longReach", "cutting"]), tags: "Rare", signature: true, notes: "Old" } };
     const gearKit = Object.freeze([kit, { id: "bag", name: "Bag", sort: 1, system: {} }]);
     const ability = [{ name: "Quick study", system: { learningSkills: new Set(["rangedCombat", "agility"]), ticks: 3, cost: 5 } }];
     sheet.document = {
@@ -39,6 +39,9 @@ describe("character sheets", () => {
     const form = await renderSheet(sheet);
     expect(form.querySelector(".tt-kit-name").textContent).toBe("Bag");
     expect(form.querySelector(".tt-kit-tags").textContent).toBe("Cutting, Long Reach, Rare");
+    expect(form.querySelector('[data-item-id="bag"]').textContent).not.toContain("Signature Gadget");
+    expect(form.querySelector('[data-item-id="sabre"]').textContent).toContain("Signature Gadget");
+    expect(form.querySelector('[data-item-id="sabre"] .tt-item-notes').textContent).toBe("Old");
     expect(form.querySelector(".tt-learning").textContent).toBe("Agility, Ranged Combat");
     expect(form.querySelector('[aria-label="Edit Sabre"]').dataset.action).toBe("editItem");
     expect(form.textContent).toContain("3/5 ticks");
@@ -133,13 +136,16 @@ describe("Story Points", () => {
       const reason = element.querySelector("select");
       const amount = element.querySelector("input");
       const ok = element.querySelector("button");
+      const warned = () => element.querySelector("output").classList.contains("tt-warning");
       expect(ok.disabled).toBe(true);
       amount.value = "1";
       amount.dispatchEvent(new Event("input"));
       expect(ok.disabled).toBe(true);
+      expect(warned()).toBe(false);
       reason.value = "spend.major";
       reason.dispatchEvent(new Event("change"));
       expect(ok.disabled).toBe(true);
+      expect(warned()).toBe(true);
       amount.value = "1";
       amount.dispatchEvent(new Event("input"));
       expect(ok.disabled).toBe(false);
@@ -216,7 +222,6 @@ describe("experience checks", () => {
     });
     await rollExperienceCheck(actor);
     expect(actor.update).toHaveBeenCalledWith({ "system.skills.agility.value": 29 });
-    expect(create.mock.calls[0][0].content).toContain("Max Vitality");
   });
 
   it("stops if another editor cleared the tick while the dialog was open", async () => {
@@ -300,15 +305,15 @@ describe("task checks and chat", () => {
     });
   });
 
-  it("offers only slotted weapons, and explains Terrified for attacks", async () => {
-    const kit = (id, slotted) => ({ id, name: id, system: { damage: 3, slotted } });
-    const actor = { type: "cast", statuses: new Set(["terrified"]), getFlag: vi.fn(), itemTypes: { gearKit: [kit("Spear", false), kit("Sword", true)] } };
+  it("offers only slotted weapons for the Combat Skill, and explains Terrified for attacks", async () => {
+    const kit = (id, slotted, weaponSkill = "") => ({ id, name: id, system: { damage: 3, slotted, weaponSkill } });
+    const actor = { type: "cast", statuses: new Set(["terrified"]), getFlag: vi.fn(), itemTypes: { gearKit: [kit("Spear", false), kit("Dagger", true), kit("Sword", true, "melee"), kit("Pistol", true, "rangedCombat")] } };
     const hint = localize("TROUBLESHOOTERS.Check.TerrifiedHint");
-    await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65 });
+    await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65, skillId: "melee" });
     await rollTaskCheck(actor, { kind: "defence", label: "Melee", skill: 65 });
     const [attack, defence] = input.mock.calls.map(([dialog]) => dialog.content);
-    expect(attack).toContain("Sword (3dX)");
-    expect(attack).not.toContain("Spear");
+    expect(attack).toContain("Dagger (3dX), Sword (3dX)");
+    expect(attack).not.toMatch(/Spear|Pistol/);
     expect(attack).toContain(hint);
     expect(defence).not.toContain(hint);
   });

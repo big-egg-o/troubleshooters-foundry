@@ -11,6 +11,13 @@ export default class CharacterSheet extends systemSheet(foundry.applications.she
     actions: {
       rollPool(_event, target) {
         return rollPool(this.document, target.dataset.kind);
+      },
+      // Foundry shows nothing at all to users who may not browse files.
+      editImage(event, target) {
+        if ( !game.user.can("FILES_BROWSE") ) {
+          return ui.notifications.warn("TROUBLESHOOTERS.Sheet.NoFileBrowser", { localize: true });
+        }
+        return foundry.applications.api.DocumentSheetV2.DEFAULT_OPTIONS.actions.editImage.call(this, event, target);
       }
     }
   };

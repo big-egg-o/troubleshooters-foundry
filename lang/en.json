@@ -20,11 +20,15 @@
       "EditItem": "Edit {name}",
       "DeleteItem": "Delete {name}",
       "Scores": "Skills & Attacks",
-      "Notes": "Details & Notes"
+      "Notes": "Details & Notes",
+      "NoFileBrowser": "You can't browse files in this world. Ask the Director to set your portrait, or to give players the Use File Browser permission."
     },
     "GearKit": {
       "StoryPoints": "Story Point cost",
       "Slotted": "Slotted",
+      "Signature": "Signature Gadget",
+      "WeaponSkill": "Attack with",
+      "EitherSkill": "Melee or Ranged Combat",
       "SlottedName": "{kit} is slotted",
       "Damage": "Damage dX",
       "DamageHint": "Use 0 for gear without a damage roll.",
@@ -70,8 +74,7 @@
       "gearKits": "Gear Kits",
       "notes": "Notes",
       "RollSkill": "Roll {skill}",
-      "WorkOutMaxVitality": "Work out Max Vitality from Agility and the Combat Skills",
-      "CalculateMax": "Calculate Max"
+      "MaxVitalityHint": "Max Vitality comes from Agility and the better Combat Skill. Exhausted halves it."
     },
     "Director": {
       "KindLabel": "Kind",
@@ -346,6 +349,7 @@
       "blinded": "Blinded",
       "deaf": "Deaf",
       "exhausted": "Exhausted",
+      "exhausted2": "Exhausted (second)",
       "frightened": "Frightened",
       "intoxicated": "Intoxicated",
       "mortalPeril": "Mortal Peril",
@@ -406,8 +410,7 @@
       "FreeHint": "Choose any skill. This check keeps all experience ticks.",
       "MissingTick": "That skill no longer has a tick. Open the experience check again.",
       "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
-      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%.",
-      "MaxVitality": "{skill} counts towards Max Vitality: work it out again on the sheet."
+      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%."
     },
     "Challenge": {
       "Button": "Challenge outcome",

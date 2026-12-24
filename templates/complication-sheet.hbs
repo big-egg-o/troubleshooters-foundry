@@ -1,4 +1,8 @@
 <div class="tt-sheet scrollable">
   <input class="tt-name" type="text" name="name" value="{{document.name}}"
          placeholder="{{localize 'TROUBLESHOOTERS.Cast.Name'}}" aria-label="{{localize 'TROUBLESHOOTERS.Cast.Name'}}">
+  <div class="tt-section">
+    <label for="{{rootId}}-notes">{{localize "TROUBLESHOOTERS.Cast.notes"}}</label>
+    <textarea id="{{rootId}}-notes" name="system.notes" rows="4">{{system.notes}}</textarea>
+  </div>
 </div>
