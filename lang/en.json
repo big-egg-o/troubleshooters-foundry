@@ -229,6 +229,7 @@
         "free": "Free",
         "unlucky": "Fail (Unlucky)"
       },
+      "FlipsLeft": "Flip ({flips} left)",
       "FlipHint": {
         "points": "Flip for 2 Story Points, without an Ability",
         "ability": "Flip with a matching Ability for 1 Story Point",

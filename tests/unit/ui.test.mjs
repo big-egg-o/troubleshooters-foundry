@@ -368,6 +368,29 @@ describe("task checks and chat", () => {
     expect(html.querySelectorAll("[data-action='flipTaskCheck']")).toHaveLength(buttons);
   });
 
+  it.each([
+    ["counts a Director Character's Flip", 2, [], "Flip (2 left)", 1],
+    ["still flips with none left", 0, [], "Flip (0 left)", null],
+    ["leaves the Flips alone for an attack in Mortal Peril", 2, ["mortalPeril"], "Free", null]
+  ])("%s", async (_name, value, statuses, label, left) => {
+    rollTotals(75);
+    input.mockResolvedValueOnce({ difficulty: "0" });
+    const actor = { type: "directorCharacter", statuses: new Set(statuses), getFlag: vi.fn(), update: vi.fn(),
+      itemTypes: { complication: [] }, system: { flips: { value, max: 2 } } };
+    await rollTaskCheck(actor, { kind: "attack", label: "Axe", skill: 65 });
+    const { content, flags } = create.mock.calls[0][0];
+    const html = document.createElement("div");
+    html.innerHTML = content;
+    vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => actor });
+    const message = { isContentVisible: true, isOwner: true, getFlag: (_scope, key) => flags.troubleshooters[key], update: vi.fn() };
+    onRenderChatMessage(message, html);
+    const button = html.querySelector("[data-flip='free']");
+    expect(button.textContent).toBe(label);
+    button.click();
+    await vi.waitFor(() => expect(message.update).toHaveBeenCalledOnce(), { interval: 5 });
+    expect(actor.update.mock.calls).toEqual(left === null ? [] : [[{ "system.flips.value": left }]]);
+  });
+
   it.each([[75, 65, "Flip to 57 (Success)"], [75, 45, "Flip to 57 (Failure)"]])("says whether a Flip of %s against %s%% succeeds", async (total, skill, text) => {
     rollTotals(total);
     input.mockResolvedValueOnce({ difficulty: "0" });

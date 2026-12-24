@@ -52,7 +52,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
 * **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is only offered to the Director, for
   a character with a Complication named Unlucky. An Initiative card offers a Flip that raises Initiative
-  and updates the combat tracker. It closes when the next turn starts, including the first turn of the fight.
+  and updates the combat tracker. For a Director Character with a Flips number, the button shows how many are left and
+  counts them down. Attacks in Mortal Peril stay free, and ending the fight restores the number. An Initiative Flip closes when the next turn starts, including the first turn of the fight.
 * **Rerolls** need an Ability, and the table decides whether one applies. The new roll replaces the old one and
   can be flipped. Choose 2 SP, 1 SP for Focused, which rolls Willpower at +2 pips, or Free if someone else pays.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain

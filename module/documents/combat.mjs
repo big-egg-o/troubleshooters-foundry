@@ -3,7 +3,8 @@
  * and Cast Characters first on a tie. A Director Character without Alertness uses the Basic Skill.
  * Someone who has started their turn keeps their place until the round ends when their initiative changes.
  * Pips from Conditions and from Bad Karma on the last attack apply (p. 95, p. 100–101). Long Reach adds 2 (p. 115).
- * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99).
+ * Ending the combat ends the fight scene: combatants drop Mortal Peril and get their Vitality back (p. 99), and
+ * Director Characters their Flips (p. 206).
  * Out Cold and Wounded stay, since getting rid of them needs the table (D-010).
  * @module documents/combat
  */
@@ -179,7 +180,7 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
 }
 
 /**
- * Healing when a fight scene is over (p. 99), with one chat line per character it changed.
+ * Healing when a fight scene is over (p. 99), with one chat line per character it healed. Flips come back quietly.
  * Dead characters stay as they are.
  * @param {(Actor|null)[]} actors  The combatants' actors; a linked actor may appear more than once.
  */
@@ -187,7 +188,8 @@ async function healAfterFight(actors) {
   const lines = [];
   for ( const actor of new Set(actors) ) {
     if ( !actor?.isOwner || actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED) ) continue;
-    const { value, max } = actor.system.vitality;
+    const { vitality: { value, max }, flips } = actor.system;
+    if ( flips && (flips.value < flips.max) ) await actor.update({ "system.flips.value": flips.max });
     const peril = actor.statuses.has("mortalPeril");
     if ( !peril && (value >= max) ) continue;
     if ( peril ) await actor.toggleStatusEffect("mortalPeril", { active: false });
