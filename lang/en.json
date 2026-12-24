@@ -287,11 +287,14 @@
     },
     "WeaponTag": {
       "Label": "Weapon tags with rules",
-      "Hint": "These tags apply automatically to qualifying attacks or Initiative rolls.",
+      "Hint": "These tags apply automatically to Initiative rolls, damage rolls and the choices for taking a hit.",
       "AddedDice": "Weapon tags added {dice}dX.",
       "cutting": "Cutting",
       "precise": "Precise",
-      "longReach": "Long Reach"
+      "longReach": "Long Reach",
+      "nonLethal": "Non-lethal",
+      "paralytic": "Paralytic",
+      "snaring": "Snaring"
     },
     "Initiative": {
       "Heading": "Initiative {initiative}",
@@ -329,15 +332,8 @@
       "Protection": "Protection (dP)",
       "Net": "{damage} damage − {soak} soaked = {loss} remaining",
       "TakeAs": "Take the hit as",
-      "Choice": {
-        "loss": "Vitality loss",
-        "wounded": "Wounded",
-        "mortalPeril": "Mortal Peril"
-      },
-      "Took": {
-        "wounded": "{name} takes {damage} damage, soaks {soak} and takes the Wounded Condition instead of losing {loss} Vitality.",
-        "mortalPeril": "{name} takes {damage} damage, soaks {soak} and takes the Mortal Peril Condition instead of losing {loss} Vitality."
-      },
+      "TakeLoss": "Vitality loss",
+      "TookCondition": "{name} takes {damage} damage, soaks {soak} and takes the {condition} Condition instead of losing {loss} Vitality.",
       "Lost": "{name} takes {damage} damage, soaks {soak} and loses {loss} Vitality: now {value}/{max}.",
       "OutCold": "{name} is Out Cold.",
       "OutColdSheet": "Out Cold: no Recovery until a Medicine check after the fight, or until a scene is skipped.",

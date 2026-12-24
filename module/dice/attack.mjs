@@ -225,7 +225,7 @@ function renderOutcome(attackMessage, defence, card, state) {
   button.setAttribute("aria-label", game.i18n.format("TROUBLESHOOTERS.Attack.DamageAgainst", { label, name: attack.name }));
   onCardAction(button, attackMessage, () => rollPool(ChatMessage.getSpeakerActor(attackMessage.speaker), "damage",
     dice || undefined, { uuid: attack.target, name: attack.name, reroll: goodKarma, attackId: attackMessage.id },
-    { tags: weaponTagText(weapon?.tagIds, weapon?.tags), bonus: dice ? dice - base : 0 }));
+    { tags: weaponTagText(weapon?.tagIds, weapon?.tags), tagIds: weapon?.tagIds, bonus: dice ? dice - base : 0 }));
   card.append(button);
 }
 

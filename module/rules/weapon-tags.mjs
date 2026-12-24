@@ -1,12 +1,12 @@
 /**
- * The weapon tags that change numbers (p. 115). The other tags stay as text for the table.
+ * The weapon tags that change numbers or how a hit can be taken (p. 115). The other tags stay as text for the table.
  * @module rules/weapon-tags
  */
 
 import { POOL_MAX_DICE } from "./dice-pools.mjs";
 
 /** IDs of the weapon tags with an automated effect. */
-export const WEAPON_TAG_IDS = Object.freeze(["cutting", "precise", "longReach"]);
+export const WEAPON_TAG_IDS = Object.freeze(["cutting", "precise", "longReach", "nonLethal", "paralytic", "snaring"]);
 
 /** Initiative added by Long Reach (p. 115). */
 const LONG_REACH_INITIATIVE = 2;

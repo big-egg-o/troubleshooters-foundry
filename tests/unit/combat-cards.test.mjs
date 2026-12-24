@@ -79,6 +79,17 @@ describe("damage decisions", () => {
     expect(create.mock.calls[0][0].content).toContain("loses 3 Vitality");
   });
 
+  it("offers and applies the Condition of a Paralytic weapon", async () => {
+    const damage = card("damage", { pool: { kind: "damage", points: 1, target, tagIds: ["paralytic"] } });
+    input.mockImplementationOnce(dialog => {
+      expect(Array.from(show(dialog).querySelectorAll("option"), option => option.textContent)).toEqual(["Vitality loss", "Stunned", "Paralysed"]);
+      return { choice0: "stunned" };
+    });
+    await apply(damage);
+    expect(defender.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("stunned", { active: true });
+    expect(create.mock.calls[0][0].content).toContain("takes the Stunned Condition");
+  });
+
   it("keeps decisions aligned with automatic rows and updates the condition preview", async () => {
     const mook = actor("Mook");
     mook.type = "directorCharacter";

@@ -3,8 +3,10 @@
  * @module rules/vitality
  */
 
-/** How a hit can be taken (p. 95). */
-export const DAMAGE_CHOICES = Object.freeze({ LOSS: "loss", WOUNDED: "wounded", MORTAL_PERIL: "mortalPeril" });
+/** How a hit can be taken (p. 95), including the Conditions from Paralytic and Snaring weapons (p. 115). */
+export const DAMAGE_CHOICES = Object.freeze({
+  LOSS: "loss", WOUNDED: "wounded", MORTAL_PERIL: "mortalPeril", STUNNED: "stunned", PARALYSED: "paralysed", RESTRAINED: "restrained"
+});
 
 /**
  * Vitality loss from a hit: each Soak point cancels one point of damage (p. 94).
@@ -40,18 +42,26 @@ export function vitalityAfterRecovery(current, points, max) {
 
 /**
  * Ways a character may take a hit (p. 95, 101): Cast Characters and Bosses may take Wounded or Mortal Peril,
- * Lieutenants only Wounded, everyone else only Vitality loss. A Condition the character already has
- * can't be taken again.
+ * Lieutenants only Wounded, everyone else only Vitality loss. Weapon tags rule out or replace these Conditions
+ * (p. 115). A Condition the character already has can't be taken again.
  * @param {string} actorType           "cast" or "directorCharacter".
  * @param {string} [kind]              Director Character kind.
  * @param {Set<string>} [conditions]   Condition IDs the character already has.
+ * @param {string[]} [tags]            Tag IDs of the weapon (rules/weapon-tags.mjs).
  * @returns {string[]}  DAMAGE_CHOICES values.
  */
-export function damageChoices(actorType, kind, conditions = new Set()) {
-  const { LOSS, WOUNDED, MORTAL_PERIL } = DAMAGE_CHOICES;
-  let choices = [LOSS];
-  if ( (actorType === "cast") || (kind === "boss") ) choices = [LOSS, WOUNDED, MORTAL_PERIL];
-  else if ( kind === "lieutenant" ) choices = [LOSS, WOUNDED];
+export function damageChoices(actorType, kind, conditions = new Set(), tags = []) {
+  const { LOSS, WOUNDED, MORTAL_PERIL, STUNNED, PARALYSED, RESTRAINED } = DAMAGE_CHOICES;
+  const [paralytic, snaring, nonLethal] = ["paralytic", "snaring", "nonLethal"].map(tag => tags.includes(tag));
+  const choices = [LOSS];
+  const takesPeril = (actorType === "cast") || (kind === "boss");
+  if ( takesPeril || (kind === "lieutenant") ) {
+    if ( !paralytic && !snaring ) choices.push(WOUNDED);
+    if ( paralytic ) choices.push(STUNNED);
+    if ( snaring ) choices.push(RESTRAINED);
+  }
+  if ( takesPeril && paralytic ) choices.push(PARALYSED);
+  else if ( takesPeril && !snaring && !nonLethal ) choices.push(MORTAL_PERIL);
   return choices.filter(choice => !conditions.has(choice));
 }
 
