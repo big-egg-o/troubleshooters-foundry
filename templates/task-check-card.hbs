@@ -9,6 +9,8 @@
   {{/if}}
   {{#if weapon.name}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Used" name=weapon.name dice=weapon.damage}}</p>{{/if}}
   {{#if weaponTags}}<p>{{localize "TROUBLESHOOTERS.Check.Weapon.Tags" tags=weaponTags}}</p>{{/if}}
+  {{#if aimed}}<p>{{localize "TROUBLESHOOTERS.Check.Aimed.Used"}}
+    {{#if hasAimedInitiative}}{{localize "TROUBLESHOOTERS.Check.Aimed.Initiative" initiative=aimedInitiative}}{{/if}}</p>{{/if}}
   {{#if attack.extraDice}}<p>{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
   {{#if (and pips (not initiative))}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
   {{#if rerolled}}<p>{{localize "TROUBLESHOOTERS.Check.Rerolled" roll=rerolled}}</p>{{/if}}

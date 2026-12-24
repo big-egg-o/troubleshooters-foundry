@@ -7,6 +7,13 @@
   </select>
 </div>
 {{/if}}
+{{#if ranged}}
+<div class="form-group">
+  <label for="tt-check-aimed">{{localize "TROUBLESHOOTERS.Check.Aimed.Label"}}</label>
+  <input id="tt-check-aimed" type="checkbox" name="aimed" {{disabled cannotAim}}>
+  <p class="hint">{{#if cannotAim}}{{localize "TROUBLESHOOTERS.Check.Aimed.NeedsInitiative"}}{{else}}{{localize "TROUBLESHOOTERS.Check.Aimed.Hint"}}{{/if}}</p>
+</div>
+{{/if}}
 {{#if extraDiceChoices}}
 <div class="form-group">
   <label for="tt-check-extra-dice">{{localize "TROUBLESHOOTERS.Check.ExtraDice.Label"}}</label>

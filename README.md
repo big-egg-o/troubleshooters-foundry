@@ -47,6 +47,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   A Recovery roll goes to the character who rolled it, whoever is targeted.
   When Initiative changes during a round, the tracker shows the new number at once. Anyone who has started their
   turn keeps their place until the round ends, so everyone gets one turn per round.
+  **Aimed shot** adds 2 pips and 1 damage die to a ranged attack and lowers Initiative by 2 in the tracker.
   Without a target, Melee asks whether the check is an attack or a defence.
 * **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or
   Free. A Flip that would turn a success into a failure is only offered to the Director, for

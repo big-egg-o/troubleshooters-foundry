@@ -173,10 +173,17 @@
         "Used": "Weapon: {name}, Damage {dice}dX.",
         "Tags": "Weapon tags: {tags}"
       },
+      "Aimed": {
+        "Label": "Aimed shot",
+        "Hint": "Ranged attacks only: +2 pips and +1dX damage, but Initiative drops by 2.",
+        "NeedsInitiative": "An aimed shot needs Initiative 1 or more.",
+        "Used": "Aimed shot: +2 pips, +1dX damage on a hit, and no Reload.",
+        "Initiative": "Initiative drops to {initiative}."
+      },
       "ExtraDice": {
         "Label": "Extra damage dice",
-        "Hint": "Such as 1 for an aimed shot, or 2 for emptying the weapon at one target. Without a known damage, add them yourself when you roll it.",
-        "Used": "Extra damage dice: {dice}dX."
+        "Hint": "Such as 2 for emptying the weapon at one target. Without a known damage, add them yourself when you roll it.",
+        "Used": "Extra damage dice in total: {dice}dX."
       },
       "Purpose": {
         "attackOn": "Attack on {name}.",

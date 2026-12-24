@@ -326,6 +326,35 @@ describe("task checks and chat", () => {
     expect(input.mock.calls[2][0].content).toContain("Dagger (3dX), Sword (3dX), Axe (3dX)");
   });
 
+  describe("aimed shot", () => {
+    const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn() };
+    const attack = { target: "Token.x", name: "Sam", defences: [] };
+    const shoot = async (initiative, data) => {
+      const combatant = { initiative, update: vi.fn() };
+      game.combat = { getCombatantsByActor: () => [combatant] };
+      rollTotals(41);
+      input.mockResolvedValueOnce({ difficulty: "0", ...data });
+      await rollTaskCheck(actor, { kind: "attack", label: "Rifle", skill: 65, attack });
+      return combatant;
+    };
+
+    it("adds 2 pips to other modifiers and a die, and lowers Initiative, even on a miss", async () => {
+      const combatant = await shoot(9, { aimed: true, circumstances: "2", extraDice: "2" });
+      const { content, flags: { troubleshooters: { check } } } = create.mock.calls[0][0];
+      expect(check).toMatchObject({ pips: 4, attack: { extraDice: 3 } });
+      expect(combatant.update).toHaveBeenCalledExactlyOnceWith({ initiative: 7 });
+      expect(content).toContain("Initiative drops to 7.");
+      expect((await shoot(1, { aimed: true })).update).toHaveBeenCalledExactlyOnceWith({ initiative: 0 });
+    });
+    it("leaves Initiative alone without it, and is closed at Initiative 0 and for melee", async () => {
+      expect((await shoot(9, {})).update).not.toHaveBeenCalled();
+      await shoot(0, {});
+      expect(input.mock.calls[1][0].content).toContain(localize("TROUBLESHOOTERS.Check.Aimed.NeedsInitiative"));
+      await rollTaskCheck(actor, { kind: "attack", label: "Melee", skill: 65, skillId: "melee" });
+      expect(input.mock.calls[2][0].content).not.toContain(localize("TROUBLESHOOTERS.Check.Aimed.Label"));
+    });
+  });
+
   it.each([[true, "unlucky ", 1], [true, "Crude", 0], [false, "Unlucky", 0]])("offers the Flip into a failure to the Director of an Unlucky character only (GM %s, %s)", async (isGM, name, buttons) => {
     rollTotals(38);
     input.mockResolvedValueOnce({ difficulty: "0" });

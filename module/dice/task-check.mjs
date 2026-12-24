@@ -11,7 +11,8 @@ import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { BIND_GAINS, FLIP_COSTS, FOCUSED_PIPS, KARMA_GAIN, REROLL_COSTS, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect
+  AIMED_SHOT, KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeAfterAimedShot,
+  initiativeFromCheck, karmaEffect
 } from "../rules/task-check.mjs";
 import { initiativeWithReach } from "../rules/weapon-tags.mjs";
 
@@ -31,7 +32,7 @@ const PIP_INPUTS = MODIFIER_CATEGORIES.filter(id => id !== "difficulty");
 
 /** Net pips, for both the live preview and the submitted roll. Up and Down pips cancel pip for pip (p. 81). */
 function totalPips(data) {
-  return [...MODIFIER_CATEGORIES, "conditions"].reduce((sum, id) => sum + (Math.trunc(data[id]) || 0), 0);
+  return [...MODIFIER_CATEGORIES, "conditions"].reduce((sum, id) => sum + (Math.trunc(data[id]) || 0), data.aimed ? AIMED_SHOT.pips : 0);
 }
 
 const signed = value => value > 0 ? `+${value}` : String(value).replace("-", "−");
@@ -40,7 +41,7 @@ const signed = value => value > 0 ? `+${value}` : String(value).replace("-", "�
 const PIP_CHOICES = Array.from({ length: 11 }, (_, i) => i - 5)
   .map(pips => ({ value: String(pips), label: signed(pips) }));
 
-/** Extra Damage dice for an attack, such as from an aimed shot (p. 93–94). */
+/** Extra Damage dice for an attack, such as from emptying the weapon at one target (p. 94). */
 const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ value: String(i), label: String(i) }));
 
 /**
@@ -61,6 +62,8 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {boolean} storyPoints  Whether the roller has Story Points (Cast Characters only).
  * @property {object|null} [attack]  Target of an attack, from attackOnTarget in dice/attack.mjs.
  * @property {Weapon} [weapon]  Weapon the attack is made with.
+ * @property {boolean} [aimed]  Whether the attack is an aimed shot.
+ * @property {number} [aimedInitiative]  Initiative after the aimed shot, in a fight.
  * @property {InitiativeCheck} [initiative]  Set on an initiative check (documents/combat.mjs).
  */
 
@@ -118,11 +121,15 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   if ( defenceOf ) kind = CHECK_KINDS.DEFENCE;
   const penalties = actorPenalties(actor, kind, skillId);
   const weapons = weaponChoices(actor, kind, skillId);
+  // A Director Character's attack doesn't say whether it is ranged, so the dialog leaves that to the Director.
+  const ranged = (kind === CHECK_KINDS.ATTACK) && (skillId !== "melee");
+  const combatant = ranged ? game.combat?.getCombatantsByActor(actor)[0] : undefined;
   const ownSkill = weapons.filter(choice => choice.ownSkill);
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
     terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
+    ranged, cannotAim: combatant?.initiative === 0,
     extraDiceChoices: attack && EXTRA_DICE_CHOICES,
     penaltyPips: penalties.reduce((sum, { pips }) => sum + pips, 0),
     // Only a weapon made for this Combat Skill is certain enough to pick in advance.
@@ -152,13 +159,20 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const kit = data.weapon && actor.items.get(data.weapon);
   if ( kit ) weapon = { name: kit.name, damage: kit.system.damage, tags: kit.system.tags, tagIds: [...kit.system.weaponTags] };
   if ( kit && attack ) attack = { ...attack, damage: kit.system.damage };
-  if ( attack ) attack = { ...attack, extraDice: Number(data.extraDice) || 0 };
+  if ( attack ) attack = { ...attack, extraDice: (Number(data.extraDice) || 0) + (data.aimed ? AIMED_SHOT.dice : 0) };
   const pips = totalPips(data);
   const roll = await new Roll("1d100").evaluate();
   /** @type {StoredCheck} */
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack,
     kind, conditionPips: Math.trunc(data.conditions) || 0 };
   if ( weapon ) check.weapon = weapon;
+  if ( data.aimed ) {
+    check.aimed = true;
+    if ( combatant?.initiative ) {
+      check.aimedInitiative = initiativeAfterAimedShot(combatant.initiative);
+      await combatant.update({ initiative: check.aimedInitiative });
+    }
+  }
   await applyKarma(actor, check);
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -379,6 +393,7 @@ export async function renderCard(check) {
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
     initiativeText: check.initiative && initiativeText(),
+    hasAimedInitiative: Number.isInteger(check.aimedInitiative),
     weaponTags: weaponTagText(check.weapon?.tagIds, check.weapon?.tags),
     pipsLabel: signed(check.pips),
     success,
