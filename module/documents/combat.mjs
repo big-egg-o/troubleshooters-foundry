@@ -206,8 +206,10 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
  */
 async function healAfterFight(actors) {
   const lines = [];
+  const outCold = [];
   for ( const actor of new Set(actors) ) {
     if ( !actor?.isOwner || actor.statuses.has(CONFIG.specialStatusEffects.DEFEATED) ) continue;
+    if ( actor.statuses.has("outCold") ) outCold.push(actor.name);
     const { vitality: { value, max }, flips } = actor.system;
     if ( flips && (flips.value < flips.max) ) await actor.update({ "system.flips.value": flips.max });
     const peril = actor.statuses.has("mortalPeril");
@@ -216,5 +218,6 @@ async function healAfterFight(actors) {
     if ( value < max ) await actor.update({ "system.vitality.value": max });
     lines.push(game.i18n.format(`TROUBLESHOOTERS.Vitality.${peril ? "HealedPeril" : "Healed"}`, { name: actor.name, max }));
   }
+  if ( outCold.length ) lines.push(game.i18n.format("TROUBLESHOOTERS.Vitality.StillOutCold", { names: game.i18n.getListFormatter().format(outCold) }));
   if ( lines.length ) await ChatMessage.create({ content: paragraphs(...lines) });
 }
