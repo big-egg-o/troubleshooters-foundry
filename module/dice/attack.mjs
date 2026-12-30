@@ -202,7 +202,7 @@ function renderAttack(message, check, card, state) {
 }
 
 /**
- * The outcome of an attack and, on a hit, a Roll damage button for the attacker.
+ * The outcome of an attack and, on a hit, a Roll damage button for the attacker, or who was knocked out instead.
  * @param {ChatMessage} attackMessage
  * @param {object|null} defence  The defence check, or null if there was none.
  * @param {HTMLElement} card
@@ -217,6 +217,10 @@ function renderOutcome(attackMessage, defence, card, state) {
   card.append(element("p", game.i18n.format(`TROUBLESHOOTERS.Attack.Outcome.${outcome}`, names),
     `tt-check-result ${outcome === ATTACK.HIT ? "success" : "failure"}`));
   if ( outcome !== ATTACK.HIT ) return;
+  if ( attackMessage.getFlag(FLAGS, "knockedOut") ) {
+    card.append(element("p", game.i18n.format("TROUBLESHOOTERS.Vitality.OutCold", { name: attack.name })));
+    return;
+  }
   const goodKarma = karmaEffect(check) === KARMA.GOOD;
   if ( goodKarma ) renderKnockOut(attackMessage, card);
   if ( !attackMessage.isOwner || state.rolled ) return;
@@ -243,7 +247,7 @@ function renderOutcome(attackMessage, defence, card, state) {
 function renderKnockOut(attackMessage, card) {
   const { attack } = attackMessage.getFlag(FLAGS, "check");
   const target = fromUuidSync(attack.target)?.actor;
-  if ( !target?.isOwner || !attackMessage.isOwner || attackMessage.getFlag(FLAGS, "knockedOut")
+  if ( !target?.isOwner || !attackMessage.isOwner
     || !["mook", "underling"].includes(target.system.kind) || target.statuses.has("outCold") ) return;
   const button = element("button", game.i18n.format("TROUBLESHOOTERS.Attack.KnockOut", { name: attack.name }));
   onCardAction(button, attackMessage, async () => {

@@ -249,6 +249,17 @@ describe("linked combat messages", () => {
     expect(render(defence).querySelector("button").textContent).toBe(localize("TROUBLESHOOTERS.Attack.KarmaRecovery"));
   });
 
+  it("names the character after a Good Karma knock-out instead of offering damage", async () => {
+    Object.assign(defender, { type: "directorCharacter" });
+    defender.system.kind = "mook";
+    const hit = card("attack", { check: { roll: 55, skill: 65, attack: { target: target.uuid, name: "Sam", damage: 3, defences: [] } } });
+    const buttons = () => Array.from(render(hit).querySelectorAll("button"), button => button.textContent);
+    expect(buttons()).toEqual(["Good Karma: Sam is Out Cold", "Roll damage · 3dX"]);
+    hit.flags.troubleshooters.knockedOut = true;
+    expect(buttons()).toEqual([]);
+    expect(render(hit).textContent).toContain("Sam is Out Cold.");
+  });
+
   it("refreshes the attack when its defence or damage is deleted, and offers the defence again", async () => {
     const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee"] };
     const hit = card("attack", { check: { roll: 47, skill: 65, attack } });
