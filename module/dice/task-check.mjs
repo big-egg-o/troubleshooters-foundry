@@ -14,7 +14,7 @@ import {
   AIMED_SHOT, KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeAfterAimedShot,
   initiativeFromCheck, karmaEffect
 } from "../rules/task-check.mjs";
-import { initiativeWithReach } from "../rules/weapon-tags.mjs";
+import { emptiesWeapon, initiativeWithReach } from "../rules/weapon-tags.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -419,7 +419,7 @@ async function bind(message, reason) {
  * @returns {Promise<string>}
  */
 export async function renderCard(check) {
-  const { success } = finalOutcome(check);
+  const { roll, success } = finalOutcome(check);
   const { karma } = evaluateTaskCheck(check);
   const flipsTo = flipRoll(check.roll);
   const flipSuccess = evaluateTaskCheck({ ...check, roll: flipsTo }).success;
@@ -428,6 +428,8 @@ export async function renderCard(check) {
     ...check,
     initiativeText: check.initiative && initiativeText(),
     hasAimedInitiative: Number.isInteger(check.aimedInitiative),
+    empty: !check.aimed && emptiesWeapon(check.weapon?.tags ?? "", game.i18n.localize("TROUBLESHOOTERS.WeaponTag.reload"), roll)
+      && `TROUBLESHOOTERS.Check.Weapon.${karma === KARMA.BAD ? "Jammed" : "Empty"}`,
     weaponTags: weaponTagText(check.weapon?.tagIds, check.weapon?.tags),
     pipsLabel: signed(check.pips),
     success,

@@ -172,7 +172,9 @@
         "None": "None",
         "Option": "{name} ({dice}dX)",
         "Used": "Weapon: {name}, Damage {dice}dX.",
-        "Tags": "Weapon tags: {tags}"
+        "Tags": "Weapon tags: {tags}",
+        "Empty": "The weapon is empty: reload before the next attack.",
+        "Jammed": "The weapon is jammed until it is fixed in a later scene."
       },
       "Aimed": {
         "Label": "Aimed shot",
@@ -302,6 +304,7 @@
       "Label": "Weapon tags with rules",
       "Hint": "These tags apply automatically to Initiative rolls, damage rolls and the choices for taking a hit.",
       "AddedDice": "Weapon tags added {dice}dX.",
+      "reload": "Reload",
       "cutting": "Cutting",
       "precise": "Precise",
       "longReach": "Long Reach",
