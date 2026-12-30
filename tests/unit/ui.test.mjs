@@ -347,6 +347,18 @@ describe("task checks and chat", () => {
     expect([ranged, melee]).toEqual([true, false]);
   });
 
+  it("says when an attack empties or jams the weapon, but not on an aimed shot", async () => {
+    const card = changes => renderCard({ label: "Rifle", kind: "attack", skill: 65, pips: 0, roll: 29, weapon: { name: "Rifle", tags: "Reload (9–0)" }, ...changes });
+    const [empty, jammed] = ["Empty", "Jammed"].map(id => localize(`TROUBLESHOOTERS.Check.Weapon.${id}`));
+    expect(await card()).toContain(empty);
+    expect(await card({ roll: 92, flipped: 29 })).toContain(empty);
+    expect(await card({ roll: 80, flipped: 8 })).not.toContain(empty);
+    const badKarma = await card({ roll: 99 });
+    expect(badKarma).toContain(jammed);
+    expect(badKarma).not.toContain(empty);
+    expect(await card({ aimed: true })).not.toContain(empty);
+  });
+
   describe("aimed shot", () => {
     const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn(), setFlag: vi.fn() };
     const attack = { target: "Token.x", name: "Sam", defences: [] };

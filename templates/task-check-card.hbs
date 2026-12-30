@@ -22,6 +22,7 @@
     {{#if success}}<i class="fa-solid fa-check" inert></i> {{localize "TROUBLESHOOTERS.Check.Success"}}
     {{else}}<i class="fa-solid fa-xmark" inert></i> {{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
+  {{#if empty}}<p><strong>{{localize empty}}</strong></p>{{/if}}
   {{#if karmaCancelled}}
   <p>{{localize (concat "TROUBLESHOOTERS.Check.BoundKarma." bindReason) karma=karmaPoints bind=bindPoints}}</p>
   {{else if bind}}

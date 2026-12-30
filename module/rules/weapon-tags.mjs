@@ -35,3 +35,17 @@ export function damageWithTags(dice, tags, { defenceFailed, goodKarma }) {
 export function initiativeWithReach(initiative, longReach) {
   return longReach ? initiative + LONG_REACH_INITIATIVE : initiative;
 }
+
+/**
+ * Whether an attack leaves the weapon empty: its Ones are within the range of the Reload tag, such as "Reload (9–0)" (p. 115).
+ * @param {string} tags  The weapon's tags as text.
+ * @param {string} name  The tag's name in that text.
+ * @param {number} roll  The attack's d100.
+ * @returns {boolean}
+ */
+export function emptiesWeapon(tags, name, roll) {
+  const from = tags.toLowerCase().split(`${name.toLowerCase()} (`)[1]?.[0];
+  // The range runs up to 0, which counts as 10.
+  const ones = number => (number % 10) || 10;
+  return /\d/.test(from) && (ones(roll) >= ones(Number(from)));
+}
