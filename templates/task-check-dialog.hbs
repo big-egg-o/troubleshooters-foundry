@@ -1,4 +1,5 @@
 <p><strong>{{purpose}}</strong></p>
+{{#if outCold}}<p class="hint">{{localize "TROUBLESHOOTERS.Check.OutCold" name=outCold}}</p>{{/if}}
 {{#if proneTarget}}<p class="hint">{{localize "TROUBLESHOOTERS.Check.ProneTarget" name=proneTarget}}</p>{{/if}}
 {{#if weapons.length}}
 <div class="form-group">

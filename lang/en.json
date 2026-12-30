@@ -256,6 +256,7 @@
       "NoActor": "The original character is missing or you cannot edit their Story Points.",
       "Penalty": "{name} {pips}",
       "TerrifiedHint": "Terrified gives −5 in all, not −2, on attacks against what terrifies you. Lower the number by 3 for those.",
+      "OutCold": "{name} is Out Cold and normally can't act.",
       "ProneTarget": "{name} is Prone: use −2 pips under Circumstances if this is a ranged attack from another zone.",
       "BadKarmaAttack": "Bad Karma on last attack",
       "Bind": {

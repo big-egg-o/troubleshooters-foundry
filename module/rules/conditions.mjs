@@ -8,8 +8,8 @@
 /** Kinds of task check that Conditions treat differently. */
 export const CHECK_KINDS = Object.freeze({ ATTACK: "attack", DEFENCE: "defence", OTHER: "other" });
 
-/** Conditions that rule out Defence checks: Intoxicated by the book (p. 100), Paralysed by our own ruling (D-021). */
-export const NO_DEFENCE_CONDITIONS = Object.freeze(["intoxicated", "paralysed"]);
+/** Conditions that rule out Defence checks: Out Cold (p. 95) and Intoxicated (p. 100) by the book, Paralysed by our own ruling (D-021). */
+export const NO_DEFENCE_CONDITIONS = Object.freeze(["outCold", "intoxicated", "paralysed"]);
 
 /** Pips on the next check after an Attack check with Bad Karma (p. 95). */
 const BAD_KARMA_ATTACK_PIPS = -2;
