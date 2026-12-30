@@ -59,6 +59,9 @@ describe("character sheets", () => {
     };
     const form = sheet.element = await renderSheet(sheet);
     expect(form.querySelector('[data-kind="recovery"]').disabled).toBe(true);
+    // The Cast sheet has a counter for Intoxicated.
+    expect(Array.from(form.querySelectorAll('[data-action="dropCondition"]'), button => button.textContent.trim()))
+      .toEqual(type === "cast" ? ["Out Cold"] : ["Intoxicated", "Out Cold"]);
     if ( type === "cast" ) {
       expect(form.querySelectorAll('[data-action="rollSkill"]')).toHaveLength(SKILL_IDS.length);
       expect(form.querySelector('[data-step="1"]').disabled).toBe(true);

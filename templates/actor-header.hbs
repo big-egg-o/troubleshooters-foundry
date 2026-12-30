@@ -77,6 +77,14 @@
       <i class="fa-solid fa-moon" inert></i> {{localize "TROUBLESHOOTERS.Cast.Sleep"}}</button>
   </div>
   {{/if}}
+  {{#if activeConditions}}
+  <div class="tt-conditions">
+    {{#each activeConditions}}
+    <button type="button" class="tt-inline" data-action="dropCondition" data-condition="{{id}}"
+            aria-label="{{localize 'TROUBLESHOOTERS.Sheet.DropCondition' condition=label}}" data-tooltip>{{label}} <i class="fa-solid fa-xmark" inert></i></button>
+    {{/each}}
+  </div>
+  {{/if}}
 </header>
 {{#unless outCold}}
 {{#each conditions}}{{#if full}}<p class="tt-hint tt-warning">{{localize (concat "TROUBLESHOOTERS.Cast.ConditionFull." id)}}</p>{{/if}}{{/each}}
