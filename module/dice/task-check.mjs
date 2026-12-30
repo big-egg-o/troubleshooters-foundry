@@ -128,6 +128,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   const content = await renderTemplate(DIALOG_TEMPLATE, {
     purpose: checkPurpose(kind, attack, game.messages.get(defenceOf)?.speaker.alias),
     difficulties: DIFFICULTIES, pipInputs: PIP_INPUTS, pipChoices: PIP_CHOICES, penalties,
+    outCold: actor.statuses.has("outCold") && actor.name,
     terrifiedAttack: (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("terrified"),
     proneTarget: ranged && attack && fromUuidSync(attack.target)?.actor?.statuses.has("prone") && attack.name,
     ranged, cannotAim: combatant?.initiative === 0,

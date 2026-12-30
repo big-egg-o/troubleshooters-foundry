@@ -326,6 +326,14 @@ describe("task checks and chat", () => {
     expect(input.mock.calls[2][0].content).toContain("Dagger (3dX), Sword (3dX), Axe (3dX)");
   });
 
+  it("reminds that the character is Out Cold", async () => {
+    const actor = { name: "Sam", type: "cast", statuses: new Set(["outCold"]), getFlag: vi.fn() };
+    await rollTaskCheck(actor, { label: "Charm", skill: 65 });
+    actor.statuses.clear();
+    await rollTaskCheck(actor, { label: "Charm", skill: 65 });
+    expect(input.mock.calls.map(([{ content }]) => content.includes("Sam is Out Cold"))).toEqual([true, false]);
+  });
+
   it("reminds of a Prone target on attacks that can be ranged", async () => {
     vi.stubGlobal("fromUuidSync", () => ({ actor: { statuses: new Set(["prone"]) } }));
     const actor = { type: "directorCharacter", statuses: new Set(), getFlag: vi.fn() };

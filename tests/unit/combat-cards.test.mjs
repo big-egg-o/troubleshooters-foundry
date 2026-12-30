@@ -181,7 +181,7 @@ describe("linked combat messages", () => {
     const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee", "agility"] };
     const hit = card("attack", { check: { roll: 47, skill: 65, attack, weapon: { tagIds: ["cutting"] } } });
     expect(render(hit).querySelector("fieldset").textContent).toContain("Agility (35%)");
-    for ( const [id, name] of [["intoxicated", "Intoxicated"], ["paralysed", "Paralysed"]] ) {
+    for ( const [id, name] of [["outCold", "Out Cold"], ["intoxicated", "Intoxicated"], ["paralysed", "Paralysed"]] ) {
       defender.statuses = new Set([id]);
       const group = render(hit).querySelector("fieldset");
       expect(Array.from(group.querySelectorAll("button"), button => button.textContent)).toEqual(["No defence"]);
@@ -273,7 +273,7 @@ describe("linked combat messages", () => {
     expect(render(hit).querySelector(".tt-defence")).not.toBeNull();
   });
 
-  it.each(["intoxicated", "paralysed"])("refreshes only the target's open attacks when %s is added or removed", id => {
+  it.each(["outCold", "intoxicated", "paralysed"])("refreshes only the target's open attacks when %s is added or removed", id => {
     const attack = { target: target.uuid, name: "Sam", defences: ["melee"] };
     card("defended", { check: { attack } });
     card("defence", { defenceOf: "defended" });
