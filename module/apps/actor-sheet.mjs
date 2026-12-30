@@ -2,7 +2,7 @@
 import { systemSheet } from "./document-sheet.mjs";
 import { rollPool } from "../dice/dice-pools.mjs";
 import { POOL_KINDS, POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { SKILL_MAX, STORY_POINT_MAX } from "../rules/lists.mjs";
+import { CONDITION_IDS, SKILL_MAX, STACKING_CONDITION_IDS, STORY_POINT_MAX } from "../rules/lists.mjs";
 
 export default class CharacterSheet extends systemSheet(foundry.applications.sheets.ActorSheetV2) {
   /** @override */
@@ -11,6 +11,9 @@ export default class CharacterSheet extends systemSheet(foundry.applications.she
     actions: {
       rollPool(_event, target) {
         return rollPool(this.document, target.dataset.kind);
+      },
+      dropCondition(_event, target) {
+        return this.document.toggleStatusEffect(target.dataset.condition, { active: false });
       },
       // Foundry shows nothing at all to users who may not browse files.
       editImage(event, target) {
@@ -37,8 +40,12 @@ export default class CharacterSheet extends systemSheet(foundry.applications.she
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const { system, statuses, type } = this.document;
+    const isCast = type === "cast";
+    // The stacking Conditions of a Cast Character have counters instead.
+    const activeConditions = CONDITION_IDS.filter(id => statuses.has(id) && !(isCast && STACKING_CONDITION_IDS.includes(id)))
+      .map(id => ({ id, label: game.i18n.localize(`TROUBLESHOOTERS.Condition.${id}`) }));
     return Object.assign(context, {
-      system, isCast: type === "cast", outCold: statuses.has("outCold"),
+      system, isCast, activeConditions, outCold: statuses.has("outCold"),
       skillMax: SKILL_MAX, storyPointMax: STORY_POINT_MAX, poolKinds: POOL_KINDS, poolMax: POOL_MAX_DICE
     });
   }

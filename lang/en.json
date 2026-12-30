@@ -16,6 +16,7 @@
       "DirectorCharacter": "Director Character Sheet",
       "Item": "Item Sheet",
       "Sections": "Character sheet sections",
+      "DropCondition": "Remove {condition}",
       "Items": "Gear & Traits",
       "EditItem": "Edit {name}",
       "DeleteItem": "Delete {name}",
