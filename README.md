@@ -32,6 +32,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   one icon for each. Clicking that icon adds the first one or removes them all. Set Out Cold by hand
   when the sheet says so. **Good night's sleep** removes one of each and restores Vitality. Removing
   an Exhausted any other way only raises Max Vitality.
+  Both sheets list the other active Conditions; click one to remove it.
 * **Director Characters** open on Skills & Attacks, with their tags at the top. When someone attacks them, only the
   Director sees these tags on the attack card. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
@@ -50,6 +51,7 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   turn keeps their place until the round ends, and anyone raised above the current character before their turn acts
   right after them, so everyone gets one turn per round.
   **Aimed shot** adds 2 pips and 1 damage die to a ranged attack and lowers Initiative by 2 in the tracker.
+  A weapon with a tag written like Reload (9–0) shows on the attack card when it is empty or jammed. Keep track of reloading yourself.
   Surprised ends by itself at the end of the character's turn.
   Without a target, Melee asks whether the check is an attack or a defence.
 * **Flips** show the number the roll would become and whether it succeeds. Choose 2 SP, 1 SP with a matching Ability, or
