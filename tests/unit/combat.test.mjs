@@ -52,6 +52,19 @@ it("ends Surprised with the character's own turn, but not when that turn is skip
   expect(actor.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("surprised", { active: false });
 });
 
+it("heals everyone when the fight ends and names who is still Out Cold, but not the dead", async () => {
+  vi.stubGlobal("CONFIG", { specialStatusEffects: { DEFEATED: "dead" } });
+  const fighter = (name, value, ...statuses) => ({ actor: { name, isOwner: true, statuses: new Set(statuses), update: vi.fn(),
+    system: { vitality: { value, max: 5 } } } });
+  const fighters = [fighter("Ann", 2), fighter("Bo", 0, "outCold"), fighter("Cy", 5, "outCold"), fighter("Di", 0, "outCold", "dead")];
+  new TroubleshootersCombat()._onDelete.call({ combatants: fighters }, {}, user.id);
+  await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+  expect(fighters.map(({ actor }) => actor.update.mock.calls.length)).toEqual([1, 1, 0, 0]);
+  const { content } = create.mock.calls[0][0];
+  expect(content).toContain("Ann is back to 5 Vitality");
+  expect(content).toContain("Still Out Cold: Bo and Cy.");
+});
+
 describe("Initiative changed during a round", () => {
   let combat;
   const order = () => combat.turns.toSorted(combat._sortCombatants).map(c => c.id).join("");
