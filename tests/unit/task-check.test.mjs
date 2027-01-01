@@ -79,6 +79,12 @@ describe("canFlip", () => {
     expect(canFlip({ roll: 5, skill: 45, pips: 2 })).toBe(false);
     expect(canFlip({ roll: 27, skill: 65, pips: 2 })).toBe(true);
   });
+  it("checks the pips against the Ones of the flipped number (p. 80, D-005)", () => {
+    expect(canFlip({ roll: 28, skill: 15, pips: 2 })).toBe(true);
+    expect(canFlip({ roll: 28, skill: 15 })).toBe(false);
+    expect(canFlip({ roll: 51, skill: 45, pips: -5 })).toBe(false);
+    expect(canFlip({ roll: 51, skill: 45 })).toBe(true);
+  });
   it("lets the Director turn a success into a failure, once", () => {
     expect(canFlip({ roll: 38, skill: 65 })).toBe(false);
     expect(canFlip({ roll: 38, skill: 65 }, true)).toBe(true);
