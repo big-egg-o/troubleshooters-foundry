@@ -50,14 +50,28 @@
             aria-label="{{localize 'TROUBLESHOOTERS.Check.FlipHint.unlucky'}}">{{localize "TROUBLESHOOTERS.Check.Flip.unlucky"}}</button>
   </div>
   {{/if}}
-  {{#if rerolls.length}}
-  <div class="tt-flip">
-    <span>{{localize "TROUBLESHOOTERS.Check.RerollHeading"}}</span>
-    {{#each rerolls}}
-    <button type="button" data-action="rerollTaskCheck" data-reroll="{{this}}" data-tooltip
-            aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.RerollHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Reroll." this)}}</button>
-    {{/each}}
-  </div>
+  {{#if (or abilityFlips.length rerolls.length)}}
+  <details class="tt-abilities">
+    <summary>{{localize "TROUBLESHOOTERS.Check.WithAbility"}}</summary>
+    {{#if abilityFlips.length}}
+    <div class="tt-flip">
+      <span>{{localize "TROUBLESHOOTERS.Check.FlipHeading"}}</span>
+      {{#each abilityFlips}}
+      <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
+              aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.FlipHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Flip." this)}}</button>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{#if rerolls.length}}
+    <div class="tt-flip">
+      <span>{{localize "TROUBLESHOOTERS.Check.RerollHeading"}}</span>
+      {{#each rerolls}}
+      <button type="button" data-action="rerollTaskCheck" data-reroll="{{this}}" data-tooltip
+              aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.RerollHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Reroll." this)}}</button>
+      {{/each}}
+    </div>
+    {{/if}}
+  </details>
   {{/if}}
   {{#each bindReasons}}
   <button type="button" data-action="bindTaskCheck" data-reason="{{this}}" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize (concat "TROUBLESHOOTERS.Check.Bind." this)}}</button>

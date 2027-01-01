@@ -51,6 +51,7 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {number} pips     Net pips.
  * @property {number} roll     Original d% outcome.
  * @property {number|null} flipped  Flipped outcome, once flipped.
+ * @property {boolean} [freeFlip]  An attack in Mortal Peril, which can be flipped at will (p. 95).
  * @property {number} [rerolled]  Outcome that a reroll replaced.
  * @property {string} [kind]   One of CHECK_KINDS.
  * @property {number} [conditionPips]  The part of the pips that comes from Conditions and Karma.
@@ -180,6 +181,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
   /** @type {StoredCheck} */
   const check = { label, skill, pips, roll: roll.total, flipped: null, storyPoints: actor.type === "cast", attack,
     kind, conditionPips: Math.trunc(data.conditions) || 0 };
+  if ( (kind === CHECK_KINDS.ATTACK) && actor.statuses.has("mortalPeril") ) check.freeFlip = true;
   if ( weapon ) check.weapon = weapon;
   if ( data.aimed ) {
     check.aimed = true;
@@ -275,11 +277,12 @@ export function onRenderChatMessage(message, html) {
   const unlucky = game.i18n.localize("TROUBLESHOOTERS.Check.Unlucky").toLowerCase();
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
     .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
-  if ( message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message) ) html.querySelector(".tt-flip")?.remove();
+  const closed = message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message);
+  if ( closed || !message.isOwner ) html.querySelectorAll(".tt-flip, .tt-abilities").forEach(el => el.remove());
   const flips = countedFlips(message);
   const free = html.querySelector(".tt-flip [data-flip='free']");
   if ( flips && free ) free.textContent = game.i18n.format("TROUBLESHOOTERS.Check.FlipsLeft", { flips: flips.value });
-  if ( !message.isOwner ) html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(el => el.remove());
+  if ( !message.isOwner ) html.querySelectorAll("[data-action='bindTaskCheck']").forEach(el => el.remove());
   for ( const button of html.querySelectorAll("[data-action='flipTaskCheck']") ) {
     onCardAction(button, message, () => flip(message, FLIP_COSTS[button.dataset.flip]));
   }
@@ -458,7 +461,9 @@ export async function renderCard(check) {
     canFlip: canFlip(check),
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),
-    flips: Object.keys(FLIP_COSTS).filter(id => check.storyPoints || !FLIP_COSTS[id]),
+    flips: [check.storyPoints && !check.freeFlip ? "points" : "free"],
+    // The system doesn't know which Abilities fit a check, so their options are folded away.
+    abilityFlips: check.storyPoints && !check.freeFlip && canFlip(check) ? ["ability", "free"] : [],
     rerolls: check.storyPoints ? Object.keys(REROLL_COSTS).filter(id => canReroll(check, id)) : [],
     bindReasons: (check.storyPoints && success && !check.initiative) ? Object.keys(BIND_GAINS) : []
   });

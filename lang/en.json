@@ -227,6 +227,8 @@
         "bad": "Bad Karma: something bad happens."
       },
       "FlipTo": "Flip to {roll} ({result}):",
+      "FlipHeading": "Flip:",
+      "WithAbility": "With an Ability",
       "Flip": {
         "points": "2 SP",
         "ability": "1 SP",
