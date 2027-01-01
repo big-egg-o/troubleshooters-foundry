@@ -47,6 +47,9 @@ the document update. Refresh the form in that case so the field shows the saved 
   the sheet. A failure that would stay a failure and a success that would get lower have no Flip
   either. It could still change whether a tag such as Reload applies, because those look at the ones
   digit. That is rare, so the table does it by hand.
+* Everyone can flip for 2 Story Points (p. 106). The cheaper Flip and the rerolls need an Ability, and an
+  Ability's effect is only text, so the system can't tell which ones fit a check. The card keeps them folded
+  away. Some are paid by someone else's Ability, so a character without one can still need them.
 * A reroll takes back the combat effects of the replaced roll's Bad Karma, but not its Story Point.
   Prone is only removed if this defence caused it. Initiative cards have no reroll, because the
   Director can roll it again in the tracker.

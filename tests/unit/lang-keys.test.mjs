@@ -55,7 +55,7 @@ describe("Handlebars templates", () => {
       knownHelpersOnly: true,
       knownHelpers: {
         localize: true, concat: true, checked: true, disabled: true, selectOptions: true, formInput: true,
-        and: true, eq: true, not: true
+        and: true, eq: true, not: true, or: true
       }
     });
   });

@@ -431,6 +431,20 @@ describe("task checks and chat", () => {
     expect(create.mock.calls[0][0].content).toContain(text);
   });
 
+  it("folds away what needs an Ability, and flips an attack in Mortal Peril for free (p. 95, p. 106)", async () => {
+    const ids = async changes => {
+      const html = document.createElement("div");
+      html.innerHTML = await renderCard({ label: "Sneak", kind: "attack", skill: 45, pips: 0, roll: 73, storyPoints: true, ...changes });
+      const list = selector => [...html.querySelectorAll(selector)].map(({ dataset }) => dataset.flip ?? dataset.reroll);
+      return [list(".tt-check > .tt-flip button"), list(".tt-abilities button")];
+    };
+    const rerolls = ["points", "focused", "free"];
+    expect(await ids()).toEqual([["points"], ["ability", "free", ...rerolls]]);
+    expect(await ids({ roll: 75 })).toEqual([[], rerolls]);
+    expect(await ids({ freeFlip: true })).toEqual([["free"], rerolls]);
+    expect(await ids({ storyPoints: false })).toEqual([["free"], []]);
+  });
+
   it("gives 3 Story Points for a failure because of a Complication and 2 for a bind", async () => {
     const check = { roll: 33, skill: 65, label: "Charm", storyPoints: true, karmaPoints: 1 };
     const actor = { isOwner: true, system: { storyPoints: 4 }, update: vi.fn() };

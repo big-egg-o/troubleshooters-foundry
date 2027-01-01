@@ -52,7 +52,7 @@ export function onRenderAttackMessage(message, html) {
   card.classList.add("tt-combat");
   const state = attackState(attackMessage);
   if ( state.settled ) {
-    html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(b => b.remove());
+    html.querySelectorAll(".tt-flip, .tt-abilities, [data-action='bindTaskCheck']").forEach(b => b.remove());
   }
   if ( check?.attack ) {
     renderAttack(message, check, card, state);

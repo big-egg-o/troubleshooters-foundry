@@ -13,6 +13,7 @@ hbs.registerHelper({
   localize: (key, { hash }) => format(key, hash),
   eq: (a, b) => a === b,
   and: (a, b) => a && b,
+  or: (a, b) => !!(a || b),
   not: value => !value,
   checked: value => value ? "checked" : "",
   disabled: value => value ? "disabled" : "",
