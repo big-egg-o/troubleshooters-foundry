@@ -104,6 +104,19 @@ export function actorPenalties(actor, kind, skillId) {
 }
 
 /**
+ * Ticks a Cast Character's Skill when it is rolled (p. 127). The tick can be removed on the sheet, because the
+ * Director can refuse it. Rolling also means play goes on, so what is left of the last post-session phase is cleared.
+ * @param {Actor} actor
+ * @param {string} id  Skill ID.
+ */
+export async function tickSkill(actor, id) {
+  const changes = {};
+  if ( !actor.system.skills[id].tick ) changes[`system.skills.${id}.tick`] = true;
+  if ( actor.getFlag("troubleshooters", "experience") ) changes["flags.troubleshooters.experience"] = null;
+  if ( Object.keys(changes).length ) await actor.update(changes);
+}
+
+/**
  * Asks for pips, rolls d% and posts the chat card. Pips from the roller's Conditions and from Bad Karma
  * on their last attack are filled in and can be changed (p. 95, p. 100–101).
  * @param {Actor} actor
@@ -176,6 +189,7 @@ export async function rollTaskCheck(actor, { label, skill, skillId, kind = CHECK
     }
   }
   await applyKarma(actor, check);
+  if ( skillId && (actor.type === "cast") ) await tickSkill(actor, skillId);
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: [roll],
@@ -392,6 +406,7 @@ async function reroll(message, id) {
     rerolled.pips = FOCUSED_PIPS + (check.conditionPips ?? 0);
   }
   await applyKarma(actor, rerolled, cost);
+  if ( id === "focused" ) await tickSkill(actor, "willpower");
   await message.update({ content: await renderCard(rerolled), rolls: [roll], "flags.troubleshooters.check": rerolled });
 }
 

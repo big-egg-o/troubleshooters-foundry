@@ -11,7 +11,7 @@
  */
 
 import { paragraphs } from "../chat.mjs";
-import { actorPenalties, initiativeOf, renderCard } from "../dice/task-check.mjs";
+import { actorPenalties, initiativeOf, renderCard, tickSkill } from "../dice/task-check.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { KARMA_GAIN, changeStoryPoints } from "../rules/story-points.mjs";
 import { KARMA, evaluateTaskCheck } from "../rules/task-check.mjs";
@@ -66,6 +66,7 @@ async function rollInitiativeCheck(actor, label, skill) {
     check.karmaPoints = points - current;
     if ( check.karmaPoints ) await actor.update({ "system.storyPoints": points });
   }
+  if ( actor.type === "cast" ) await tickSkill(actor, "alertness");
   return { check, roll };
 }
 

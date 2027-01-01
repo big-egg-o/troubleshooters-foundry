@@ -1,0 +1,52 @@
+<div class="tt-sheet scrollable">
+  <ol class="tt-steps">
+    {{#each steps}}
+    <li {{#if current}}aria-current="step"{{/if}}>{{localize (concat "TROUBLESHOOTERS.Experience.Step." id)}}</li>
+    {{/each}}
+  </ol>
+  <p class="tt-hint">{{localize hint}}</p>
+
+  {{#if rewards}}
+  <div class="tt-row">
+    <select name="reward" aria-label="{{localize 'TROUBLESHOOTERS.Experience.RewardFor'}}">
+      {{#each rewards}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+    <button type="submit" class="tt-inline"><i class="fa-solid fa-dice-d10" inert></i> {{localize "TROUBLESHOOTERS.Experience.UseReward"}}</button>
+  </div>
+  {{/if}}
+
+  {{#if results}}
+  <section class="tt-section">
+    <h3>{{localize "TROUBLESHOOTERS.Experience.Results"}}</h3>
+    <ol class="tt-results">
+      {{#each results}}<li>{{this}}</li>{{/each}}
+    </ol>
+  </section>
+  {{/if}}
+
+  {{#if ticked}}
+  <ul class="tt-rows">
+    {{#each ticked}}
+    <li class="tt-row">
+      <label class="tt-kit-name" for="{{@root.rootId}}-{{id}}">{{localize "TROUBLESHOOTERS.Experience.SkillValue" skill=label value=value}}</label>
+      <select id="{{@root.rootId}}-{{id}}" name="{{name}}">
+        {{#each uses}}
+        <option value="{{id}}" {{#if selected}}selected{{/if}} {{disabled locked}}>{{label}}</option>
+        {{/each}}
+      </select>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+
+  {{#if free}}
+  <ul class="tt-skills">
+    {{#each free}}
+    <li class="tt-skill">
+      <label for="{{@root.rootId}}-{{id}}">{{label}}</label>
+      <input type="checkbox" id="{{@root.rootId}}-{{id}}" name="free.{{id}}" {{checked picked}} {{disabled used}}>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</div>
