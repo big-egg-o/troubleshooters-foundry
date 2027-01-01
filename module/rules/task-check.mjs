@@ -61,20 +61,21 @@ export function flipRoll(roll) {
 }
 
 /**
- * Whether a Flip can be offered: once, and only the Director can turn a success into a failure (Unlucky, p. 77).
- * An initiative check is flipped for its number, so anyone else needs a Flip that raises it (p. 90).
+ * Whether a Flip can be offered: once, and only if it helps. It has to turn a failure into a success or raise a
+ * success, which can win an opposed check (p. 82). For an initiative check it has to raise Initiative (p. 90).
+ * Only the Director can turn a success into a failure (Unlucky, p. 77).
  * @param {{roll: number, skill: number, pips?: number, flipped?: number|null, bind?: boolean, initiative?: object}} check
  * @param {boolean} [director=false]  Whether the Director flips it.
  * @returns {boolean}
  */
 export function canFlip(check, director = false) {
   if ( check.flipped || check.bind ) return false;
-  const roll = flipRoll(check.roll);
-  if ( roll === check.roll ) return false;
-  const loses = evaluateTaskCheck(check).success && !evaluateTaskCheck({ ...check, roll }).success;
-  if ( director && loses ) return true;
-  if ( check.initiative ) return initiativeFromCheck({ ...check, roll }) > initiativeFromCheck(check);
-  return director || !loses;
+  const flipped = { ...check, roll: flipRoll(check.roll) };
+  const { success } = evaluateTaskCheck(check);
+  const flipSuccess = evaluateTaskCheck(flipped).success;
+  if ( director && success && !flipSuccess ) return true;
+  if ( check.initiative ) return initiativeFromCheck(flipped) > initiativeFromCheck(check);
+  return flipSuccess && (!success || (flipped.roll > check.roll));
 }
 
 /**

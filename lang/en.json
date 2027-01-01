@@ -221,6 +221,7 @@
       "FlippedRoll": "Rolled {roll}, flipped to {flipped}",
       "Success": "Success",
       "Failure": "Failure",
+      "HigherSuccess": "Higher success, only matters in an opposed check",
       "Karma": {
         "good": "Good Karma: something good happens.",
         "bad": "Bad Karma: something bad happens."
