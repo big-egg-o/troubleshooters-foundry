@@ -13,8 +13,8 @@
   "TROUBLESHOOTERS": {
     "Settings": {
       "SmartButtons": {
-        "Name": "Smart Ability buttons",
-        "Hint": "Players click an Ability on the sheet or the macro bar to put its button on their last check. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has."
+        "Name": "Smart buttons",
+        "Hint": "Check cards only offer what fits. Players click an Ability on the sheet or the macro bar to put its button on their last check, and an attack that misses offers no defence. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has, and to offer a defence against every attack."
       }
     },
     "Sheet": {
@@ -371,14 +371,12 @@
       "ApplyDamage": "Apply damage",
       "NoTargets": "Target or select the tokens first.",
       "NotOwner": "You can't change {name}, so it was skipped.",
-      "Preview": "Vitality {before} → {value}/{max}",
       "Instead": "{condition} · Vitality stays at {before}/{max}",
       "Changed": "The roll or a target changed. Review the damage again.",
       "CannotRecover": "{name} is Out Cold and cannot recover Vitality.",
       "Protection": "Protection (dP)",
       "Net": "{damage} damage − {soak} soaked = {loss} remaining",
-      "TakeAs": "Take the hit as",
-      "TakeLoss": "Vitality loss",
+      "TakeLoss": "Vitality loss · {before} → {value}/{max}",
       "TookCondition": "{name} takes {damage} damage, soaks {soak} and takes the {condition} Condition instead of losing {loss} Vitality.",
       "Lost": "{name} takes {damage} damage, soaks {soak} and loses {loss} Vitality: now {value}/{max}.",
       "OutCold": "{name} is Out Cold.",
@@ -401,6 +399,7 @@
       "deaf": "Deaf",
       "exhausted": "Exhausted",
       "frightened": "Frightened",
+      "inCover": "In Cover",
       "intoxicated": "Intoxicated",
       "mortalPeril": "Mortal Peril",
       "onFire": "On Fire",

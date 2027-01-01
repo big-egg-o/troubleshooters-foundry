@@ -1,5 +1,5 @@
 /**
- * The book's Conditions as Foundry token status effects (p. 100–101), replacing the core list.
+ * The book's Conditions (p. 100–101) and In Cover as Foundry token status effects, replacing the core list.
  * Foundry's Dead marker is kept for the combat tracker's defeated state.
  * @module conditions
  */
@@ -7,7 +7,7 @@
 import { CONDITION_IDS, CONDITION_STACK_MAX, STACKING_CONDITION_IDS } from "./rules/lists.mjs";
 
 const ICONS = {
-  blinded: "blind", deaf: "deaf", exhausted: "sleep", frightened: "terror", intoxicated: "tankard",
+  blinded: "blind", deaf: "deaf", exhausted: "sleep", frightened: "terror", inCover: "shield", intoxicated: "tankard",
   mortalPeril: "bones", onFire: "fire", outCold: "unconscious", overburdened: "item-bag", paralysed: "paralysis",
   prone: "falling", restrained: "net", stunned: "daze", surprised: "lightning", terrified: "hazard", wounded: "blood"
 };

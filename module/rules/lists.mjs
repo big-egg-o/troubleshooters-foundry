@@ -35,9 +35,9 @@ export const GEAR_KIT_SLOTS = 5;
 /** Kinds of Director character, from their adversary tags (p. 206). Blank means unimportant. */
 export const DIRECTOR_KIND_IDS = Object.freeze(["mook", "underling", "lieutenant", "boss"]);
 
-/** The Conditions (p. 100–101). */
+/** The Conditions (p. 100–101), and In Cover (p. 92), which is only a marker. */
 export const CONDITION_IDS = Object.freeze([
-  "blinded", "deaf", "exhausted", "frightened", "intoxicated", "mortalPeril", "onFire", "outCold",
+  "blinded", "deaf", "exhausted", "frightened", "inCover", "intoxicated", "mortalPeril", "onFire", "outCold",
   "overburdened", "paralysed", "prone", "restrained", "stunned", "surprised", "terrified", "wounded"
 ]);
 

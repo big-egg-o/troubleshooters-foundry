@@ -35,6 +35,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   when the sheet says so. **Good night's sleep** removes one of each and restores Vitality. Removing
   an Exhausted any other way only raises Max Vitality.
   Both sheets list the other active Conditions; click one to remove it.
+* **In Cover** is a marker among the token's Conditions. It changes no numbers: use it to remember who can defend with
+  Agility against ranged attacks from another zone.
 * **Director Characters** open on Skills & Attacks, with their tags at the top. When someone attacks them, only the
   Director sees these tags on the attack card. Click the die beside an attack to make
   the check, or the burst icon to roll damage directly. Leave Defence blank for a character
@@ -43,8 +45,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
 * **Combat** links the attack, defence and damage cards when you target one token before
   attacking. The defender can expand **Which skill applies?** before choosing a defence.
   On a hit, the damage button shows the dice after weapon bonuses when the amount is known.
-  The target's owner can review the Vitality change and any available Conditions before
-  choosing how to take the hit. If there is no choice, the result applies immediately.
+  The target's owner takes the hit with one button for Vitality loss and one for each available Condition.
+  If there is no choice, the result applies immediately.
   Pick the weapon in the dialog when a Cast Character attacks. The only slotted weapon set to that Combat Skill is
   already picked. Only slotted gear kits for that Combat Skill are listed, and only slotted ones give the Long Reach bonus to Initiative. Extra damage dice there adds dice
   from attack options and Abilities to the damage button.
@@ -67,8 +69,8 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   point at it. An Ability that helps someone else, such as Cheerful, asks whose check it is for, rolls that check
   again and takes the Story Points from the helper. On your own Abilities, tick what they do under "Used on a check".
   A check can be rerolled once, and the new roll can be flipped.
-* **Smart Ability buttons** can be turned off in the game settings. New check cards then show every Flip and reroll
-  option, whatever Abilities the character has.
+* **Smart buttons** can be turned off in the game settings. New check cards then show every Flip and reroll
+  option, whatever Abilities the character has, and an attack offers a defence even when it missed.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
   or spend to preview the new balance and post the reason to chat.
 * **Directors** can start a session or post a challenge outcome from the Actors sidebar.
