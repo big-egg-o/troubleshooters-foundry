@@ -438,6 +438,7 @@ export async function renderCard(check) {
   const { karma } = evaluateTaskCheck(check);
   const flipsTo = flipRoll(check.roll);
   const flipSuccess = evaluateTaskCheck({ ...check, roll: flipsTo }).success;
+  const flipResult = flipSuccess ? (success ? "HigherSuccess" : "Success") : "Failure";
   const initiativeText = roll => game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative: initiativeOf(check, roll) });
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
@@ -453,7 +454,7 @@ export async function renderCard(check) {
     // Story Points actually gained, which is less near the cap; cards rolled before this was kept show the usual gain.
     karmaPoints: check.karmaPoints ?? KARMA_GAIN,
     flipsTo,
-    flipResult: check.initiative ? initiativeText(flipsTo) : game.i18n.localize(flipSuccess ? "TROUBLESHOOTERS.Check.Success" : "TROUBLESHOOTERS.Check.Failure"),
+    flipResult: check.initiative ? initiativeText(flipsTo) : game.i18n.localize(`TROUBLESHOOTERS.Check.${flipResult}`),
     canFlip: canFlip(check),
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),

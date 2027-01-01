@@ -45,8 +45,9 @@ the document update. Refresh the form in that case so the field shows the saved 
   Chat reports the actual gain, including a zero gain at the cap.
 * A Flip that would turn a success into a failure is hidden from players. The Director sees it
   on the card of a Cast Character with the Unlucky Complication, and gives the 3 Story Points from
-  the sheet. A failure that would stay a
-  failure can still be flipped, because some tags look at the ones digit.
+  the sheet. A failure that would stay a failure and a success that would get lower have no Flip
+  either. It could still change whether a tag such as Reload applies, because those look at the ones
+  digit. That is rare, so the table does it by hand.
 * A reroll takes back the combat effects of the replaced roll's Bad Karma, but not its Story Point.
   Prone is only removed if this defence caused it. Initiative cards have no reroll, because the
   Director can roll it again in the tracker.

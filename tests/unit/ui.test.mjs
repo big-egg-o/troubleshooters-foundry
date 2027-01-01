@@ -462,10 +462,10 @@ describe("task checks and chat", () => {
     expect(actor.update.mock.calls).toEqual(left === null ? [] : [[{ "system.flips.value": left }]]);
   });
 
-  it.each([[75, 65, "Flip to 57 (Success)"], [75, 45, "Flip to 57 (Failure)"]])("says whether a Flip of %s against %s%% succeeds", async (total, skill, text) => {
+  it.each([[75, "Flip to 57 (Success)"], [46, "Flip to 64 (Higher success, only matters in an opposed check)"]])("says what a Flip of %s against 65%% gives", async (total, text) => {
     rollTotals(total);
     input.mockResolvedValueOnce({ difficulty: "0" });
-    await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill });
+    await rollTaskCheck({ type: "cast", statuses: new Set(), getFlag: vi.fn() }, { label: "Charm", skill: 65 });
     expect(create.mock.calls[0][0].content).toContain(text);
   });
 
