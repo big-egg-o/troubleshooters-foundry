@@ -38,6 +38,28 @@ class ActorSheet {
   }
 }
 
+class DocumentSheet {
+  constructor({ document }) {
+    this.document = document;
+    this.render = vi.fn();
+    this.close = vi.fn();
+  }
+
+  _prepareContext() {
+    return { rootId: "wizard" };
+  }
+
+  _onChangeForm() {}
+}
+
+/** The fields Foundry would submit: checkboxes as booleans, disabled ones left out. */
+class FormDataExtended {
+  constructor(form) {
+    this.object = Object.fromEntries([...form.elements].filter(field => field.name && !field.disabled)
+      .map(field => [field.name, field.type === "checkbox" ? field.checked : field.value]));
+  }
+}
+
 const input = vi.fn();
 const confirm = vi.fn();
 const create = vi.fn();
@@ -51,7 +73,7 @@ const messages = {
 };
 const user = { isGM: false };
 const settings = {};
-vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } });
+vi.stubGlobal("CONST", { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2, OWNER: 3 } });
 vi.stubGlobal("game", { user, messages, settings: { get: (_scope, key) => settings[key] },
   i18n: { lang: "en", localize, format, getListFormatter: () => new Intl.ListFormat("en") } });
 vi.stubGlobal("fromUuidSync", () => null);
@@ -70,7 +92,8 @@ vi.stubGlobal("foundry", {
     }
   },
   applications: {
-    api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm } },
+    api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm }, DocumentSheetV2: DocumentSheet },
+    ux: { FormDataExtended },
     sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },
     fields: {},
     handlebars: { renderTemplate: (path, data) => hbs.compile(template(path))(data) }
@@ -94,6 +117,14 @@ function rollTotals(...totals) {
   vi.stubGlobal("Roll", class { async evaluate() { return { total: totals.shift() }; } });
 }
 
+/** Renders the main part of the experience window into its form. */
+async function renderWizard(wizard) {
+  const form = wizard.form = document.createElement("form");
+  const context = await wizard._prepareContext();
+  form.innerHTML = hbs.compile(template(wizard.constructor.PARTS.main.template))(context);
+  return { form, context };
+}
+
 /** Renders a character sheet's template into a form. */
 async function renderSheet(sheet) {
   const { template: path, templates } = sheet.constructor.PARTS.sheet;
@@ -103,4 +134,4 @@ async function renderSheet(sheet) {
   return form;
 }
 
-export { confirm, create, input, localize, messages, renderSheet, rollTotals, settings, user };
+export { confirm, create, input, localize, messages, renderSheet, renderWizard, rollTotals, settings, user };

@@ -36,9 +36,10 @@ the document update. Refresh the form in that case so the field shows the saved 
 
 ## Rolls and chat
 
-* An experience check defaults to spending a tick when any skills are marked. Switching
-  to a free check reveals every skill and preserves all ticks. The dialog checks the
-  current mark again before rolling in case someone changed it while the window was open.
+* The After the session window keeps its step and results in the character's `experience` flag. A free
+  improvement tick therefore stays used when the window is closed. Finish clears the flag, and so does the
+  next rolled Skill, because play has gone on. A Skill ticked during a later step leads back to the first.
+  Rewards have no limit per Skill and are a step of their own.
 * The roll preview and the submitted check use the same pip calculation. The Story Point
   dialog shows the balance after the cap and lets players correct an unaffordable cost.
   Chat reports the actual gain, including a zero gain at the cap.
@@ -109,7 +110,8 @@ Use a development world for the checks that need Foundry itself. Link the checko
 | Resize a gear editor to 320 pixels and select Long Reach | All six options remain visible. Reopening the item preserves the selection. |
 | Set damage to 12, enter 15 and leave the field | Both the editor and gear row show 12. |
 | Roll an attack with a tagged kit, then roll its damage directly | Both cards show the selected tags. Only the attack outcome can grant conditional bonus dice. |
-| Mark one skill and roll a free check for it, then spend the tick | The free check keeps the mark. Spending it clears the mark and leaves only free checks available. |
+| Use a free improvement tick, close the window and open it again | The step is the same and the Skill stays locked. A tick added on the sheet leads back to the first step. |
+| Roll a Skill, cancel another roll and roll Initiative | The rolled Skill and Alertness are ticked. The cancelled one is not. |
 | Combine Hard difficulty with +5 gear pips and no other modifiers | The preview and roll show +3 net pips. |
 | Add 9 Story Points at 11, then try spending 6 at 1 | The first gain stops at 12 and reports 1. The second action waits for a correction. |
 | Cancel deletion of a Director attack | The row, damage and weapon tags remain unchanged. |

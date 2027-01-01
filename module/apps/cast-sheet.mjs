@@ -9,7 +9,7 @@ import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
 import { rollTaskCheck } from "../dice/task-check.mjs";
-import { rollExperienceCheck } from "../dice/experience.mjs";
+import ExperienceWizard from "./experience-wizard.mjs";
 import { changeStoryPoints } from "../rules/story-points.mjs";
 import { changeStoryPointsFor } from "../story-points.mjs";
 import { conditionCount, sleepWell, stepCondition } from "../conditions.mjs";
@@ -27,7 +27,7 @@ export default class CastSheet extends CharacterSheet {
       rollSkill: CastSheet.#onRollSkill,
       stepStoryPoints: CastSheet.#onStepStoryPoints, storyPointReason: CastSheet.#onStoryPointReason,
       stepCondition: CastSheet.#onStepCondition, sleepWell: CastSheet.#onSleepWell,
-      rollExperience: CastSheet.#onRollExperience,
+      openExperience: CastSheet.#onOpenExperience,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
       slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
     }
@@ -128,8 +128,8 @@ export default class CastSheet extends CharacterSheet {
   }
 
   /** @this {CastSheet} */
-  static #onRollExperience() {
-    return rollExperienceCheck(this.document);
+  static #onOpenExperience() {
+    return ExperienceWizard.open(this.document);
   }
 
   /**

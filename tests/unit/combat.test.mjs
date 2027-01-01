@@ -38,10 +38,18 @@ it("adds Long Reach for a slotted gear kit only", async () => {
   total = 32;
   const system = { slotted: true, weaponTags: new Set(["longReach"]) };
   const actor = { type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [{ system }] },
-    system: { skills: { alertness: { value: 65 } } } };
+    system: { skills: { alertness: { tick: true, value: 65 } } } };
   expect(await initiativeOf(actor)).toBe(7);
   system.slotted = false;
   expect(await initiativeOf(actor)).toBe(5);
+});
+
+it("ticks Alertness when a Cast Character rolls Initiative", async () => {
+  total = 32;
+  const actor = { type: "cast", statuses: new Set(), getFlag: vi.fn(), itemTypes: { gearKit: [] }, update: vi.fn(),
+    system: { skills: { alertness: { tick: false, value: 65 } } } };
+  await initiativeOf(actor);
+  expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.skills.alertness.tick": true });
 });
 
 it("ends Surprised with the character's own turn, but not when that turn is skipped", async () => {
@@ -185,7 +193,7 @@ describe("flipping Initiative", () => {
 
   beforeEach(() => {
     actor = { type: "cast", isOwner: true, statuses: new Set(), getFlag: vi.fn(), update: vi.fn(), itemTypes: { gearKit: [], complication: [] },
-      system: { storyPoints: 4, skills: { alertness: { value: 45 } } } };
+      system: { storyPoints: 4, skills: { alertness: { tick: true, value: 45 } } } };
     combatant = { id: "one", isOwner: true, name: "Lee", actor, players: [], update: vi.fn() };
     combat = Object.assign(new TroubleshootersCombat(), { id: "fight", round: 0, combatant: null, combatants: new Map([["one", combatant]]),
       updateEmbeddedDocuments: vi.fn(async (_type, [{ initiative }]) => { combatant.initiative = initiative; }) });

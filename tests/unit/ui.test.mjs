@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /* global ChatMessage, document, game */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { confirm, create, input, localize, renderSheet, rollTotals, settings, user } from "../helpers/foundry.mjs";
+import { confirm, create, input, localize, renderSheet, renderWizard, rollTotals, settings, user } from "../helpers/foundry.mjs";
 import { onCardAction } from "../../module/chat.mjs";
 import { SKILL_IDS } from "../../module/rules/lists.mjs";
 
@@ -9,7 +9,7 @@ const { default: CastSheet } = await import("../../module/apps/cast-sheet.mjs");
 const { default: ItemSheet } = await import("../../module/apps/item-sheet.mjs");
 const { default: DirectorSheet } = await import("../../module/apps/director-character-sheet.mjs");
 const { onRenderActorDirectory } = await import("../../module/apps/actor-directory.mjs");
-const { rollExperienceCheck } = await import("../../module/dice/experience.mjs");
+const { default: ExperienceWizard } = await import("../../module/apps/experience-wizard.mjs");
 const { changeStoryPointsFor } = await import("../../module/story-points.mjs");
 const { onRenderChatMessage, renderCard, rollTaskCheck } = await import("../../module/dice/task-check.mjs");
 
@@ -167,83 +167,121 @@ describe("Story Points", () => {
   });
 });
 
-describe("experience checks", () => {
-  function character(tick) {
-    const skills = Object.fromEntries(SKILL_IDS.map(id => [id, { tick: id === tick, value: 15 }]));
-    return { name: "Sam", system: { skills }, update: vi.fn() };
+describe("experience wizard", () => {
+  /** A character that applies its updates, as Foundry would. */
+  function character(ticks = [], abilities = []) {
+    const skills = Object.fromEntries(SKILL_IDS.map(id => [id, { tick: ticks.includes(id), value: 15 }]));
+    const ability = abilities.map(([id, learningSkills, ticks = 0]) => ({ id, name: id,
+      system: { learned: false, cost: 5, ticks, learningSkills: new Set(learningSkills) } }));
+    const actor = { name: "Sam", system: { skills }, itemTypes: { ability }, experience: null, getFlag: () => actor.experience };
+    actor.update = vi.fn(async changes => {
+      for ( const [path, value] of Object.entries(changes) ) {
+        const [, , id, field] = path.split(".");
+        if ( path.startsWith("flags.") ) actor.experience = value;
+        else skills[id][field] = value;
+      }
+    });
+    actor.setFlag = vi.fn(async (_scope, _key, value) => { actor.experience = value; });
+    actor.updateEmbeddedDocuments = vi.fn();
+    return actor;
   }
 
-  function show({ content, render }) {
-    const element = document.createElement("form");
-    element.innerHTML = content;
-    render(null, { element });
-    const skill = element.querySelector('[name="skill"]');
-    const source = element.querySelector('[name="source"]');
-    const choose = value => {
-      source.value = value;
-      source.dispatchEvent(new Event("change"));
-    };
-    return { source, skill, choose, preview: element.querySelector("output") };
-  }
+  const { actions, form: { handler } } = ExperienceWizard.DEFAULT_OPTIONS;
+  const submit = (wizard, object) => handler.call(wizard, null, null, { object });
+  const step = (wizard, action) => actions[action].call(wizard, null, { dataset: { action } });
+  const current = ({ steps }) => steps.find(({ current }) => current).id;
 
-  it("only offers free checks with no ticks and leaves a cancelled check alone", async () => {
+  it("rolls all ticked skills together, clears their ticks and then offers the free ticks", async () => {
+    const actor = character(["agility", "vehicles"]);
+    const wizard = new ExperienceWizard({ document: actor });
+    const { form } = await renderWizard(wizard);
+    expect([...form.querySelectorAll("select")].map(select => select.name)).toEqual(["use.agility", "use.vehicles"]);
+    rollTotals(10, 73, 4);
+    await submit(wizard, { "use.agility": "check", "use.vehicles": "check" });
+    expect(actor.system.skills.agility).toEqual({ tick: false, value: 15 });
+    expect(actor.system.skills.vehicles).toEqual({ tick: false, value: 19 });
+    expect(create).toHaveBeenCalledOnce();
+    expect(create.mock.calls[0][0].rolls).toHaveLength(3);
+    expect((await renderWizard(wizard)).context.buttons.map(({ action }) => action)).toEqual(["nextStep"]);
+    await step(wizard, "nextStep");
+    expect(current((await renderWizard(wizard)).context)).toBe("free");
+  });
+
+  it("gives each skill one free tick, also after the window was closed, and rewards without a limit", async () => {
     const actor = character();
-    input.mockImplementationOnce(dialog => {
-      const { source, skill, preview } = show(dialog);
-      expect(source.options).toHaveLength(1);
-      expect(source.value).toBe("free");
-      expect(skill.options).toHaveLength(SKILL_IDS.length);
-      expect(preview.textContent).toBe(localize("TROUBLESHOOTERS.Experience.FreeHint"));
-      return null;
-    });
-    await rollExperienceCheck(actor);
+    actor.experience = { source: "free", results: [{ source: "tick", type: "check", target: "agility", old: 15, roll: 1, value: 15 }] };
+    const wizard = new ExperienceWizard({ document: actor });
+    rollTotals(20, 3, 20, 1);
+    await submit(wizard, { "free.agility": true, "free.charm": false });
+    await submit(wizard, { "free.agility": true });
+    expect(actor.system.skills.agility.value).toBe(18);
+    expect(create).toHaveBeenCalledOnce();
+    const reopened = new ExperienceWizard({ document: actor });
+    const { form } = await renderWizard(reopened);
+    expect([...form.querySelectorAll("input:disabled")].map(field => field.name)).toEqual(["free.agility"]);
+    await step(reopened, "nextStep");
+    await submit(reopened, { reward: "agility" });
+    expect(actor.system.skills.agility.value).toBe(19);
+    await actions.finish.call(reopened);
+    expect(actor.experience).toBeNull();
+  });
+
+  it("offers an Ability to its learning skills and only one of them can use it", async () => {
+    const actor = character(["melee", "status", "languages"], [["judo", ["melee", "status"]], ["other", ["charm"]]]);
+    const wizard = new ExperienceWizard({ document: actor });
+    const { form } = await renderWizard(wizard);
+    const options = name => [...wizard.form.querySelector(`[name="use.${name}"]`).options];
+    expect(options("melee").map(({ value }) => value)).toEqual(["check", "judo", "drop"]);
+    expect(options("languages").map(({ value }) => value)).toEqual(["check", "language", "drop"]);
+    form.querySelector('[name="use.melee"]').value = "judo";
+    wizard._onChangeForm();
+    await renderWizard(wizard);
+    expect(options("melee").find(({ value }) => value === "judo").selected).toBe(true);
+    expect(options("status").find(({ value }) => value === "judo").disabled).toBe(true);
+    await submit(wizard, { "use.melee": "judo", "use.status": "judo", "use.languages": "drop" });
+    expect(actor.updateEmbeddedDocuments).toHaveBeenCalledExactlyOnceWith("Item", [{ _id: "judo", "system.ticks": 1 }]);
+    expect(actor.system.skills.melee).toEqual({ tick: false, value: 15 });
+    expect(actor.system.skills.status.tick).toBe(true);
+    expect(actor.system.skills.languages).toEqual({ tick: false, value: 15 });
+  });
+
+  it("goes back to the ticked skills when one is ticked later and keeps the free picks locked", async () => {
+    const actor = character();
+    actor.experience = { source: "reward", results: [{ source: "free", type: "check", target: "charm", old: 15, roll: 1, value: 15 }] };
+    const wizard = new ExperienceWizard({ document: actor });
+    actor.system.skills.search.tick = true;
+    expect(current((await renderWizard(wizard)).context)).toBe("tick");
+    await submit(wizard, { "use.search": "drop" });
+    await step(wizard, "nextStep");
+    const { context } = await renderWizard(wizard);
+    expect(context.free.filter(({ used }) => used).map(({ id }) => id)).toEqual(["charm"]);
+  });
+});
+
+describe("experience ticks", () => {
+  function character(tick = false) {
+    return { type: "cast", statuses: new Set(), itemTypes: { gearKit: [] }, update: vi.fn(), getFlag: vi.fn(),
+      system: { storyPoints: 4, skills: { search: { tick, value: 45 } } } };
+  }
+
+  it("ticks a rolled skill, but not one whose roll was cancelled", async () => {
+    const actor = character();
+    input.mockResolvedValueOnce(null);
+    await rollTaskCheck(actor, { label: "Search", skill: 45, skillId: "search" });
     expect(actor.update).not.toHaveBeenCalled();
-    expect(create).not.toHaveBeenCalled();
+    rollTotals(73);
+    input.mockResolvedValueOnce({});
+    await rollTaskCheck(actor, { label: "Search", skill: 45, skillId: "search" });
+    expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.skills.search.tick": true });
   });
 
-  it("returns to the marked skill after a free choice and consumes the tick even without a rise", async () => {
-    const actor = character("vehicles");
-    rollTotals(10);
-    input.mockImplementationOnce(dialog => {
-      const { source, skill, choose, preview } = show(dialog);
-      expect(skill.value).toBe("vehicles");
-      expect([...skill.options].filter(o => !o.disabled)).toHaveLength(1);
-      choose("free");
-      expect([...skill.options].every(o => !o.disabled && !o.hidden)).toBe(true);
-      skill.value = "agility";
-      choose("tick");
-      expect(skill.value).toBe("vehicles");
-      expect(preview.textContent).toBe(localize("TROUBLESHOOTERS.Experience.SpendHint"));
-      return { skill: skill.value, source: source.value };
-    });
-    await rollExperienceCheck(actor);
-    expect(actor.update).toHaveBeenCalledWith({ "system.skills.vehicles.value": 15, "system.skills.vehicles.tick": false });
-    expect(create.mock.calls[0][0].rolls).toHaveLength(1);
-  });
-
-  it("uses the current value for a free check and leaves a marked skill ticked", async () => {
-    const actor = character("agility");
-    rollTotals(25, 4);
-    input.mockImplementationOnce(() => {
-      actor.system.skills = { agility: { tick: true, value: 25 } };
-      return { skill: "agility", source: "free" };
-    });
-    await rollExperienceCheck(actor);
-    expect(actor.update).toHaveBeenCalledWith({ "system.skills.agility.value": 29 });
-  });
-
-  it("stops if another editor cleared the tick while the dialog was open", async () => {
-    const actor = character("vehicles");
-    const warn = vi.fn();
-    vi.stubGlobal("ui", { notifications: { warn } });
-    input.mockImplementationOnce(() => {
-      actor.system.skills = { vehicles: { value: 15, tick: false } };
-      return { skill: "vehicles", source: "tick" };
-    });
-    await rollExperienceCheck(actor);
-    expect(warn).toHaveBeenCalledOnce();
-    expect(actor.update).not.toHaveBeenCalled();
-    expect(create).not.toHaveBeenCalled();
+  it("clears an unfinished post-session phase when play goes on", async () => {
+    const actor = character(true);
+    actor.getFlag.mockImplementation((_scope, key) => key === "experience" ? { source: "reward", results: [] } : undefined);
+    rollTotals(73);
+    input.mockResolvedValueOnce({});
+    await rollTaskCheck(actor, { label: "Search", skill: 45, skillId: "search" });
+    expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "flags.troubleshooters.experience": null });
   });
 });
 
@@ -481,9 +519,9 @@ describe("task checks and chat", () => {
       expect(update.content).not.toContain("rerollTaskCheck");
     });
 
-    it("rolls Willpower at +2 pips plus the Condition pips for Focused", async () => {
+    it("rolls and ticks Willpower at +2 pips plus the Condition pips for Focused", async () => {
       const update = await reroll({ label: "Charm", skill: 45, pips: -5, conditionPips: -2, roll: 97, flipped: null, storyPoints: true }, "focused", 53);
-      expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 3 });
+      expect(actor.update.mock.calls).toEqual([[{ "system.storyPoints": 3 }], [{ "system.skills.willpower.tick": true }]]);
       expect(update["flags.troubleshooters.check"]).toMatchObject({ label: "Willpower", skill: 55, pips: 0 });
     });
 

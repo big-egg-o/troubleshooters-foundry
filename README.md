@@ -15,13 +15,15 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
 
 ## At the table
 
-* **Cast Characters** open on Skills. Click a skill name to roll, edit the number to change it,
-  or tick the box to mark experience. The number beside Experience check counts marked skills.
+* **Cast Characters** open on Skills. Click a skill name to roll, or edit the number to change it. Rolling a
+  Skill ticks it for experience, also for Initiative and defences. Click the box to remove a tick or to add one for a
+  Skill used without a roll.
   Gear & Traits holds gear kits, abilities and complications. Details & Notes holds plot hooks,
   languages and notes.
-* **Experience checks** list marked skills when spending a tick. Choose Free improvement
-  or reward to roll for any skill and keep existing ticks. With no marks, only the free
-  option is available.
+* **After the session** on the Skills page leads through experience in three steps; its number counts the ticked Skills.
+  First use the ticks for Experience checks or an Ability being learned. Then pick the free improvement ticks, one per
+  Skill or Ability. Last come the rewards the Director names. Closing the window keeps your place until you press
+  Finish or roll the next Skill. Note ticks for a language by hand.
 * **Gear & Traits** shows selected weapon tags and the skills used to learn each unfinished
   Ability. Check the weapon tags that should apply automatically. Non-lethal, Paralytic and Snaring
   change the choices for taking a hit. Gear kits, Abilities and

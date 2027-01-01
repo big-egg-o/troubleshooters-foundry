@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONDITION_IDS, DIRECTOR_KIND_IDS, PLOT_HOOK_IDS, SKILL_IDS } from "../../module/rules/lists.mjs";
 import { ATTACK } from "../../module/rules/task-check.mjs";
 import { WEAPON_TAG_IDS } from "../../module/rules/weapon-tags.mjs";
+import { EXPERIENCE_SOURCES } from "../../module/rules/experience.mjs";
 import { POOL_KINDS } from "../../module/rules/dice-pools.mjs";
 
 /** Retain interpolation fields as well as key paths when comparing languages. */
@@ -41,7 +42,8 @@ describe("language files", () => {
     const groups = {
       Skill: SKILL_IDS, PlotHook: PLOT_HOOK_IDS, Condition: CONDITION_IDS, "Director.Kind": DIRECTOR_KIND_IDS,
       "Vitality.ApplyTo": ["damage", "recovery"], "Attack.Outcome": Object.values(ATTACK),
-      WeaponTag: WEAPON_TAG_IDS, CastOnly: ["gearKit", "ability", "complication"], Pool: POOL_KINDS, "Pool.Title": POOL_KINDS, "Pool.Flavor": POOL_KINDS
+      WeaponTag: WEAPON_TAG_IDS, CastOnly: ["gearKit", "ability", "complication"], Pool: POOL_KINDS, "Pool.Title": POOL_KINDS, "Pool.Flavor": POOL_KINDS,
+      "Experience.Step": EXPERIENCE_SOURCES, "Experience.Hint": EXPERIENCE_SOURCES
     };
     for ( const [group, ids] of Object.entries(groups) ) {
       for ( const id of ids ) expect(english).toHaveProperty([`TROUBLESHOOTERS.${group}.${id}`]);

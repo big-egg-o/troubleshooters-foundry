@@ -65,7 +65,7 @@
       "MaxVitality": "Max Vitality",
       "StoryPoints": "Story Points",
       "Skills": "Skills",
-      "TickHint": "Tick a Skill when it is used in a meaningful way.",
+      "TickHint": "Rolling a Skill ticks it. Untick it if the use didn’t matter.",
       "Tick": "Experience tick for {skill}",
       "PlotHooks": "Plot Hooks",
       "PlotHook": "Plot Hook {number}",
@@ -420,17 +420,44 @@
       "SessionStarted": "New session: every Cast Character starts with {points} Story Points."
     },
     "Experience": {
-      "Button": "Experience check ({ticks})",
-      "Title": "Experience check: {name}",
-      "Skill": "Skill",
-      "Source": "Check type",
-      "UseTick": "Spend an experience tick",
-      "Free": "Free improvement or reward",
-      "SpendHint": "Only marked skills are listed. Rolling clears the selected skill’s tick.",
-      "FreeHint": "Choose any skill. This check keeps all experience ticks.",
-      "MissingTick": "That skill no longer has a tick. Open the experience check again.",
-      "Rises": "Experience check for {skill} {old}%: rolled {roll}. {skill} rises by {increase} to {value}%.",
-      "Stays": "Experience check for {skill} {old}%: rolled {roll}. {skill} stays at {old}%."
+      "Button": "After the session ({ticks})",
+      "Title": "After the session: {name}",
+      "Step": {
+        "tick": "Ticked Skills",
+        "free": "Free improvement ticks",
+        "reward": "Rewards"
+      },
+      "Hint": {
+        "tick": "Choose what each tick is for. If the Director refuses one, remove it.",
+        "noTicks": "There are no ticks to use. If a Skill is missing, tick it on the character sheet now.",
+        "free": "Pick as many as the Director gives you. Each Skill or Ability gets one. For a language, note the tick by hand. An Ability you want to learn has to be on the sheet first.",
+        "reward": "The Director names a Skill for each goal you reached. The same Skill can come up again."
+      },
+      "Use": {
+        "check": "Experience check",
+        "language": "Learn a language (note the tick by hand)",
+        "drop": "Remove the tick without a check"
+      },
+      "Ability": "Learn {name} ({ticks}/{cost})",
+      "SkillValue": "{skill} {value}%",
+      "RewardFor": "What the reward is for",
+      "UseTicks": "Use ticks ({count})",
+      "UseReward": "Use reward",
+      "Next": {
+        "tick": "Next: free improvement ticks",
+        "free": "Next: rewards"
+      },
+      "Back": "Back",
+      "Finish": "Finish",
+      "Results": "Results",
+      "Result": {
+        "rises": "{skill} {old}%: rolled {roll}. It rises by {increase} to {value}%.",
+        "stays": "{skill} {old}%: rolled {roll}. It stays at {old}%.",
+        "ability": "{name}: {ticks} of {cost} ticks.",
+        "abilityDone": "{name}: {ticks} of {cost} ticks. Mark it as learned on its sheet.",
+        "language": "{skill}: the tick goes to a language. Note it under Languages spoken.",
+        "drop": "{skill}: tick removed without a check."
+      }
     },
     "Challenge": {
       "Button": "Challenge outcome",
