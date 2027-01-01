@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /* global document */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { create, input, localize, messages, user } from "../helpers/foundry.mjs";
+import { create, input, localize, messages, settings, user, wait } from "../helpers/foundry.mjs";
 import { rollTaskCheck } from "../../module/dice/task-check.mjs";
 import { onRenderPoolMessage } from "../../module/dice/vitality.mjs";
 import { onChangeActiveEffect, onChangeChatMessage, onRenderAttackMessage } from "../../module/dice/attack.mjs";
@@ -37,13 +37,6 @@ function render(message) {
   return html;
 }
 
-function show({ content, render }) {
-  const element = document.createElement("form");
-  element.innerHTML = content;
-  render(null, { element });
-  return element;
-}
-
 async function apply(message) {
   const button = render(message).querySelector("button:last-child");
   expect(button.disabled).toBe(false);
@@ -63,16 +56,12 @@ describe("damage decisions", () => {
   it.each([["outCold", "Out Cold"], ["dead", "dies"]])("previews and applies %s when Vitality reaches zero", async (status, text) => {
     if ( status === "dead" ) defender.statuses.add("mortalPeril");
     const damage = card("damage", { pool: { kind: "damage", points: 6, target } });
-    input.mockImplementationOnce(dialog => {
-      const form = show(dialog);
-      const output = form.querySelector("output");
-      expect(output.textContent).toContain("3 → 0/5");
-      expect(output.textContent).toContain(text);
-      expect(output.classList.contains("tt-warning")).toBe(true);
-      expect(form.querySelector('option[value="mortalPeril"]') === null).toBe(status === "dead");
-      return Object.fromEntries(new FormData(form));
-    });
+    wait.mockResolvedValueOnce("loss");
     await apply(damage);
+    const { buttons } = wait.mock.calls[0][0];
+    expect(buttons[0].label).toContain("3 → 0/5");
+    expect(buttons[0].label).toContain(text);
+    expect(buttons.map(({ action }) => action)).toEqual(status === "dead" ? ["loss", "wounded"] : ["loss", "wounded", "mortalPeril"]);
     expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 0 });
     expect(defender.toggleStatusEffect).toHaveBeenCalledWith(status, { active: true });
     expect(damage.setFlag).toHaveBeenCalledWith("troubleshooters", "pool.applied", true);
@@ -81,51 +70,44 @@ describe("damage decisions", () => {
 
   it("offers and applies the Condition of a Paralytic weapon", async () => {
     const damage = card("damage", { pool: { kind: "damage", points: 1, target, tagIds: ["paralytic"] } });
-    input.mockImplementationOnce(dialog => {
-      expect(Array.from(show(dialog).querySelectorAll("option"), option => option.textContent)).toEqual(["Vitality loss", "Stunned", "Paralysed"]);
-      return { choice0: "stunned" };
-    });
+    wait.mockResolvedValueOnce("stunned");
     await apply(damage);
+    expect(wait.mock.calls[0][0].buttons.map(({ action }) => action)).toEqual(["loss", "stunned", "paralysed"]);
     expect(defender.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("stunned", { active: true });
     expect(create.mock.calls[0][0].content).toContain("takes the Stunned Condition");
   });
 
-  it("keeps decisions aligned with automatic rows and updates the condition preview", async () => {
+  it("asks only the targets with a choice, and changes nobody if one of them is dismissed", async () => {
     const mook = actor("Mook");
     mook.type = "directorCharacter";
     mook.system.kind = "mook";
-    user.targets = new Set([{ actor: mook }, { actor: defender }, { actor: defender }]);
+    const other = actor("Alex");
+    user.targets = new Set([{ actor: mook }, { actor: other }, { actor: defender }, { actor: defender }]);
     const damage = card("damage", { pool: { kind: "damage", points: 3 } });
-    input.mockImplementationOnce(dialog => {
-      const form = show(dialog);
-      const rows = form.querySelectorAll("fieldset");
-      expect(rows).toHaveLength(2);
-      expect(rows[0].querySelector("select")).toBeNull();
-      const choice = rows[1].querySelector("select");
-      choice.value = "wounded";
-      choice.dispatchEvent(new Event("change"));
-      const output = rows[1].querySelector("output");
-      expect(output.textContent).toContain("Wounded · Vitality stays at 3/5");
-      expect(output.classList.contains("tt-warning")).toBe(false);
-      return Object.fromEntries(new FormData(form));
-    });
+    wait.mockResolvedValueOnce("loss").mockResolvedValueOnce(null);
     await apply(damage);
-    expect(mook.update).toHaveBeenCalledWith({ "system.vitality.value": 0 });
+    for ( const { update } of [mook, other, defender] ) expect(update).not.toHaveBeenCalled();
+    wait.mockClear();
+    wait.mockResolvedValueOnce("loss").mockResolvedValueOnce("wounded");
+    await apply(damage);
+    expect(wait.mock.calls.map(([{ window }]) => window.title)).toEqual(["Apply damage to Alex", "Apply damage to Sam"]);
+    expect(wait.mock.calls[1][0].buttons[1].label).toBe("Wounded · Vitality stays at 3/5");
+    for ( const { update } of [mook, other] ) expect(update).toHaveBeenCalledWith({ "system.vitality.value": 0 });
     expect(defender.update).not.toHaveBeenCalled();
     expect(defender.toggleStatusEffect).toHaveBeenCalledExactlyOnceWith("wounded", { active: true });
   });
 
-  it.each(["condition", "vitality", "reroll", "permissions", "missing choice"])("rejects a stale group before the first write (%s)", async change => {
+  it.each(["condition", "vitality", "reroll", "permissions"])("rejects a stale group before the first write (%s)", async change => {
     const other = actor("Alex");
     user.targets = new Set([{ actor: other }, { actor: defender }]);
     const pool = { kind: "damage", points: 2 };
     const damage = card("damage", { pool });
-    input.mockImplementationOnce(() => {
+    wait.mockResolvedValueOnce("loss").mockImplementationOnce(() => {
       if ( change === "condition" ) defender.statuses.add("wounded");
       if ( change === "vitality" ) defender.system.vitality.value = 1;
       if ( change === "reroll" ) pool.rerolled = true;
       if ( change === "permissions" ) defender.isOwner = false;
-      return { choice0: "loss", choice1: change === "missing choice" ? undefined : "wounded" };
+      return "wounded";
     });
     await apply(damage);
     expect(warn).toHaveBeenCalledOnce();
@@ -140,7 +122,7 @@ describe("damage decisions", () => {
     const damage = card("damage", { pool: { kind: "damage", points: 2, target } });
     const post = vi.fn(({ flags }) => card("soak", flags.troubleshooters));
     vi.stubGlobal("Roll", class { evaluate() { return { total: 0, toMessage: post }; } });
-    input.mockResolvedValueOnce(null).mockResolvedValueOnce({ choice0: "loss" });
+    wait.mockResolvedValueOnce(null).mockResolvedValueOnce("loss");
     await apply(damage);
     expect(defender.update).not.toHaveBeenCalled();
     expect(damage.setFlag).not.toHaveBeenCalled();
@@ -171,7 +153,7 @@ describe("damage decisions", () => {
     vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: post }; } });
     await apply(damage);
     expect(post).toHaveBeenCalledOnce();
-    expect(input).not.toHaveBeenCalled();
+    expect(wait).not.toHaveBeenCalled();
     expect(create.mock.calls[0][0].content).toContain("loses 0 Vitality");
   });
 });
@@ -193,6 +175,18 @@ describe("linked combat messages", () => {
     expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 4dX against Sam");
     attack.extraDice = 2;
     expect(render(noDefence).querySelector("button").getAttribute("aria-label")).toBe("Roll damage · 6dX against Sam");
+  });
+
+  it("offers a defence against a miss only after a Flip makes it a hit, or without smart buttons", () => {
+    const check = { roll: 71, skill: 65, attack: { target: target.uuid, name: "Sam", defences: ["melee"] } };
+    const missed = card("attack", { check });
+    expect(render(missed).querySelector(".tt-defence")).toBeNull();
+    expect(render(missed).textContent).toContain("Lee misses Sam.");
+    settings.smartButtons = false;
+    expect(render(missed).querySelector(".tt-defence")).not.toBeNull();
+    settings.smartButtons = true;
+    check.flipped = 17;
+    expect(render(missed).querySelector(".tt-defence")).not.toBeNull();
   });
 
   it("shows a Director Character's tags to the Director only", () => {
@@ -224,7 +218,7 @@ describe("linked combat messages", () => {
     const damage = card("damage", { pool: { kind: "damage", points: 2, target } });
     damage.isOwner = false;
     expect(render(defence).querySelector("button")).toBeNull();
-    input.mockResolvedValueOnce({ choice0: "loss" });
+    wait.mockResolvedValueOnce("loss");
     await apply(damage);
     expect(damage.setFlag).not.toHaveBeenCalled();
     const summary = card("summary", create.mock.calls[0][0].flags.troubleshooters);

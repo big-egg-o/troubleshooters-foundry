@@ -163,7 +163,8 @@ export function onChangeActiveEffect(effect) {
 }
 
 /**
- * The target line, a Director Character's tags for the Director, and either the Defend buttons or, for a target that can't defend, the outcome.
+ * The target line, a Director Character's tags for the Director, and either the Defend buttons or, for a target that
+ * can't defend or was missed, the outcome.
  * @param {ChatMessage} message
  * @param {object} check
  * @param {HTMLElement} card
@@ -178,7 +179,9 @@ function renderAttack(message, check, card, state) {
     tags.dataset.tooltip = "TROUBLESHOOTERS.Attack.TargetTagsHint";
     card.querySelector(".tt-check-title")?.nextElementSibling.after(tags);
   }
-  if ( !attack.defences.length ) return renderOutcome(message, null, card, state);
+  // A Flip or reroll that turns a miss into a hit renders the card again, with the Defend buttons.
+  const missed = !finalOutcome(check).success && !state.defended && game.settings.get(FLAGS, "smartButtons");
+  if ( !attack.defences.length || missed ) return renderOutcome(message, null, card, state);
   if ( !target?.isOwner || state.defended ) return;
   const group = element("fieldset", "", "tt-defence");
   group.append(element("legend", game.i18n.format("TROUBLESHOOTERS.Attack.DefenceFor", { name: attack.name })));

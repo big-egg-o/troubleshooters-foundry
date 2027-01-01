@@ -62,6 +62,7 @@ class FormDataExtended {
 }
 
 const input = vi.fn();
+const wait = vi.fn();
 const confirm = vi.fn();
 const create = vi.fn();
 const messages = {
@@ -93,7 +94,7 @@ vi.stubGlobal("foundry", {
     }
   },
   applications: {
-    api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, confirm }, DocumentSheetV2: DocumentSheet },
+    api: { HandlebarsApplicationMixin: base => base, DialogV2: { input, wait, confirm }, DocumentSheetV2: DocumentSheet },
     ux: { FormDataExtended },
     sheets: { ActorSheetV2: ActorSheet, ItemSheetV2: ActorSheet },
     fields: {},
@@ -136,4 +137,4 @@ async function renderSheet(sheet) {
   return form;
 }
 
-export { confirm, create, input, localize, messages, renderSheet, renderWizard, rollTotals, settings, user };
+export { confirm, create, input, localize, messages, renderSheet, renderWizard, rollTotals, settings, user, wait };

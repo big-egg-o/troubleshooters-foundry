@@ -1,6 +1,12 @@
-/** Preview all targets of a hit before anyone chooses a Condition. */
+/** Ask how each target takes a hit before any of them is changed. */
+import { paragraphs } from "../chat.mjs";
 import { protectionDice } from "./dice-pools.mjs";
 import { DAMAGE_CHOICES, damageChoices, vitalityAfterDamage, vitalityLoss } from "../rules/vitality.mjs";
+
+const ICONS = {
+  loss: "fa-solid fa-heart-crack", wounded: "fa-solid fa-droplet", mortalPeril: "fa-solid fa-skull",
+  stunned: "fa-solid fa-face-dizzy", paralysed: "fa-solid fa-hand", restrained: "fa-solid fa-handcuffs"
+};
 
 /** Capture values used for both the preview and the update. The weapon's tag IDs limit the choices. */
 export function damageRow(actor, damage, soak, tagIds) {
@@ -24,46 +30,32 @@ export function currentDamageRow(row) {
     && (row.dies === current.dies) && current.choices.includes(choice) && (row.ask === current.ask);
 }
 
-function previewRow(row) {
-  const { actor: { name }, before, max, value, ask, drops, dies } = row;
-  const net = game.i18n.format("TROUBLESHOOTERS.Vitality.Net", { damage: row.damage, soak: row.soak, loss: row.loss });
-  const options = row.choices.map(id => {
-    const label = game.i18n.localize(id === DAMAGE_CHOICES.LOSS ? "TROUBLESHOOTERS.Vitality.TakeLoss" : `TROUBLESHOOTERS.Condition.${id}`);
+/** One button per way to take the hit, each saying what it leads to. */
+function choiceButtons({ actor: { name }, before, max, value, drops, dies, choices }) {
+  return choices.map(id => {
     if ( id !== DAMAGE_CHOICES.LOSS ) {
-      const preview = game.i18n.format("TROUBLESHOOTERS.Vitality.Instead", { condition: label, before, max });
-      return { id, label, preview };
+      const condition = game.i18n.localize(`TROUBLESHOOTERS.Condition.${id}`);
+      return { action: id, icon: ICONS[id], label: game.i18n.format("TROUBLESHOOTERS.Vitality.Instead", { condition, before, max }) };
     }
-    let preview = game.i18n.format("TROUBLESHOOTERS.Vitality.Preview", { before, value, max });
-    if ( drops ) preview += " · " + game.i18n.format(dies ? "TROUBLESHOOTERS.Vitality.Dies" : "TROUBLESHOOTERS.Vitality.OutCold", { name });
-    return { id, label, preview, warning: drops };
+    let label = game.i18n.format("TROUBLESHOOTERS.Vitality.TakeLoss", { before, value, max });
+    if ( drops ) label += " · " + game.i18n.format(dies ? "TROUBLESHOOTERS.Vitality.Dies" : "TROUBLESHOOTERS.Vitality.OutCold", { name });
+    return { action: id, icon: ICONS[id], label };
   });
-  return { name, net, ask, options };
 }
 
-/** Only prompt if at least one target has a decision to make. */
+/** Asks for each target with a decision to make, one after the other. Returns false if any of them is dismissed. */
 export async function chooseDamage(rows) {
-  if ( !rows.some(row => row.ask) ) return true;
-  const content = await foundry.applications.handlebars.renderTemplate("systems/troubleshooters/templates/apply-damage-dialog.hbs",
-    { rows: rows.map(previewRow) });
-  const data = await foundry.applications.api.DialogV2.input({
-    classes: ["tt-damage-dialog"],
-    window: { title: "TROUBLESHOOTERS.Vitality.ApplyDamage" },
-    content,
-    ok: { label: "TROUBLESHOOTERS.Vitality.ApplyDamage" },
-    render: (_event, { element }) => {
-      for ( const select of element.querySelectorAll(".tt-damage-row select") ) {
-        const output = select.closest("fieldset").querySelector("output");
-        select.addEventListener("change", () => {
-          const { preview, warning } = select.selectedOptions[0].dataset;
-          output.textContent = preview;
-          output.classList.toggle("tt-warning", !!warning);
-        });
-      }
-    }
-  });
-  if ( !data ) return false;
-  rows.forEach((row, i) => {
-    if ( row.ask ) row.choice = data[`choice${i}`];
-  });
+  for ( const row of rows.filter(({ ask }) => ask) ) {
+    const { actor: { name }, damage, soak, loss } = row;
+    const choice = await foundry.applications.api.DialogV2.wait({
+      classes: ["tt-damage-dialog"],
+      window: { title: game.i18n.format("TROUBLESHOOTERS.Vitality.ApplyTo.damage", { name }) },
+      position: { width: 400 },
+      content: paragraphs(game.i18n.format("TROUBLESHOOTERS.Vitality.Net", { damage, soak, loss })),
+      buttons: choiceButtons(row)
+    });
+    if ( !choice ) return false;
+    row.choice = choice;
+  }
   return true;
 }
