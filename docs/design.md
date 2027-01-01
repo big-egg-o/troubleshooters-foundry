@@ -48,9 +48,13 @@ the document update. Refresh the form in that case so the field shows the saved 
   the sheet. A failure that would stay a failure and a success that would get lower have no Flip
   either. It could still change whether a tag such as Reload applies, because those look at the ones
   digit. That is rare, so the table does it by hand.
-* Everyone can flip for 2 Story Points (p. 106). The cheaper Flip and the rerolls need an Ability, and an
-  Ability's effect is only text, so the system can't tell which ones fit a check. The card keeps them folded
-  away. Some are paid by someone else's Ability, so a character without one can still need them.
+* Everyone can flip for 2 Story Points (p. 106). Whether an Ability fits a check often depends on the story, so the
+  system only stores what an Ability does to a check, and the player picks it. `module/abilities.mjs` puts it on
+  the newest card, where the same rules decide if it can still change the check. Turning a failure into a success
+  keeps the number and the Karma as rolled.
+* Only a message's author or a Director can change a card. Someone who helps with an Ability therefore asks the
+  author's client through a Foundry user query, or the Director's if the author is offline, and pays once it worked.
+* The smart buttons setting is read when a card is drawn, so older cards keep their buttons until they change.
 * A reroll takes back the combat effects of the replaced roll's Bad Karma, but not its Story Point.
   Prone is only removed if this defence caused it. Initiative cards have no reroll, because the
   Director can roll it again in the tracker.

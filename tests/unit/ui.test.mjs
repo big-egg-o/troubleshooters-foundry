@@ -469,18 +469,20 @@ describe("task checks and chat", () => {
     expect(create.mock.calls[0][0].content).toContain(text);
   });
 
-  it("folds away what needs an Ability, and flips an attack in Mortal Peril for free (p. 95, p. 106)", async () => {
+  it("offers every option only without smart buttons, and flips an attack in Mortal Peril for free (p. 95, p. 106)", async () => {
     const ids = async changes => {
       const html = document.createElement("div");
       html.innerHTML = await renderCard({ label: "Sneak", kind: "attack", skill: 45, pips: 0, roll: 73, storyPoints: true, ...changes });
-      const list = selector => [...html.querySelectorAll(selector)].map(({ dataset }) => dataset.flip ?? dataset.reroll);
-      return [list(".tt-check > .tt-flip button"), list(".tt-abilities button")];
+      return [...html.querySelectorAll(".tt-flip button")].map(({ dataset }) => dataset.flip ?? dataset.reroll);
     };
     const rerolls = ["points", "focused", "free"];
-    expect(await ids()).toEqual([["points"], ["ability", "free", ...rerolls]]);
-    expect(await ids({ roll: 75 })).toEqual([[], rerolls]);
-    expect(await ids({ freeFlip: true })).toEqual([["free"], rerolls]);
-    expect(await ids({ storyPoints: false })).toEqual([["free"], []]);
+    expect(await ids()).toEqual(["points"]);
+    expect(await ids({ freeFlip: true })).toEqual(["free"]);
+    settings.smartButtons = false;
+    expect(await ids()).toEqual(["points", "ability", "free", ...rerolls]);
+    expect(await ids({ roll: 75 })).toEqual(rerolls);
+    expect(await ids({ freeFlip: true })).toEqual(["free", ...rerolls]);
+    expect(await ids({ storyPoints: false })).toEqual(["free"]);
   });
 
   it("gives 3 Story Points for a failure because of a Complication and 2 for a bind", async () => {
@@ -506,6 +508,7 @@ describe("task checks and chat", () => {
 
     /** Presses a reroll button on the card of a check, and returns the card's update. */
     async function reroll(check, id, total) {
+      settings.smartButtons = false;
       rollTotals(total);
       vi.stubGlobal("ui", { notifications: { warn } });
       vi.stubGlobal("ChatMessage", { ...ChatMessage, getSpeakerActor: () => actor });

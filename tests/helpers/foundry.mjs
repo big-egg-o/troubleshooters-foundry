@@ -107,6 +107,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   user.isGM = false;
   settings.messageMode = "public";
+  settings.smartButtons = true;
   vi.stubGlobal("CONFIG", { sounds: {} });
   game.combat = null;
   user.targets = new Set();

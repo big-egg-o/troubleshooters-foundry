@@ -56,14 +56,19 @@ https://github.com/big-egg-o/troubleshooters-foundry/releases/latest/download/sy
   A weapon with a tag written like Reload (9–0) shows on the attack card when it is empty or jammed. Keep track of reloading yourself.
   Surprised ends by itself at the end of the character's turn.
   Without a target, Melee asks whether the check is an attack or a defence.
-* **Flips** show the number the roll would become and whether it succeeds. A Flip costs 2 SP. Open "With an Ability" on
-  the card to flip for 1 SP or for free. The card only offers a Flip that turns a failure into a success or gives a
+* **Flips** show the number the roll would become and whether it succeeds. A Flip costs 2 SP, or 1 SP
+  with an Ability. The card only offers a Flip that turns a failure into a success or gives a
   higher success, which matters in opposed checks. A Flip that would turn a success into a failure is only offered to the Director, for
   a character with a Complication named Unlucky. An Initiative card offers a Flip that raises Initiative
   and updates the combat tracker. For a Director Character with a Flips number, the button shows how many are left and
   counts them down. Attacks in Mortal Peril stay free, and ending the fight restores the number. An Initiative Flip closes when the next turn starts, including the first turn of the fight.
-* **Rerolls** are under "With an Ability" too, and the table decides whether one applies. The new roll replaces the old one and
-  can be flipped. Choose 2 SP, 1 SP for Focused, which rolls Willpower at +2 pips, or Free if someone else pays.
+* **Abilities**: click an Ability on the sheet, or drag it to the macro bar and click it there, to put its button on the
+  character's newest check card. You decide whether the Ability fits. The button shows the Ability's notes when you
+  point at it. An Ability that helps someone else, such as Cheerful, asks whose check it is for, rolls that check
+  again and takes the Story Points from the helper. On your own Abilities, tick what they do under "Used on a check".
+  A check can be rerolled once, and the new roll can be flipped.
+* **Smart Ability buttons** can be turned off in the game settings. New check cards then show every Flip and reroll
+  option, whatever Abilities the character has.
 * **Story Points** can be adjusted one at a time with the minus and plus buttons. Use Gain
   or spend to preview the new balance and post the reason to chat.
 * **Directors** can start a session or post a challenge outcome from the Actors sidebar.

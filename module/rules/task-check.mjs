@@ -5,6 +5,8 @@
  * @module rules/task-check
  */
 
+import { ABILITY_USES } from "./story-points.mjs";
+
 /** Modifier categories. One modifier from each category can stack (p. 81). */
 export const MODIFIER_CATEGORIES = Object.freeze(["difficulty", "circumstances", "gearKit", "ability"]);
 
@@ -69,7 +71,7 @@ export function flipRoll(roll) {
  * @returns {boolean}
  */
 export function canFlip(check, director = false) {
-  if ( check.flipped || check.bind ) return false;
+  if ( check.flipped || check.bind || check.succeeded ) return false;
   const flipped = { ...check, roll: flipRoll(check.roll) };
   const { success } = evaluateTaskCheck(check);
   const flipSuccess = evaluateTaskCheck(flipped).success;
@@ -86,19 +88,33 @@ export function canFlip(check, director = false) {
  * @returns {boolean}
  */
 export function canReroll(check, id) {
-  if ( check.rerolled || check.bind || check.initiative ) return false;
+  if ( check.rerolled || check.bind || check.succeeded || check.initiative ) return false;
   return (id !== "focused") || !finalOutcome(check).success;
 }
 
 /**
- * Final outcome of a check: the flipped outcome once flipped (D-005), and a failure once the player
+ * Whether an Ability can still change a check. An attack in Mortal Peril is flipped for free instead (p. 95).
+ * @param {object} check  As for canFlip and canReroll.
+ * @param {string} id     One of ABILITY_USES (rules/story-points.mjs).
+ * @returns {boolean}
+ */
+export function canUseAbility(check, id) {
+  const { action, reroll } = ABILITY_USES[id];
+  if ( action === "flip" ) return !check.freeFlip && canFlip(check);
+  if ( action === "reroll" ) return canReroll(check, reroll);
+  return !check.bind && !check.initiative && !finalOutcome(check).success;
+}
+
+/**
+ * Final outcome of a check: the flipped outcome once flipped (D-005), a success once an Ability has made it one,
+ * which keeps the number rolled (p. 67, p. 69), and a failure once the player
  * has turned a success into a failure to put the character in a bind (p. 105).
- * @param {{roll: number, skill: number, pips?: number, flipped?: number|null, bind?: boolean}} check
+ * @param {{roll: number, skill: number, pips?: number, flipped?: number|null, bind?: boolean, succeeded?: string}} check
  * @returns {{roll: number, success: boolean}}
  */
 export function finalOutcome(check) {
   const roll = check.flipped ?? check.roll;
-  return { roll, success: !check.bind && evaluateTaskCheck({ ...check, roll }).success };
+  return { roll, success: !check.bind && (!!check.succeeded || evaluateTaskCheck({ ...check, roll }).success) };
 }
 
 /**
