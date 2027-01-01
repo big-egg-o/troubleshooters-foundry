@@ -7,6 +7,7 @@ import CastData from "./data/cast.mjs";
 import CastSheet from "./apps/cast-sheet.mjs";
 import GearKitData from "./data/gear-kit.mjs";
 import { onPreCreateItem } from "./data/cast-only.mjs";
+import { HELP_QUERY, onHelpQuery, onHotbarDrop } from "./abilities.mjs";
 import AbilityData from "./data/ability.mjs";
 import ComplicationData from "./data/complication.mjs";
 import ItemSheet from "./apps/item-sheet.mjs";
@@ -40,6 +41,12 @@ Hooks.once("init", () => {
   sheets.registerSheet(Item, "troubleshooters", ItemSheet, {
     types: ["gearKit", "ability", "complication"], makeDefault: true, label: "TROUBLESHOOTERS.Sheet.Item"
   });
+  CONFIG.queries[HELP_QUERY] = onHelpQuery;
+  game.settings.register("troubleshooters", "smartButtons", {
+    name: "TROUBLESHOOTERS.Settings.SmartButtons.Name", hint: "TROUBLESHOOTERS.Settings.SmartButtons.Hint",
+    scope: "world", config: true, type: new foundry.data.fields.BooleanField({ initial: true })
+  });
+  Hooks.on("hotbarDrop", onHotbarDrop);
   Hooks.on("preCreateItem", onPreCreateItem);
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   Hooks.on("renderChatMessageHTML", onRenderPoolMessage);

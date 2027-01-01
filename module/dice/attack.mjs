@@ -52,7 +52,7 @@ export function onRenderAttackMessage(message, html) {
   card.classList.add("tt-combat");
   const state = attackState(attackMessage);
   if ( state.settled ) {
-    html.querySelectorAll(".tt-flip, .tt-abilities, [data-action='bindTaskCheck']").forEach(b => b.remove());
+    html.querySelectorAll(".tt-flip, [data-action='bindTaskCheck']").forEach(b => b.remove());
   }
   if ( check?.attack ) {
     renderAttack(message, check, card, state);
@@ -97,6 +97,16 @@ function attackState(attack) {
     }
   }
   return { defended, rolled, applied, settled: settled || rolled };
+}
+
+/**
+ * Whether a check belongs to an attack that is settled (D-017).
+ * @param {ChatMessage} message
+ * @returns {boolean}
+ */
+export function isSettled(message) {
+  const attack = game.messages.get(attackIdOf(message));
+  return !!attack && attackState(attack).settled;
 }
 
 /**

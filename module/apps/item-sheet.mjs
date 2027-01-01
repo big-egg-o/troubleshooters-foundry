@@ -6,7 +6,7 @@
 import { systemSheet } from "./document-sheet.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
 import { COMBAT_SKILL_IDS } from "../rules/lists.mjs";
-import { skillOptions, weaponTagOptions } from "./options.mjs";
+import { abilityUseOptions, skillOptions, weaponTagOptions } from "./options.mjs";
 
 /** Template of each item type. */
 const TEMPLATES = {
@@ -40,7 +40,7 @@ export default class ItemSheet extends systemSheet(foundry.applications.sheets.I
     const { system } = this.document;
     return Object.assign(context, {
       system, fields: system.schema.fields, poolMax: POOL_MAX_DICE,
-      skillOptions: skillOptions(),
+      skillOptions: skillOptions(), abilityUseOptions: abilityUseOptions(),
       weaponSkills: Object.fromEntries(COMBAT_SKILL_IDS.map(id => [id, `TROUBLESHOOTERS.Skill.${id}`])), weaponTagOptions: weaponTagOptions()
     });
   }

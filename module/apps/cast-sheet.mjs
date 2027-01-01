@@ -5,6 +5,7 @@
 
 import { skillOptions, weaponTagText } from "./options.mjs";
 import CharacterSheet from "./actor-sheet.mjs";
+import { useAbility } from "../abilities.mjs";
 import { rollPool } from "../dice/dice-pools.mjs";
 import { attackOnTarget } from "../dice/attack.mjs";
 import { CHECK_KINDS } from "../rules/conditions.mjs";
@@ -29,7 +30,7 @@ export default class CastSheet extends CharacterSheet {
       stepCondition: CastSheet.#onStepCondition, sleepWell: CastSheet.#onSleepWell,
       openExperience: CastSheet.#onOpenExperience,
       addItem: CastSheet.#onAddItem, editItem: CastSheet.#onEditItem, deleteItem: CastSheet.#onDeleteItem,
-      slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
+      useAbility: CastSheet.#onUseAbility, slotGearKit: CastSheet.#onSlotGearKit, rollGearKitDamage: CastSheet.#onRollGearKitDamage
     }
   };
 
@@ -171,6 +172,11 @@ export default class CastSheet extends CharacterSheet {
   /** @this {CastSheet} */
   static #onDeleteItem(_event, target) {
     return this.#item(target)?.deleteDialog();
+  }
+
+  /** @this {CastSheet} */
+  static #onUseAbility(_event, target) {
+    return useAbility(this.#item(target));
   }
 
   /** @this {CastSheet} */

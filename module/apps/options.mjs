@@ -1,9 +1,14 @@
 /** Localized choices shared by character and item sheets. */
 import { SKILL_IDS } from "../rules/lists.mjs";
+import { ABILITY_USES } from "../rules/story-points.mjs";
 import { WEAPON_TAG_IDS } from "../rules/weapon-tags.mjs";
 
 export function weaponTagOptions() {
   return WEAPON_TAG_IDS.map(id => ({ value: id, label: game.i18n.localize(`TROUBLESHOOTERS.WeaponTag.${id}`) }));
+}
+
+export function abilityUseOptions() {
+  return Object.keys(ABILITY_USES).map(id => ({ value: id, label: game.i18n.localize(`TROUBLESHOOTERS.Ability.Use.${id}`) }));
 }
 
 export function skillOptions() {

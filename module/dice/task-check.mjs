@@ -9,10 +9,12 @@ import { onCardAction } from "../chat.mjs";
 import { conditionCount } from "../conditions.mjs";
 import { CHECK_KINDS, checkPenalties } from "../rules/conditions.mjs";
 import { POOL_MAX_DICE } from "../rules/dice-pools.mjs";
-import { BIND_GAINS, FLIP_COSTS, FOCUSED_PIPS, KARMA_GAIN, REROLL_COSTS, changeStoryPoints } from "../rules/story-points.mjs";
 import {
-  AIMED_SHOT, KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeAfterAimedShot,
-  initiativeFromCheck, karmaEffect
+  ABILITY_USES, BIND_GAINS, FLIP_COSTS, FOCUSED_PIPS, KARMA_GAIN, REROLL_COSTS, changeStoryPoints
+} from "../rules/story-points.mjs";
+import {
+  AIMED_SHOT, KARMA, MODIFIER_CATEGORIES, canFlip, canReroll, canUseAbility, evaluateTaskCheck, finalOutcome, flipRoll,
+  initiativeAfterAimedShot, initiativeFromCheck, karmaEffect
 } from "../rules/task-check.mjs";
 import { emptiesWeapon, initiativeWithReach } from "../rules/weapon-tags.mjs";
 
@@ -53,6 +55,9 @@ const EXTRA_DICE_CHOICES = Array.from({ length: POOL_MAX_DICE }, (_, i) => ({ va
  * @property {number|null} flipped  Flipped outcome, once flipped.
  * @property {boolean} [freeFlip]  An attack in Mortal Peril, which can be flipped at will (p. 95).
  * @property {number} [rerolled]  Outcome that a reroll replaced.
+ * @property {string} [rerolledWith]  Name of the Ability used for the reroll.
+ * @property {string} [succeeded]  Name of the Ability that turned the failure into a success.
+ * @property {{name: string, notes: string, uses: string[]}[]} [abilities]  Abilities the player used on this check, with IDs from ABILITY_USES.
  * @property {string} [kind]   One of CHECK_KINDS.
  * @property {number} [conditionPips]  The part of the pips that comes from Conditions and Karma.
  * @property {boolean} [knockedProne]  Whether Bad Karma on this defence knocked the character Prone.
@@ -277,8 +282,7 @@ export function onRenderChatMessage(message, html) {
   const unlucky = game.i18n.localize("TROUBLESHOOTERS.Check.Unlucky").toLowerCase();
   if ( !game.user.isGM || !ChatMessage.getSpeakerActor(message.speaker)?.itemTypes.complication
     .some(({ name }) => name.trim().toLowerCase() === unlucky) ) html.querySelector(".tt-flip-director")?.remove();
-  const closed = message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message);
-  if ( closed || !message.isOwner ) html.querySelectorAll(".tt-flip, .tt-abilities").forEach(el => el.remove());
+  if ( isInitiativeClosed(message) || !message.isOwner ) html.querySelectorAll(".tt-flip").forEach(el => el.remove());
   const flips = countedFlips(message);
   const free = html.querySelector(".tt-flip [data-flip='free']");
   if ( flips && free ) free.textContent = game.i18n.format("TROUBLESHOOTERS.Check.FlipsLeft", { flips: flips.value });
@@ -288,6 +292,9 @@ export function onRenderChatMessage(message, html) {
   }
   for ( const button of html.querySelectorAll("[data-action='rerollTaskCheck']") ) {
     onCardAction(button, message, () => reroll(message, button.dataset.reroll));
+  }
+  for ( const button of html.querySelectorAll("[data-action='applyAbility']") ) {
+    onCardAction(button, message, () => applyAbility(message, button.dataset.use, button.dataset.ability, ABILITY_USES[button.dataset.use].cost));
   }
   for ( const button of html.querySelectorAll("[data-action='bindTaskCheck']") ) {
     onCardAction(button, message, () => bind(message, button.dataset.reason));
@@ -318,6 +325,14 @@ function flippableCombatant(message) {
   const latest = game.messages.contents.findLast(m => m.getFlag("troubleshooters", "check")?.initiative?.combatant === id);
   const open = (latest === message) && (combat?.round === round) && ((combat.combatant?.id ?? null) === turn);
   return open && (combatant?.initiative === initiativeOf(check)) ? combatant : null;
+}
+
+/**
+ * @param {ChatMessage} message
+ * @returns {boolean}  Whether this is an initiative card that can't change Initiative any more.
+ */
+export function isInitiativeClosed(message) {
+  return !!message.getFlag("troubleshooters", "check").initiative && !flippableCombatant(message);
 }
 
 /**
@@ -390,19 +405,42 @@ async function flip(message, cost) {
 }
 
 /**
+ * Changes a check with an Ability. Turning a failure into a success keeps the number and the Karma as rolled.
+ * @param {ChatMessage} message
+ * @param {string} id        One of ABILITY_USES.
+ * @param {string} ability   The Ability's name.
+ * @param {number} [cost=0]  Story Points the speaker's character pays; none if someone else does.
+ * @returns {Promise<ChatMessage|void>}  The message if the check changed.
+ */
+export async function applyAbility(message, id, ability, cost = 0) {
+  const check = message.getFlag("troubleshooters", "check");
+  if ( !canUseAbility(check, id) ) return;
+  const { action, reroll: kind } = ABILITY_USES[id];
+  if ( action === "flip" ) return flip(message, cost);
+  if ( action === "reroll" ) return reroll(message, kind, cost, ability);
+  const actor = payingActor(message, cost);
+  if ( !actor ) return;
+  await actor.update({ "system.storyPoints": actor.system.storyPoints - cost });
+  const succeeded = { ...check, succeeded: ability };
+  return message.update({ content: await renderCard(succeeded), "flags.troubleshooters.check": succeeded });
+}
+
+/**
  * Rolls the check again, once, and keeps the new roll, which can be flipped. The pips stay the same, except that
  * Focused rolls Willpower at +2 pips instead, plus the pips from Conditions and Karma (p. 66, D-011).
  * @param {ChatMessage} message
- * @param {string} id  One of REROLL_COSTS.
+ * @param {string} id         One of REROLL_COSTS.
+ * @param {number} [cost]     Story Points, if an Ability sets them.
+ * @param {string} [ability]  The Ability's name, for the card.
+ * @returns {Promise<ChatMessage|void>}  The message if the check was rolled again.
  */
-async function reroll(message, id) {
+async function reroll(message, id, cost = REROLL_COSTS[id], ability) {
   const check = message.getFlag("troubleshooters", "check");
   if ( !(id in REROLL_COSTS) || !canReroll(check, id) ) return;
-  const cost = REROLL_COSTS[id];
   const actor = payingActor(message, cost);
   if ( !actor ) return;
   const roll = await new Roll("1d100").evaluate();
-  const rerolled = { ...check, roll: roll.total, flipped: null, rerolled: finalOutcome(check).roll };
+  const rerolled = { ...check, roll: roll.total, flipped: null, rerolled: finalOutcome(check).roll, rerolledWith: ability };
   if ( id === "focused" ) {
     rerolled.label = game.i18n.localize("TROUBLESHOOTERS.Skill.willpower");
     rerolled.skill = actor.system.skills.willpower.value;
@@ -410,7 +448,7 @@ async function reroll(message, id) {
   }
   await applyKarma(actor, rerolled, cost);
   if ( id === "focused" ) await tickSkill(actor, "willpower");
-  await message.update({ content: await renderCard(rerolled), rolls: [roll], "flags.troubleshooters.check": rerolled });
+  return message.update({ content: await renderCard(rerolled), rolls: [roll], "flags.troubleshooters.check": rerolled });
 }
 
 /**
@@ -443,6 +481,12 @@ export async function renderCard(check) {
   const flipSuccess = evaluateTaskCheck({ ...check, roll: flipsTo }).success;
   const flipResult = flipSuccess ? (success ? "HigherSuccess" : "Success") : "Failure";
   const initiativeText = roll => game.i18n.format("TROUBLESHOOTERS.Initiative.Heading", { initiative: initiativeOf(check, roll) });
+  // With smart buttons, a card only offers the Abilities used on it. Without, it offers every option.
+  const showAll = check.storyPoints && !game.settings.get("troubleshooters", "smartButtons");
+  const abilityButtons = (check.abilities ?? []).flatMap(({ name, notes, uses }) => uses.filter(id => canUseAbility(check, id)).map(id => {
+    const { action, cost } = ABILITY_USES[id];
+    return { id, action, name, notes, cost };
+  }));
   return renderTemplate(CARD_TEMPLATE, {
     ...check,
     initiativeText: check.initiative && initiativeText(),
@@ -461,10 +505,11 @@ export async function renderCard(check) {
     canFlip: canFlip(check),
     // The Director's Flip against a Cast Character who is Unlucky; the card removes it for players.
     directorCanFlip: check.storyPoints && !canFlip(check) && canFlip(check, true),
-    flips: [check.storyPoints && !check.freeFlip ? "points" : "free"],
-    // The system doesn't know which Abilities fit a check, so their options are folded away.
-    abilityFlips: check.storyPoints && !check.freeFlip && canFlip(check) ? ["ability", "free"] : [],
-    rerolls: check.storyPoints ? Object.keys(REROLL_COSTS).filter(id => canReroll(check, id)) : [],
+    flips: !check.storyPoints || check.freeFlip ? ["free"] : showAll ? Object.keys(FLIP_COSTS) : ["points"],
+    abilityFlips: abilityButtons.filter(({ action }) => action === "flip"),
+    abilityRerolls: abilityButtons.filter(({ action }) => action === "reroll"),
+    abilitySuccesses: abilityButtons.filter(({ action }) => action === "success"),
+    rerolls: showAll ? Object.keys(REROLL_COSTS).filter(id => canReroll(check, id)) : [],
     bindReasons: (check.storyPoints && success && !check.initiative) ? Object.keys(BIND_GAINS) : []
   });
 }

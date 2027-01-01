@@ -11,6 +11,12 @@
     }
   },
   "TROUBLESHOOTERS": {
+    "Settings": {
+      "SmartButtons": {
+        "Name": "Smart Ability buttons",
+        "Hint": "Players click an Ability on the sheet or the macro bar to put its button on their last check. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has."
+      }
+    },
     "Sheet": {
       "Cast": "Cast Character Sheet",
       "DirectorCharacter": "Director Character Sheet",
@@ -48,7 +54,25 @@
       "Ticks": "Ticks collected",
       "TierShort": "Tier {tier}",
       "TicksShort": "{ticks}/{cost} ticks",
-      "Add": "Add Ability"
+      "Add": "Add Ability",
+      "Uses": "Used on a check",
+      "Use": {
+        "flip": "Flip it (1 SP)",
+        "reroll": "Reroll it (2 SP)",
+        "success": "Turn a failure into a success (2 SP)",
+        "focused": "Reroll a failure with Willpower at +2 pips (1 SP)",
+        "helpReroll": "Let someone else reroll (2 SP)",
+        "helpRerollCheap": "Let someone else reroll (1 SP)",
+        "helpFocused": "Let someone else reroll a failure with Willpower at +2 pips (2 SP)"
+      },
+      "UseHint": "Click an Ability to use it on your last check, or drag it to the macro bar.",
+      "NotLearned": "{name} isn't learned yet.",
+      "NoUses": "{name} has nothing ticked under \"Used on a check\" on its sheet.",
+      "NoCheck": "There is no check that {name} can change right now.",
+      "HelpWhom": "Whose check is this for? Helping someone else costs you {cost} SP.",
+      "OwnCheck": "Your own check: {check}, rolled {roll}",
+      "OtherCheck": "{name}: {check}, rolled {roll}",
+      "HelpFailed": "The check of {name} could not be rerolled, so you didn't pay any Story Points."
     },
     "Complication": {
       "Add": "Add Complication"
@@ -227,8 +251,6 @@
         "bad": "Bad Karma: something bad happens."
       },
       "FlipTo": "Flip to {roll} ({result}):",
-      "FlipHeading": "Flip:",
-      "WithAbility": "With an Ability",
       "Flip": {
         "points": "2 SP",
         "ability": "1 SP",
@@ -243,6 +265,11 @@
         "unlucky": "Only the Director sees this. Flip the success into a failure because the character is Unlucky, then give them 3 Story Points on their sheet."
       },
       "Rerolled": "Rerolled. The first result was {roll}.",
+      "RerolledWith": "Rerolled thanks to {name}. The first result was {roll}.",
+      "Succeeded": "{name} turned the failure into a success.",
+      "SuccessHeading": "Make it a success:",
+      "AbilityButton": "{cost} SP ({name})",
+      "AbilityHint": "Use {name} for {cost} SP",
       "RerollHeading": "Reroll:",
       "Reroll": {
         "points": "2 SP",

@@ -1,3 +1,7 @@
+{{#*inline "abilityButton"}}
+<button type="button" data-action="applyAbility" data-use="{{id}}" data-ability="{{name}}" data-tooltip-class="tt-notes"
+        data-tooltip-text="{{#if notes}}{{notes}}{{else}}{{localize 'TROUBLESHOOTERS.Check.AbilityHint' name=name cost=cost}}{{/if}}">{{localize "TROUBLESHOOTERS.Check.AbilityButton" cost=cost name=name}}</button>
+{{/inline}}
 <div class="tt-check">
   {{#if initiative}}
   <h4 class="tt-check-title">{{initiativeText}}</h4>
@@ -13,7 +17,8 @@
     {{#if hasAimedInitiative}}{{localize "TROUBLESHOOTERS.Check.Aimed.Initiative" initiative=aimedInitiative}}{{/if}}</p>{{/if}}
   {{#if attack.extraDice}}<p>{{localize "TROUBLESHOOTERS.Check.ExtraDice.Used" dice=attack.extraDice}}</p>{{/if}}
   {{#if (and pips (not initiative))}}<p>{{localize "TROUBLESHOOTERS.Check.Pips" pips=pipsLabel}}</p>{{/if}}
-  {{#if rerolled}}<p>{{localize "TROUBLESHOOTERS.Check.Rerolled" roll=rerolled}}</p>{{/if}}
+  {{#if rerolledWith}}<p>{{localize "TROUBLESHOOTERS.Check.RerolledWith" name=rerolledWith roll=rerolled}}</p>
+  {{else if rerolled}}<p>{{localize "TROUBLESHOOTERS.Check.Rerolled" roll=rerolled}}</p>{{/if}}
   <p class="tt-check-roll">
     {{#if flipped}}{{localize "TROUBLESHOOTERS.Check.FlippedRoll" roll=roll flipped=flipped}}
     {{else}}{{localize "TROUBLESHOOTERS.Check.Rolled" roll=roll}}{{/if}}
@@ -22,6 +27,7 @@
     {{#if success}}<i class="fa-solid fa-check" inert></i> {{localize "TROUBLESHOOTERS.Check.Success"}}
     {{else}}<i class="fa-solid fa-xmark" inert></i> {{localize "TROUBLESHOOTERS.Check.Failure"}}{{/if}}
   </p>
+  {{#if (and succeeded (not bind))}}<p>{{localize "TROUBLESHOOTERS.Check.Succeeded" name=succeeded}}</p>{{/if}}
   {{#if empty}}<p><strong>{{localize empty}}</strong></p>{{/if}}
   {{#if karmaCancelled}}
   <p>{{localize (concat "TROUBLESHOOTERS.Check.BoundKarma." bindReason) karma=karmaPoints bind=bindPoints}}</p>
@@ -41,6 +47,7 @@
     <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
             aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.FlipHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Flip." this)}}</button>
     {{/each}}
+    {{#each abilityFlips}}{{> abilityButton}}{{/each}}
   </div>
   {{/if}}
   {{#if directorCanFlip}}
@@ -50,28 +57,21 @@
             aria-label="{{localize 'TROUBLESHOOTERS.Check.FlipHint.unlucky'}}">{{localize "TROUBLESHOOTERS.Check.Flip.unlucky"}}</button>
   </div>
   {{/if}}
-  {{#if (or abilityFlips.length rerolls.length)}}
-  <details class="tt-abilities">
-    <summary>{{localize "TROUBLESHOOTERS.Check.WithAbility"}}</summary>
-    {{#if abilityFlips.length}}
-    <div class="tt-flip">
-      <span>{{localize "TROUBLESHOOTERS.Check.FlipHeading"}}</span>
-      {{#each abilityFlips}}
-      <button type="button" data-action="flipTaskCheck" data-flip="{{this}}" data-tooltip
-              aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.FlipHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Flip." this)}}</button>
-      {{/each}}
-    </div>
-    {{/if}}
-    {{#if rerolls.length}}
-    <div class="tt-flip">
-      <span>{{localize "TROUBLESHOOTERS.Check.RerollHeading"}}</span>
-      {{#each rerolls}}
-      <button type="button" data-action="rerollTaskCheck" data-reroll="{{this}}" data-tooltip
-              aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.RerollHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Reroll." this)}}</button>
-      {{/each}}
-    </div>
-    {{/if}}
-  </details>
+  {{#if (or rerolls.length abilityRerolls.length)}}
+  <div class="tt-flip">
+    <span>{{localize "TROUBLESHOOTERS.Check.RerollHeading"}}</span>
+    {{#each rerolls}}
+    <button type="button" data-action="rerollTaskCheck" data-reroll="{{this}}" data-tooltip
+            aria-label="{{localize (concat 'TROUBLESHOOTERS.Check.RerollHint.' this)}}">{{localize (concat "TROUBLESHOOTERS.Check.Reroll." this)}}</button>
+    {{/each}}
+    {{#each abilityRerolls}}{{> abilityButton}}{{/each}}
+  </div>
+  {{/if}}
+  {{#if abilitySuccesses.length}}
+  <div class="tt-flip">
+    <span>{{localize "TROUBLESHOOTERS.Check.SuccessHeading"}}</span>
+    {{#each abilitySuccesses}}{{> abilityButton}}{{/each}}
+  </div>
   {{/if}}
   {{#each bindReasons}}
   <button type="button" data-action="bindTaskCheck" data-reason="{{this}}" data-tooltip="TROUBLESHOOTERS.Check.BindHint">{{localize (concat "TROUBLESHOOTERS.Check.Bind." this)}}</button>

@@ -4,7 +4,7 @@ import globals from "globals";
 /** Foundry globals available to client code (not to module/rules/). */
 const foundryGlobals = Object.fromEntries([
   "foundry", "game", "CONFIG", "CONST", "Hooks", "ui", "canvas", "Handlebars",
-  "Actor", "Item", "ChatMessage", "Combat", "Roll", "TextEditor", "User",
+  "Actor", "Item", "ChatMessage", "Combat", "Macro", "Roll", "TextEditor", "User",
   "fromUuid", "fromUuidSync", "getDocumentClass"
 ].map(name => [name, "readonly"]));
 

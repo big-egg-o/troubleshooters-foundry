@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ATTACK, KARMA, OPPOSED, canFlip, canReroll, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
+  ATTACK, KARMA, OPPOSED, canFlip, canReroll, canUseAbility, evaluateTaskCheck, finalOutcome, flipRoll, initiativeFromCheck, karmaEffect,
   resolveAttack, resolveOpposed
 } from "../../module/rules/task-check.mjs";
 
@@ -114,6 +114,25 @@ describe("canReroll", () => {
   it("refuses checks failed on purpose and Initiative", () => {
     expect(canReroll({ ...failed, roll: 23, bind: true }, "points")).toBe(false);
     expect(canReroll({ ...failed, initiative: {} }, "points")).toBe(false);
+  });
+});
+
+describe("canUseAbility", () => {
+  const failed = { roll: 75, skill: 45, flipped: null };
+
+  it("turns a failure into a success once, which keeps its number and ends the other options (p. 67, p. 69)", () => {
+    expect(canUseAbility(failed, "success")).toBe(true);
+    expect(canUseAbility({ ...failed, roll: 23 }, "success")).toBe(false);
+    expect(canUseAbility({ ...failed, roll: 23, bind: true }, "success")).toBe(false);
+    const succeeded = { ...failed, roll: 73, succeeded: "Judo Master" };
+    expect(finalOutcome(succeeded)).toEqual({ roll: 73, success: true });
+    for ( const id of ["success", "flip", "reroll"] ) expect(canUseAbility(succeeded, id)).toBe(false);
+  });
+
+  it("offers a Flip only when it helps and isn't free already", () => {
+    expect(canUseAbility(failed, "flip")).toBe(false);
+    expect(canUseAbility({ ...failed, roll: 73 }, "flip")).toBe(true);
+    expect(canUseAbility({ ...failed, roll: 73, freeFlip: true }, "flip")).toBe(false);
   });
 });
 

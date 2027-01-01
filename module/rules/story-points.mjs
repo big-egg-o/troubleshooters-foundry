@@ -22,6 +22,21 @@ export const FLIP_COSTS = Object.freeze({ points: 2, ability: 1, free: 0 });
  */
 export const REROLL_COSTS = Object.freeze({ points: 2, focused: 1, free: 0 });
 
+/**
+ * What an Ability can do to a check, and the Story Points its owner pays (p. 62–73). A friend use rolls someone
+ * else's check again. The reroll is one of REROLL_COSTS, which also has the rules for it.
+ * @type {Readonly<Record<string, {action: string, cost: number, reroll?: string, friend?: boolean}>>}
+ */
+export const ABILITY_USES = Object.freeze({
+  flip: { action: "flip", cost: 1 },
+  reroll: { action: "reroll", cost: 2, reroll: "points" },
+  success: { action: "success", cost: 2 },
+  focused: { action: "reroll", cost: 1, reroll: "focused" },
+  helpReroll: { action: "reroll", cost: 2, reroll: "points", friend: true },
+  helpRerollCheap: { action: "reroll", cost: 1, reroll: "points", friend: true },
+  helpFocused: { action: "reroll", cost: 2, reroll: "focused", friend: true }
+});
+
 /** Pips on a Focused reroll, which uses Willpower instead of the check's Skill (p. 66). */
 export const FOCUSED_PIPS = 2;
 
