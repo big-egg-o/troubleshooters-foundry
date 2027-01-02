@@ -153,12 +153,14 @@ describe("damage decisions", () => {
     defender.system.protection = 1;
     vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: ({ flags }) => card("soak", flags.troubleshooters) }; } });
     const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
+    let landed = false;
     game.dice3d = { waitFor3DAnimationByMessageID: vi.fn(async () => {
       await new Promise(resolve => setTimeout(resolve, 10));
-      expect(damage.setFlag).not.toHaveBeenCalled();
+      landed = damage.setFlag.mock.calls.length === 0;
     }) };
     await apply(damage);
     expect(game.dice3d.waitFor3DAnimationByMessageID).toHaveBeenCalledExactlyOnceWith("soak");
+    expect(landed).toBe(true);
     expect(damage.setFlag).toHaveBeenCalledOnce();
   });
 
