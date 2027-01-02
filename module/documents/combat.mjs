@@ -129,7 +129,8 @@ export default class TroubleshootersCombat extends foundry.documents.Combat {
         Object.assign(check.initiative, { combat: this.id, combatant: id, round: this.round, turn: this.combatant?.id ?? null });
         initiative = initiativeOf(check);
         message.content = await renderCard(check);
-        message.flags = { troubleshooters: { check } };
+        // Foundry's own flag for Initiative rolls tells the module Dice So Nice to hold back the new turn order.
+        message.flags = { core: { initiativeRoll: true }, troubleshooters: { check } };
         // Only a message's author can flip it, so a character the Director rolls for gets its player as the author.
         const players = combatant.hidden || !game.user.isGM ? [] : combatant.players.filter(user => user.active);
         const author = players.find(user => user.character === combatant.actor) ?? players[0];

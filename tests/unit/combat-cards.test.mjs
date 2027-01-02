@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/* global document */
+/* global document, game */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { create, input, localize, messages, user } from "../helpers/foundry.mjs";
 import { rollTaskCheck } from "../../module/dice/task-check.mjs";
@@ -147,6 +147,15 @@ describe("damage decisions", () => {
     await apply(damage);
     expect(post).toHaveBeenCalledOnce();
     expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 1 });
+  });
+
+  it("waits for the Soak dice of Dice So Nice before showing the result", async () => {
+    defender.system.protection = 1;
+    vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: ({ flags }) => card("soak", flags.troubleshooters) }; } });
+    game.dice3d = { waitFor3DAnimationByMessageID: vi.fn(async () => expect(input).not.toHaveBeenCalled()) };
+    await apply(card("damage", { pool: { kind: "damage", points: 2, target } }));
+    expect(game.dice3d.waitFor3DAnimationByMessageID).toHaveBeenCalledExactlyOnceWith("soak");
+    expect(input).toHaveBeenCalledOnce();
   });
 
   it("soaks with 1 more die for each Intoxicated", async () => {

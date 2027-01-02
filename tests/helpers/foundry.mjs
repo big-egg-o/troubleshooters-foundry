@@ -105,6 +105,7 @@ vi.stubGlobal("foundry", {
 });
 beforeEach(() => {
   vi.resetAllMocks();
+  delete game.dice3d;
   user.isGM = false;
   settings.messageMode = "public";
   settings.smartButtons = true;

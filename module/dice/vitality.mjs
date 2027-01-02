@@ -95,26 +95,29 @@ function isOpen(message) {
   return game.messages.has(message.id) && !message.getFlag("troubleshooters", "pool").rerolled && !isApplied(message);
 }
 
-/** Reopening a cancelled dialog reuses the visible Soak roll for this hit and actor. */
+/** The message of a Soak roll, if there is Protection. Reopening a cancelled dialog reuses the visible one for this hit and actor. */
 async function soakFor(message, actor) {
   const dice = protectionDice(actor);
-  if ( !dice ) return 0;
+  if ( !dice ) return null;
   const previous = game.messages.contents.findLast(m => {
     const pool = m.flags.troubleshooters?.pool;
     return (pool?.kind === "soak") && (pool.soakFor?.roll === message.id) && (pool.soakFor.actor === actor.uuid)
       && (pool.dice === dice) && m.isContentVisible && m.author && actor.testUserPermission(m.author, "OWNER");
   });
-  const result = previous ?? await rollPool(actor, "soak", dice, undefined, { soakFor: { roll: message.id, actor: actor.uuid } });
-  return result.getFlag("troubleshooters", "pool").points;
+  return previous ?? rollPool(actor, "soak", dice, undefined, { soakFor: { roll: message.id, actor: actor.uuid } });
 }
 
 /** Prepare all decisions, then validate the whole group before applying the first hit. */
 async function applyDamage(message, { points, target, tagIds }) {
   const rows = [];
+  const soaks = [];
   for ( const actor of targetActors(target) ) {
-    const soak = points ? await soakFor(message, actor) : 0;
-    rows.push(damageRow(actor, points, soak, tagIds));
+    const soak = points ? await soakFor(message, actor) : null;
+    if ( soak ) soaks.push(soak);
+    rows.push(damageRow(actor, points, soak?.getFlag("troubleshooters", "pool").points ?? 0, tagIds));
   }
+  // Don't give the results away while the module Dice So Nice is still rolling them.
+  await Promise.all(soaks.map(({ id }) => game.dice3d?.waitFor3DAnimationByMessageID(id)));
   if ( !rows.length || !await chooseDamage(rows) ) return;
   if ( !isOpen(message) || !rows.every(currentDamageRow)
     || (target && (fromUuidSync(target.uuid)?.actor !== rows[0].actor)) ) {

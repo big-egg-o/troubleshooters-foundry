@@ -435,11 +435,16 @@ export async function applyAbility(message, id, ability, cost = 0) {
  * @returns {Promise<ChatMessage|void>}  The message if the check was rolled again.
  */
 async function reroll(message, id, cost = REROLL_COSTS[id], ability) {
-  const check = message.getFlag("troubleshooters", "check");
-  if ( !(id in REROLL_COSTS) || !canReroll(check, id) ) return;
+  if ( !(id in REROLL_COSTS) || !canReroll(message.getFlag("troubleshooters", "check"), id) ) return;
   const actor = payingActor(message, cost);
   if ( !actor ) return;
   const roll = await new Roll("1d100").evaluate();
+  // The module Dice So Nice only throws dice for new messages by itself. Its dice stop in a hidden browser tab, and a
+  // friend's Ability waits no more than 10 seconds for this.
+  await Promise.race([game.dice3d?.animateRoll?.(roll, message), new Promise(resolve => setTimeout(resolve, 5000))]);
+  // Someone else can have changed the card while the dice were rolling.
+  const check = message.getFlag("troubleshooters", "check");
+  if ( !canReroll(check, id) ) return;
   const rerolled = { ...check, roll: roll.total, flipped: null, rerolled: finalOutcome(check).roll, rerolledWith: ability };
   if ( id === "focused" ) {
     rerolled.label = game.i18n.localize("TROUBLESHOOTERS.Skill.willpower");
