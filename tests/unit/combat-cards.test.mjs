@@ -177,7 +177,7 @@ describe("linked combat messages", () => {
   it("offers defence scores to the defender and shows the adjusted damage pool after a hit", () => {
     const attack = { target: target.uuid, name: "Sam", damage: 3, defences: ["melee", "agility"] };
     const hit = card("attack", { check: { roll: 47, skill: 65, attack, weapon: { tagIds: ["cutting"] } } });
-    expect(render(hit).querySelector("fieldset").textContent).toContain("Agility (35%)");
+    expect(render(hit).querySelector("fieldset").textContent).toContain("Melee (45%)");
     for ( const [id, name] of [["outCold", "Out Cold"], ["intoxicated", "Intoxicated"], ["paralysed", "Paralysed"]] ) {
       defender.statuses = new Set([id]);
       const group = render(hit).querySelector("fieldset");
@@ -202,6 +202,19 @@ describe("linked combat messages", () => {
     settings.smartButtons = true;
     check.flipped = 17;
     expect(render(missed).querySelector(".tt-defence")).not.toBeNull();
+  });
+
+  it("offers Agility only In Cover, unless smart buttons are off, and explains why", () => {
+    const attack = { target: target.uuid, name: "Sam", defences: ["melee", "agility"] };
+    const hit = card("attack", { check: { roll: 47, skill: 65, attack } });
+    const buttons = () => Array.from(render(hit).querySelectorAll("button"), button => button.textContent);
+    expect(buttons()).toEqual(["Melee (45%)", "No defence"]);
+    expect(render(hit).querySelector("details").textContent).toContain("In Cover");
+    settings.smartButtons = false;
+    expect(buttons()).toEqual(["Melee (45%)", "Agility (35%)", "No defence"]);
+    settings.smartButtons = true;
+    defender.statuses.add("inCover");
+    expect(buttons()).toEqual(["Melee (45%)", "Agility (35%)", "No defence"]);
   });
 
   it("shows a Director Character's tags to the Director only", () => {
@@ -282,7 +295,7 @@ describe("linked combat messages", () => {
     expect(render(hit).querySelector(".tt-defence")).not.toBeNull();
   });
 
-  it.each(["outCold", "intoxicated", "paralysed"])("refreshes only the target's open attacks when %s is added or removed", id => {
+  it.each(["outCold", "intoxicated", "paralysed", "inCover"])("refreshes only the target's open attacks when %s is added or removed", id => {
     const attack = { target: target.uuid, name: "Sam", defences: ["melee"] };
     card("defended", { check: { attack } });
     card("defence", { defenceOf: "defended" });
