@@ -527,6 +527,15 @@ describe("task checks and chat", () => {
         system: { storyPoints: 4, skills: { willpower: { value: 55 } } } };
     });
 
+    it("waits for the dice of Dice So Nice, and then leaves a card alone that someone else has rerolled", async () => {
+      const check = { label: "Charm", skill: 45, pips: 0, roll: 97, flipped: null, storyPoints: true };
+      const animateRoll = vi.fn(async () => { check.rerolled = 97; });
+      game.dice3d = { animateRoll };
+      expect(await reroll(check, "points", 33)).toBeUndefined();
+      expect(animateRoll).toHaveBeenCalledOnce();
+      expect(actor.update).not.toHaveBeenCalled();
+    });
+
     it("replaces a flipped roll, keeps the pips and offers a Flip but no second reroll", async () => {
       const update = await reroll({ label: "Charm", skill: 45, pips: 2, roll: 97, flipped: 79, storyPoints: true }, "points", 53);
       expect(actor.update).toHaveBeenCalledExactlyOnceWith({ "system.storyPoints": 2 });
