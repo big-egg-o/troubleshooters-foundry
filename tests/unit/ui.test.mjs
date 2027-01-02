@@ -529,7 +529,10 @@ describe("task checks and chat", () => {
 
     it("waits for the dice of Dice So Nice, and then leaves a card alone that someone else has rerolled", async () => {
       const check = { label: "Charm", skill: 45, pips: 0, roll: 97, flipped: null, storyPoints: true };
-      const animateRoll = vi.fn(async () => { check.rerolled = 97; });
+      const animateRoll = vi.fn(async () => {
+        await new Promise(resolve => setTimeout(resolve, 10));
+        check.rerolled = 97;
+      });
       game.dice3d = { animateRoll };
       expect(await reroll(check, "points", 33)).toBeUndefined();
       expect(animateRoll).toHaveBeenCalledOnce();

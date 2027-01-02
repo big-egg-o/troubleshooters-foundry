@@ -149,13 +149,17 @@ describe("damage decisions", () => {
     expect(defender.update).toHaveBeenCalledWith({ "system.vitality.value": 1 });
   });
 
-  it("waits for the Soak dice of Dice So Nice before showing the result", async () => {
+  it("waits for the Soak dice of Dice So Nice before using the result", async () => {
     defender.system.protection = 1;
     vi.stubGlobal("Roll", class { evaluate() { return { total: 1, toMessage: ({ flags }) => card("soak", flags.troubleshooters) }; } });
-    game.dice3d = { waitFor3DAnimationByMessageID: vi.fn(async () => expect(input).not.toHaveBeenCalled()) };
-    await apply(card("damage", { pool: { kind: "damage", points: 2, target } }));
+    const damage = card("damage", { pool: { kind: "damage", points: 1, target } });
+    game.dice3d = { waitFor3DAnimationByMessageID: vi.fn(async () => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      expect(damage.setFlag).not.toHaveBeenCalled();
+    }) };
+    await apply(damage);
     expect(game.dice3d.waitFor3DAnimationByMessageID).toHaveBeenCalledExactlyOnceWith("soak");
-    expect(input).toHaveBeenCalledOnce();
+    expect(damage.setFlag).toHaveBeenCalledOnce();
   });
 
   it("soaks with 1 more die for each Intoxicated", async () => {
