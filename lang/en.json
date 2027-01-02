@@ -14,7 +14,7 @@
     "Settings": {
       "SmartButtons": {
         "Name": "Smart buttons",
-        "Hint": "Check cards only offer what fits. Players click an Ability on the sheet or the macro bar to put its button on their last check, and an attack that misses offers no defence, and Agility is only offered as a defence while the character is In Cover. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has, and to offer every defence against every attack."
+        "Hint": "Check cards only offer what fits. Players click an Ability on the sheet or the macro bar to put its button on their last check. An attack that misses offers no defence, and Agility is only offered as a defence while the character is In Cover. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has, and to offer every defence against every attack."
       }
     },
     "Sheet": {
