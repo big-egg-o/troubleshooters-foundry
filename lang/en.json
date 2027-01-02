@@ -14,7 +14,7 @@
     "Settings": {
       "SmartButtons": {
         "Name": "Smart buttons",
-        "Hint": "Check cards only offer what fits. Players click an Ability on the sheet or the macro bar to put its button on their last check, and an attack that misses offers no defence. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has, and to offer a defence against every attack."
+        "Hint": "Check cards only offer what fits. Players click an Ability on the sheet or the macro bar to put its button on their last check, and an attack that misses offers no defence, and Agility is only offered as a defence while the character is In Cover. Turn this off to show every Flip and reroll option on all new check cards, whatever Abilities the character has, and to offer every defence against every attack."
       }
     },
     "Sheet": {
@@ -314,7 +314,7 @@
       "DefenceClosed": "This attack is no longer waiting for a defence.",
       "WhichDefence": "Which skill applies?",
       "Defend": "{skill} ({value}%)",
-      "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you are in cover.",
+      "DefenceHint": "Melee: against melee attacks, and ranged attacks from your own zone. Agility: against ranged attacks from another zone while you have the In Cover Condition.",
       "CannotDefend": "{name} is {condition} and can't make Defence checks.",
       "NoDefence": "No defence",
       "NoDefenceMade": "No Defence check against the attack on {name}.",

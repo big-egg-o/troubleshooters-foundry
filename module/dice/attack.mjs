@@ -150,12 +150,12 @@ export async function onChangeChatMessage(message) {
 }
 
 /**
- * Re-renders the attacks waiting for a defence when their target gains or loses a Condition that rules out
- * Defence checks, because the card then stops or starts offering them.
+ * Re-renders the attacks waiting for a defence when their target gains or loses In Cover or a Condition that rules
+ * out Defence checks, because the card then offers other ones.
  * @param {ActiveEffect} effect
  */
 export function onChangeActiveEffect(effect) {
-  if ( !NO_DEFENCE_CONDITIONS.some(id => effect.statuses.has(id)) ) return;
+  if ( !["inCover", ...NO_DEFENCE_CONDITIONS].some(id => effect.statuses.has(id)) ) return;
   for ( const message of game.messages.values() ) {
     const attack = message.getFlag(FLAGS, "check")?.attack;
     if ( attack && (fromUuidSync(attack.target)?.actor === effect.parent) && !attackState(message).defended ) ui.chat.updateMessage(message);
@@ -179,8 +179,9 @@ function renderAttack(message, check, card, state) {
     tags.dataset.tooltip = "TROUBLESHOOTERS.Attack.TargetTagsHint";
     card.querySelector(".tt-check-title")?.nextElementSibling.after(tags);
   }
+  const smart = game.settings.get(FLAGS, "smartButtons");
   // A Flip or reroll that turns a miss into a hit renders the card again, with the Defend buttons.
-  const missed = !finalOutcome(check).success && !state.defended && game.settings.get(FLAGS, "smartButtons");
+  const missed = smart && !finalOutcome(check).success && !state.defended;
   if ( !attack.defences.length || missed ) return renderOutcome(message, null, card, state);
   if ( !target?.isOwner || state.defended ) return;
   const group = element("fieldset", "", "tt-defence");
@@ -188,9 +189,10 @@ function renderAttack(message, check, card, state) {
   const blocker = NO_DEFENCE_CONDITIONS.find(id => target.statuses.has(id));
   if ( blocker ) group.append(element("p", game.i18n.format("TROUBLESHOOTERS.Attack.CannotDefend",
     { name: attack.name, condition: game.i18n.localize(`TROUBLESHOOTERS.Condition.${blocker}`) })));
-  const defences = blocker ? [] : attack.defences;
-  // Leave the choice to the table. The situation determines which skill applies.
-  if ( defences.length > 1 ) {
+  // Agility needs cover (p. 94). Leave the rest to the table: the hint says which skill applies, also why Agility is missing.
+  const canDodge = !smart || target.statuses.has("inCover");
+  const defences = blocker ? [] : attack.defences.filter(id => canDodge || (id !== "agility"));
+  if ( !blocker && (attack.defences.length > 1) ) {
     const hint = element("details");
     hint.append(element("summary", game.i18n.localize("TROUBLESHOOTERS.Attack.WhichDefence")),
       element("p", game.i18n.localize("TROUBLESHOOTERS.Attack.DefenceHint")));
